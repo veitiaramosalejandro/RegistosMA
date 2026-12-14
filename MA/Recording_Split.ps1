@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Extraction_Preview.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Extraction_Preview.ps1')
 . (Join-Path $PSScriptRoot 'Extraction_Replacement.ps1')
 . (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 . (Join-Path $PSScriptRoot 'Reference_Selection.ps1')
@@ -20,6 +25,11 @@ Comments describe the current behavior.
 . (Join-Path $PSScriptRoot 'Recordings_Location.ps1')
 # Resolve the preferred destination folder for extracted recording parts.
 . (Join-Path $PSScriptRoot 'Deletion_Authorization.ps1')
+
+<#
+.SYNOPSIS
+Returns split export directory for the v366 recording compatibility workflow.
+#>
 function Get-SplitExportDirectory {
     $configPath=Join-Path $PSScriptRoot 'config.json'
     $value='..\Amostras PMM'
@@ -31,8 +41,18 @@ function Get-SplitExportDirectory {
     return Resolve-MonitorPath $value
 }
 # Deep-copy split context data so edits do not affect the original recording objects.
+
+<#
+.SYNOPSIS
+Copies split object for the v366 recording compatibility workflow.
+#>
 function Copy-SplitObject { param($Value) return ($Value | ConvertTo-Json -Depth 40 | ConvertFrom-Json) }
 # Write extraction metadata as UTF-8 JSON.
+
+<#
+.SYNOPSIS
+Writes split json for the v366 recording compatibility workflow.
+#>
 function Write-SplitJson {
     param($Path,$Value)
     $temp=$Path+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
@@ -48,23 +68,38 @@ function Write-SplitJson {
     } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } }
 }
 # Create editable extraction context from the source recording metadata.
+
+<#
+.SYNOPSIS
+Creates split context for the v366 recording compatibility workflow.
+#>
 function New-SplitContext {
     param($Metadata)
     if ($null -ne $Metadata.Context) { return Copy-SplitObject $Metadata.Context }
-    return [pscustomobject]@{Machine='';Operator='';Work='';Part='';PartMaterial='';Operation='';Strategy='';
-        Tool=[pscustomobject]@{Tool='';Type='';Material='';HeightMm=$null;DiameterMm=$null;CornerRadiusMm=$null;Flutes=$null;RemainingUsePercent=$null;UsageTimeAtProgramStartMinutes=$null};
+    return [pscustomobject]@{Machine='';Operator='';ProgramName='';Work='';Part='';PartMaterial='';Operation='';Strategy='';
+        Tool=[pscustomobject]@{Tool='';Type='';Material='';HeightMm=$null;DiameterMm=$null;CornerRadiusMm=$null;Flutes=$null;RemainingUsePercent=$null;UsageTimeAtProgramStartMinutes=$null;UsageTimeMinutes=$null};
         Parameters=[pscustomobject]@{StkXY=$null;StkZ=$null;IncXY=$null;IncZ=$null;SpindleSpeed=[pscustomobject]@{ProgrammedRpm=$null;AdjustmentPercent=100;AdjustedRpm=$null};
         FeedRate=[pscustomobject]@{ProgrammedMmPerMin=$null;AdjustmentPercent=100;AdjustedMmPerMin=$null}};Notes=''}
 }
 # Validate an extraction interval against the source recording duration.
+
+<#
+.SYNOPSIS
+Validates split part for the v366 recording compatibility workflow.
+#>
 function Test-SplitPart {
     param($Part,[double]$Duration)
     if ([string]::IsNullOrWhiteSpace($Part.Name) -or $Part.Name -match '[<>:"/\\|?*\x00-\x1f]' -or
-        $Part.Name -match '[. ]$' -or $Part.Name -in @('.','..') -or $Part.Name -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)') { throw 'Nome de gravação inválido.' }
+        $Part.Name -match '[. ]$' -or $Part.Name -in @('.','..') -or $Part.Name -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)') { throw (Get-LocalizedUiText 'Nome de gravação inválido.') }
     $a=[double]$Part.Start; $b=[double]$Part.End
-    if ([double]::IsNaN($a) -or [double]::IsInfinity($a) -or [double]::IsNaN($b) -or [double]::IsInfinity($b) -or $a -lt 0 -or $b -le $a -or $b -gt $Duration) { throw 'O intervalo deve ter início < fim e estar dentro da gravação.' }
+    if ([double]::IsNaN($a) -or [double]::IsInfinity($a) -or [double]::IsNaN($b) -or [double]::IsInfinity($b) -or $a -lt 0 -or $b -le $a -or $b -gt $Duration) { throw (Get-LocalizedUiText 'O intervalo deve ter início < fim e estar dentro da gravação.') }
 }
 # Update extraction progress from encoded seconds and completion state.
+
+<#
+.SYNOPSIS
+Formats split export time for the v366 recording compatibility workflow.
+#>
 function Format-SplitExportTime {
     param([double]$Seconds,[switch]$Estimated)
     $whole=[long][Math]::Ceiling([Math]::Max(0,$Seconds))
@@ -72,11 +107,21 @@ function Format-SplitExportTime {
     if($whole -lt 60){return ($whole.ToString([Globalization.CultureInfo]::InvariantCulture)+' s')}
     return ('{0:00}:{1:00}:{2:00}' -f [long][Math]::Floor($whole/3600.0),[long][Math]::Floor(($whole%3600)/60.0),($whole%60))
 }
+
+<#
+.SYNOPSIS
+Returns split export remaining seconds for the v366 recording compatibility workflow.
+#>
 function Get-SplitExportRemainingSeconds {
     param([double]$Elapsed,[double]$Completed,[double]$Total)
     if($Elapsed -lt 0.25 -or $Completed -le 0 -or $Total -le 0){return $null}
     return [Math]::Max(0,($Elapsed*([Math]::Max(0,$Total-$Completed))/$Completed))
 }
+
+<#
+.SYNOPSIS
+Updates split export times for the v366 recording compatibility workflow.
+#>
 function Update-SplitExportTimes {
     param($Progress)
     $c=$Progress.Tag
@@ -99,6 +144,11 @@ function Update-SplitExportTimes {
     $c.RemainingLabel.Text=(Get-QualityText 'Estimated time remaining: ' 'Tempo estimado restante: ')+$value
 }
 
+
+<#
+.SYNOPSIS
+Updates split export progress for the v366 recording compatibility workflow.
+#>
 function Update-SplitExportProgress {
     param($Progress,[double]$Seconds=0,[switch]$Complete)
     if($null -eq $Progress){return}
@@ -121,12 +171,22 @@ function Update-SplitExportProgress {
     # Child controls invalidate themselves; never synchronously repaint the pressed button.
 }
 # Run FFmpeg for one export while reporting progress and processing UI events.
+
+<#
+.SYNOPSIS
+Processes split export input for the v366 recording compatibility workflow.
+#>
 function Process-SplitExportInput {
     param($Progress)
     if($null -eq $Progress){return}
     [Windows.Forms.Application]::DoEvents()
     if($Progress.Tag.CancelRequested){throw (Get-QualityText 'Extraction cancelled. Completed recordings were kept.' 'Extração cancelada. As gravações já concluídas foram mantidas.')}
 }
+
+<#
+.SYNOPSIS
+Returns split encoder progress seconds for the v366 recording compatibility workflow.
+#>
 function Get-SplitEncoderProgressSeconds {
     param([string]$Line)
     $Line=$Line.Trim()
@@ -137,6 +197,11 @@ function Get-SplitEncoderProgressSeconds {
     }
     return $null
 }
+
+<#
+.SYNOPSIS
+Runs split encoder for the v366 recording compatibility workflow.
+#>
 function Invoke-SplitEncoder {
     param($Executable,[string[]]$Arguments,$Progress=$null,[double]$DurationSeconds=0,[string]$FileName='')
     if($null -ne $Progress){
@@ -177,7 +242,7 @@ function Invoke-SplitEncoder {
         while(-not $read.IsCompleted){Process-SplitExportInput $Progress;[void]$read.Wait(15)}
         Process-SplitExportInput $Progress
         $log=$read.GetAwaiter().GetResult()
-        if($p.ExitCode -ne 0){throw ('Falha na exportação: '+$log)}
+        if($p.ExitCode -ne 0){throw ((Get-LocalizedUiText 'Falha na exportação: ')+$log)}
         if($null -ne $Progress){
             Update-SplitExportProgress $Progress $DurationSeconds
             $weight=1.0;if($Progress.Tag.CurrentWorkWeight -gt 0){$weight=[double]$Progress.Tag.CurrentWorkWeight};$Progress.Tag.CompletedWork+=($DurationSeconds*$weight);$Progress.Tag.FileDuration=0
@@ -188,6 +253,11 @@ function Invoke-SplitEncoder {
 # Select events within an extracted interval and rebase their times and inherited parameters.
 # A part starts a new timeline: subtract its source start time from exported event positions.
 # Preserve the context effective at the cut so later inherited changes remain meaningful.
+
+<#
+.SYNOPSIS
+Returns split annotations for the v366 recording compatibility workflow.
+#>
 function Get-SplitAnnotations {
     param([object[]]$Annotations,[double]$Start,[double]$End,$DefaultParameters=$null)
     $ordered=@($Annotations | Sort-Object timestamp_seconds,created_at_utc,id)
@@ -196,13 +266,22 @@ function Get-SplitAnnotations {
     if ($previous.Count -and -not @($ordered | Where-Object { $_.timestamp_seconds -eq $Start }).Count) {
         $initial=Copy-SplitObject $previous[-1]
         $initial.timestamp_seconds=0.0
+        if($initial.PSObject.Properties['qualityTransition']){$initial.qualityTransition=[pscustomobject]@{mode=0}}
         # A synthetic boundary carries inherited state, never a past occurrence.
         $initial | Add-Member NoteProperty occurrences @() -Force
         $result+=$initial
     }
     foreach ($item in $ordered) {
         if ($item.timestamp_seconds -ge $Start -and $item.timestamp_seconds -lt $End) {
-            $copy=Copy-SplitObject $item; $copy.timestamp_seconds=[Math]::Round($item.timestamp_seconds-$Start,6); $result+=$copy
+            $copy=Copy-SplitObject $item; $copy.timestamp_seconds=[Math]::Round($item.timestamp_seconds-$Start,6)
+            if($copy.PSObject.Properties['qualityTransition'] -and [string]$copy.qualityTransition.mode -in @('1','AtEvent')){
+                $cause=@(Get-RecordingQualityCandidates $ordered ([double]$item.timestamp_seconds) ([string]$item.id)|Where-Object Id -eq ([string]$copy.qualityTransition.causeEventId))
+                if($cause.Count){
+                    $copy.qualityTransition|Add-Member NoteProperty effectivePositionSeconds ([Math]::Max(0,[double]$cause[0].Effective-$Start)) -Force
+                    if($cause[0].Time -lt $Start){$copy.qualityTransition|Add-Member NoteProperty sourceClipped $true -Force}
+                }
+            }
+            $result+=$copy
         }
     }
     foreach ($copy in $result) {
@@ -225,6 +304,11 @@ function Get-SplitAnnotations {
 # Export selected intervals and write their media, metadata and optional event annotations.
 # Parts are derived recordings: each export has its own media and metadata, while the source
 # recording remains available. Validate the plan before invoking the encoder for each part.
+
+<#
+.SYNOPSIS
+Returns split media seek plan for the v366 recording compatibility workflow.
+#>
 function Get-SplitMediaSeekPlan {
     param([string]$Path,[double]$Start,[int]$OffsetMs=0)
     $plan=@{InputArguments=@('-f','concat','-safe','0','-i',$Path);OutputStart=$Start;InputStart=0.0;TemporaryPath=$null}
@@ -250,6 +334,11 @@ function Get-SplitMediaSeekPlan {
     if($local.Path -ne $Path){$plan.TemporaryPath=$local.Path}
     return $plan
 }
+
+<#
+.SYNOPSIS
+Runs split media encoder for the v366 recording compatibility workflow.
+#>
 function Invoke-SplitMediaEncoder {
     param([string]$Executable,[string]$Path,[double]$Start,[double]$Duration,[string[]]$OutputArguments,$Progress=$null,[string]$FileName='',[int]$OffsetMs=0)
     if($null -ne $Progress){
@@ -267,6 +356,11 @@ function Invoke-SplitMediaEncoder {
 
 # Re-encoded video and PCM audio are not equal-cost tasks. Ignore stale camera
 # metadata for audio-only recordings, and count exactly the encoders that run.
+
+<#
+.SYNOPSIS
+Initializes split export work for the v366 recording compatibility workflow.
+#>
 function Initialize-SplitExportWork {
     param($Progress,$Context,$Parts)
     if($null -eq $Progress){return}
@@ -280,6 +374,11 @@ function Initialize-SplitExportWork {
     $weight=$videoCount;if($Context.HasAudio){$weight+=$audioWeight}
     foreach($part in $Parts){$c.TotalWork+=([double]$part.End-[double]$part.Start)*$weight}
 }
+
+<#
+.SYNOPSIS
+Exports split parts for the v366 recording compatibility workflow.
+#>
 function Export-SplitParts {
     param($State,$Parts,[string]$Destination,$Progress=$null,[bool]$IncludeAnnotations=$true,[string[]]$ReplaceFolders=@())
     if(-not(Test-Path -LiteralPath $Destination -PathType Container)){
@@ -289,8 +388,8 @@ function Export-SplitParts {
     foreach ($part in $Parts) {
         Test-SplitPart $part $State.Duration
         $target=Get-SplitTargetPath $Destination $part.Name $c.Folder
-        if($names.ContainsKey($part.Name)){throw ('Nome repetido / Duplicate name: '+$part.Name)}
-        if([IO.File]::Exists($target) -or ([IO.Directory]::Exists($target) -and $target -notin $ReplaceFolders)){throw ('Pasta existente sem confirmação / Existing folder not approved: '+$part.Name)}
+        if($names.ContainsKey($part.Name)){throw ((Get-LocalizedUiText 'Nome repetido / Duplicate name: ')+$part.Name)}
+        if([IO.File]::Exists($target) -or ([IO.Directory]::Exists($target) -and $target -notin $ReplaceFolders)){throw ((Get-LocalizedUiText 'Pasta existente sem confirmação / Existing folder not approved: ')+$part.Name)}
         $names[$part.Name]=$true
     }
     $contextEntries=@(Read-RecordingContexts $c.Folder)
@@ -301,7 +400,7 @@ function Export-SplitParts {
     foreach ($part in $Parts) {
         $partNumber++
         if ($null -ne $Progress) {
-            if ($Progress.Tag.CancelRequested) { throw 'Extração cancelada. As gravações já concluídas foram mantidas.' }
+            if ($Progress.Tag.CancelRequested) { throw (Get-LocalizedUiText 'Extração cancelada. As gravações já concluídas foram mantidas.') }
             $Progress.Tag.Label.Text=(Get-QualityText 'Recording ' 'Gravação ')+$partNumber+'/'+@($Parts).Count+': '+$part.Name
             # Child controls invalidate themselves; never synchronously repaint the pressed button.
         }
@@ -376,14 +475,21 @@ function Export-SplitParts {
 }
 # Create a labeled text or numeric field and register it in the extraction editor.
 # Keep the existing minute-based storage while presenting a validated duration.
+
+<#
+.SYNOPSIS
+Converts tool usage time for the v366 recording compatibility workflow.
+#>
 function Convert-ToolUsageTime {
     param([string]$Text)
     if([string]::IsNullOrWhiteSpace($Text)){return $null}
-    if($Text -notmatch '^(\d{2,6}):([0-5]\d):([0-5]\d)$'){
-        throw (Get-QualityText 'Enter usage time as hh:mm:ss, e.g. 02:05:30. Minutes and seconds must be between 00 and 59.' 'Introduza o tempo de uso em hh:mm:ss, por exemplo 02:05:30. Os minutos e segundos devem estar entre 00 e 59.')
-    }
-    return ([double]$Matches[1]*60.0+[double]$Matches[2]+[double]$Matches[3]/60.0)
+    return (Read-SplitNumber $Text)
 }
+
+<#
+.SYNOPSIS
+Formats tool usage time for the v366 recording compatibility workflow.
+#>
 function Format-ToolUsageTime {
     param($Minutes)
     if($null -eq $Minutes){return ''}
@@ -392,12 +498,94 @@ function Format-ToolUsageTime {
 }
 
 . (Join-Path $PSScriptRoot 'Context_FieldTooltips.ps1')
+. (Join-Path $PSScriptRoot 'Context_EnumComboBox.ps1')
+# Load canonical enum names and descriptions shared by all context editors.
+
+<#
+.SYNOPSIS
+Returns context enum options for the v366 recording compatibility workflow.
+#>
+function Get-ContextEnumOptions {
+    param([string]$Name)
+    if($null -eq $script:ContextEnumOptions) {
+        $script:ContextEnumOptions=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Context_EnumOptions.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    }
+    $property=$script:ContextEnumOptions.PSObject.Properties[$Name]
+    if($null -ne $property){return ,@($property.Value)}
+    return $null
+}
+# Persistence uses only the canonical enum name.
+
+<#
+.SYNOPSIS
+Returns context editor field value for the v366 recording compatibility workflow.
+#>
+function Get-ContextEditorFieldValue {
+    param($Field)
+    if($Field.Input -is [Windows.Forms.ComboBox]) {
+        if($null -eq $Field.Input.SelectedItem){throw (Get-LocalizedUiText 'Select a context option.')}
+        return [string]$Field.Input.SelectedItem.Value
+    }
+    return $Field.Input.Text
+}
+# Resolve descriptions when opening the list, using the current application language.
+
+<#
+.SYNOPSIS
+Updates context enum descriptions for the v366 recording compatibility workflow.
+#>
+function Update-ContextEnumDescriptions {
+    param($Combo)
+    $descriptions=New-Object 'System.Collections.Generic.List[string]'
+    $descriptions.Add('')
+    foreach($option in (Get-ContextEnumOptions $Combo.Tag.ContextEnumName)) {
+        $descriptions.Add((Get-QualityText $option.DescriptionEn $option.DescriptionPt))
+    }
+    $Combo.OptionDescriptions=$descriptions.ToArray()
+}
+
+<#
+.SYNOPSIS
+Adds split editor field for the v366 recording compatibility workflow.
+#>
 function Add-SplitEditorField {
     param($Object,[string]$Name,[string]$Label,$Panel,$Fields,[int]$X,[int]$Y,[int]$Width=235,[switch]$Numeric)
     $caption=New-Object Windows.Forms.Label; $caption.Text=$Label; $caption.SetBounds($X,$Y,$Width,20); $Panel.Controls.Add($caption)
-    $input=New-Object Windows.Forms.TextBox; $input.Text=[string]$Object.$Name; $input.SetBounds($X,($Y+20),$Width,24); $Panel.Controls.Add($input)
-    if($Name -eq 'UsageTimeAtProgramStartMinutes'){
-        $Numeric=$false;$input.Text=Format-ToolUsageTime $Object.$Name;$input.Width=[Math]::Min($Width,130);$input.TextAlign='Right'
+    $options=Get-ContextEnumOptions $Name
+    if($null -ne $options) {
+        $input=New-Object MachiningMonitor.ContextEnumComboBox
+        $input.DropDownStyle='DropDownList'
+        $input.DisplayMember='Label'
+        $input.ValueMember='Value'
+        $input.DropDownWidth=[Math]::Max($Width,260)
+        $input.MaxDropDownItems=16
+        [void]$input.Items.Add([pscustomobject]@{Value='';Label=''})
+        foreach($option in $options) {
+            [void]$input.Items.Add([pscustomobject]@{Value=$option.Value;Label=$option.Value})
+        }
+        $input.Tag=@{ContextEnumName=$Name}
+        Update-ContextEnumDescriptions $input
+        $input.Add_DropDown({param($sender,$eventArgs) Update-ContextEnumDescriptions $sender})
+        $input.SelectedIndex=0
+        for($i=1;$i -lt $input.Items.Count;$i++) {
+            if($input.Items[$i].Value -ceq [string]$Object.$Name){$input.SelectedIndex=$i;break}
+        }
+    } else {
+        $input=New-Object Windows.Forms.TextBox
+        $input.Text=[string]$Object.$Name
+    }
+    $input.SetBounds($X,($Y+20),$Width,24); $Panel.Controls.Add($input)
+    if($Name -in @('UsageTimeAtProgramStartMinutes','UsageTimeMinutes')){
+        $Numeric=$true;$input.Text=if($null -eq $Object.$Name){''}else{([double]$Object.$Name).ToString([Globalization.CultureInfo]::CurrentCulture)};$input.Width=[Math]::Min($Width,110);$input.TextAlign='Right'
+        $duration=New-Object Windows.Forms.Label;$duration.AutoSize=$true;$duration.Location=New-Object Drawing.Point(($input.Right+8),($Y+23));$Panel.Controls.Add($duration)
+        $input | Add-Member NoteProperty UsageDurationLabel $duration
+        $input.Add_TextChanged({param($sender,$eventArgs)
+            try{
+                $minutes=Convert-ToolUsageTime $sender.Text
+                $sender.UsageDurationLabel.Text=if($null -eq $minutes){''}else{'('+(Format-ToolUsageTime $minutes)+')'}
+            }catch{$sender.UsageDurationLabel.Text=''}
+        })
+        if($null -ne $Object.$Name){$duration.Text='('+(Format-ToolUsageTime $Object.$Name)+')'}
     }
     if ($Numeric) { $input.Width=[Math]::Min($Width,110); $input.TextAlign='Right' }
     $Fields.Add(@{Object=$Object;Name=$Name;Input=$input;Numeric=[bool]$Numeric})
@@ -406,20 +594,35 @@ function Add-SplitEditorField {
     return $input
 }
 # Create a visual group for related extraction-context fields.
+
+<#
+.SYNOPSIS
+Creates split editor section for the v366 recording compatibility workflow.
+#>
 function New-SplitEditorSection {
     param($Panel,[string]$Title,[int]$X,[int]$Y,[int]$Width,[int]$Height)
     $group=New-Object Windows.Forms.GroupBox; $group.Text=$Title; $group.SetBounds($X,$Y,$Width,$Height); $Panel.Controls.Add($group)
     return $group
 }
 # Parse an extraction-editor numeric value.
+
+<#
+.SYNOPSIS
+Reads split number for the v366 recording compatibility workflow.
+#>
 function Read-SplitNumber {
     param([string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
     $value=[double]::Parse($Text.Trim().Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture)
-    if ($value -lt 0 -or [double]::IsNaN($value) -or [double]::IsInfinity($value)) { throw 'Introduza um número não negativo válido.' }
+    if ($value -lt 0 -or [double]::IsNaN($value) -or [double]::IsInfinity($value)) { throw (Get-LocalizedUiText 'Introduza um número não negativo válido.') }
     return $value
 }
 # Synchronize extraction interval controls when one time representation changes.
+
+<#
+.SYNOPSIS
+Synchronizes split time for the v366 recording compatibility workflow.
+#>
 function Sync-SplitTime {
     param($Dialog,[ValidateSet('Start','End')][string]$Kind,[ValidateSet('Clock','Seconds')][string]$Source,[switch]$FromValue)
     $c=$Dialog.Tag
@@ -439,10 +642,15 @@ function Sync-SplitTime {
         Update-SplitAbsoluteTimes $Dialog
     } catch {
         $c.TimeValid[$Kind]=$false; $control.BackColor=[Drawing.Color]::MistyRose
-        $c['Absolute'+$Kind].Text='Tempo inválido'
+        $c[(Get-LocalizedUiText 'Absolute')+$Kind].Text=(Get-LocalizedUiText 'Tempo inválido')
     } finally { $c.SyncingTime=$false; Update-SplitValidation $Dialog }
 }
 # Synchronize programmed, adjustment and adjusted machining-rate fields.
+
+<#
+.SYNOPSIS
+Synchronizes split rate for the v366 recording compatibility workflow.
+#>
 function Sync-SplitRate {
     param($Control,[switch]$Normalize)
     $g=$Control.Tag.Group
@@ -462,16 +670,16 @@ function Sync-SplitRate {
         if ($key -in @('Programmed','Percent')) {
             if ($null -ne $p -and $null -ne $percent) {
                 $result=$p*$percent/100
-                if ([double]::IsInfinity($result) -or [double]::IsNaN($result)) { throw 'O cálculo excede o intervalo permitido.' }
+                if ([double]::IsInfinity($result) -or [double]::IsNaN($result)) { throw (Get-LocalizedUiText 'O cálculo excede o intervalo permitido.') }
                 $g.Adjusted.Text=$result.ToString('0.########',[Globalization.CultureInfo]::CurrentCulture)
             } elseif ($null -eq $percent) { $g.Adjusted.Text='' }
         } else {
             if ($null -ne $p -and $p -gt 0 -and $null -ne $adjusted) {
                 $result=[Math]::Round($adjusted/$p*100,2,[MidpointRounding]::AwayFromZero)
-                if ([double]::IsInfinity($result) -or [double]::IsNaN($result)) { throw 'O cálculo excede o intervalo permitido.' }
+                if ([double]::IsInfinity($result) -or [double]::IsNaN($result)) { throw (Get-LocalizedUiText 'O cálculo excede o intervalo permitido.') }
                 $g.Percent.Text=$result.ToString('0.00',[Globalization.CultureInfo]::CurrentCulture)
             } elseif ($null -eq $adjusted -or $null -eq $p -or $p -eq 0) { $g.Percent.Text='' }
-            if ($null -ne $p -and $p -eq 0 -and $null -ne $adjusted -and $adjusted -ne 0) { throw 'O valor após ajuste deve ser zero quando o programado é zero.' }
+            if ($null -ne $p -and $p -eq 0 -and $null -ne $adjusted -and $adjusted -ne 0) { throw (Get-LocalizedUiText 'O valor após ajuste deve ser zero quando o programado é zero.') }
         }
         $g.Valid=$true; $g.Error=''
         foreach ($box in @($g.Programmed,$g.Percent,$g.Adjusted)) { $box.BackColor=[Drawing.SystemColors]::Window }
@@ -480,11 +688,21 @@ function Sync-SplitRate {
     } finally { $g.Updating=$false; Update-SplitValidation $Control.FindForm() }
 }
 # Attach or clear validation feedback for an extraction field.
+
+<#
+.SYNOPSIS
+Sets split field warning for the v366 recording compatibility workflow.
+#>
 function Set-SplitFieldWarning {
     param($Context,$Control,[string]$Text)
     if ($Context.FieldWarnings.ContainsKey($Control)) { $Context.FieldWarnings[$Control].Text=$Text;$Context.FieldWarnings[$Control].Visible=-not [string]::IsNullOrWhiteSpace($Text) }
 }
 # Check interval and machining fields and refresh editor validation state.
+
+<#
+.SYNOPSIS
+Updates split validation for the v366 recording compatibility workflow.
+#>
 function Update-SplitValidation {
     param($Dialog)
     $c=$Dialog.Tag
@@ -519,18 +737,18 @@ function Update-SplitValidation {
             $errors.Add('O fim deve ser posterior ao início.')
             foreach ($pair in $c.Times.Values) {
                 $pair.Clock.BackColor=[Drawing.Color]::MistyRose; $pair.Seconds.BackColor=[Drawing.Color]::MistyRose
-                Set-SplitFieldWarning $c $pair.Clock 'Ordem inválida'; Set-SplitFieldWarning $c $pair.Seconds 'Ordem inválida'
+                Set-SplitFieldWarning $c $pair.Clock (Get-LocalizedUiText "Ordem inválida"); Set-SplitFieldWarning $c $pair.Seconds (Get-LocalizedUiText "Ordem inválida")
             }
         }
     }
     foreach ($field in $c.Fields) {
-        if($field.Name -eq 'UsageTimeAtProgramStartMinutes'){
+        if($field.Name -in @('UsageTimeAtProgramStartMinutes','UsageTimeMinutes')){
             try{$null=Convert-ToolUsageTime $field.Input.Text;$field.Input.BackColor=[Drawing.SystemColors]::Window}
-            catch{$field.Input.BackColor=[Drawing.Color]::MistyRose;$errors.Add($_.Exception.Message);Set-SplitFieldWarning $c $field.Input 'hh:mm:ss'}
+            catch{$field.Input.BackColor=[Drawing.Color]::MistyRose;$errors.Add($_.Exception.Message);Set-SplitFieldWarning $c $field.Input (Get-QualityText 'Invalid minutes' 'Minutos inválidos')}
         }
         if ($field.Numeric) {
             try { $null=Read-SplitNumber $field.Input.Text; $field.Input.BackColor=[Drawing.SystemColors]::Window }
-            catch { $field.Input.BackColor=[Drawing.Color]::MistyRose; $errors.Add('Introduza um número não negativo válido.'); Set-SplitFieldWarning $c $field.Input 'Número inválido' }
+            catch { $field.Input.BackColor=[Drawing.Color]::MistyRose; $errors.Add((Get-LocalizedUiText 'Introduza um número não negativo válido.')); Set-SplitFieldWarning $c $field.Input (Get-LocalizedUiText "Número inválido") }
         }
         if ($field.Name -eq 'Name') {
             try {
@@ -544,14 +762,14 @@ function Update-SplitValidation {
             $programmed=Read-SplitNumber $rate.Programmed.Text; $adjusted=Read-SplitNumber $rate.Adjusted.Text
             if ($null -ne $programmed -and $programmed -eq 0 -and $null -ne $adjusted -and $adjusted -ne 0) {
                 $errors.Add('O valor após ajuste deve ser zero quando o programado é zero.'); $rate.Adjusted.BackColor=[Drawing.Color]::MistyRose
-                Set-SplitFieldWarning $c $rate.Adjusted 'Deve ser zero'
+                Set-SplitFieldWarning $c $rate.Adjusted (Get-LocalizedUiText "Deve ser zero")
             }
         } catch { }
         if (-not $rate.Valid) {
             $errors.Add($rate.Error)
             if ($rate.LastRole) {
                 $rate[$rate.LastRole].BackColor=[Drawing.Color]::MistyRose
-                Set-SplitFieldWarning $c $rate[$rate.LastRole] 'Valor inválido'
+                Set-SplitFieldWarning $c $rate[$rate.LastRole] (Get-LocalizedUiText "Valor inválido")
             }
         }
     }
@@ -559,19 +777,26 @@ function Update-SplitValidation {
     $c.Warning.Text=(@($errors | Select-Object -Unique) -join ' ')
     $c.Save.Enabled=$errors.Count -eq 0 -and $c.TimeValid.Start -and $c.TimeValid.End
 }
-# Create a related set of programmed and adjusted machining-rate controls.
+# Edit programmed rates and override percentages while preserving legacy adjusted values.
+
+<#
+.SYNOPSIS
+Adds rate controls, optionally omitting suspended adjusted fields in context editors.
+#>
 function Add-SplitRateRow {
-    param($Object,[string]$ProgrammedKey,[string]$AdjustedKey,[string]$Title,$Panel,$Fields,[int]$Y)
+    param($Object,[string]$ProgrammedKey,[string]$AdjustedKey,[string]$Title,$Panel,$Fields,[int]$Y,[switch]$OmitAdjusted)
     $caption=New-Object Windows.Forms.Label; $caption.Text=$Title; $caption.SetBounds(12,$Y,($Panel.ClientSize.Width-24),18); $Panel.Controls.Add($caption)
     $group=@{Updating=$false;Valid=$true;Error='';Object=$Object;LastRole=$null}
     $helpName=if($ProgrammedKey -eq 'ProgrammedRpm'){'SpindleSpeed'}else{'FeedRate'}
     Set-ContextFieldTooltip $caption $helpName
     $x=12
-    # Each caption must fit inside its own column. Wider captions previously
-    # overlapped the next label because columns advanced only 108 pixels.
-    $columnWidth=[Math]::Min(148,[int][Math]::Floor(($Panel.ClientSize.Width-48)/3.0))
+    # Context editors leave the stored adjusted value untouched. Legacy event
+    # dialogs retain their hidden third control because their existing handlers use it.
+    $columnWidth=if($OmitAdjusted){[Math]::Min(220,[int][Math]::Floor(($Panel.ClientSize.Width-36)/2.0))}else{[Math]::Min(148,[int][Math]::Floor(($Panel.ClientSize.Width-48)/3.0))}
     $unit='mm/min'; if ($ProgrammedKey -eq 'ProgrammedRpm') { $unit='rpm' }
-    foreach ($row in @(@('Programmed',$ProgrammedKey,((Get-QualityText 'Programmed' 'Programado')+' ['+$unit+']')),@('Percent','AdjustmentPercent',(Get-QualityText 'Adjustment [%]' 'Ajuste [%]')),@('Adjusted',$AdjustedKey,((Get-QualityText 'Adjusted' 'Após ajuste')+' ['+$unit+']')))) {
+    $rows=@(@('Programmed',$ProgrammedKey,((Get-QualityText 'Programmed' 'Programado')+' ['+$unit+']')),@('Percent','AdjustmentPercent',(Get-QualityText 'Adjustment [%]' 'Ajuste [%]')))
+    if(-not $OmitAdjusted){$rows+=,@('Adjusted',$AdjustedKey,((Get-QualityText 'Adjusted' 'Após ajuste')+' ['+$unit+']'))}
+    foreach ($row in $rows) {
         $label=New-Object Windows.Forms.Label; $label.Text=$row[2]; $label.SetBounds($x,($Y+18),$columnWidth,18); $Panel.Controls.Add($label)
         $box=New-Object Windows.Forms.TextBox; $box.SetBounds($x,($Y+36),96,24); $box.TextAlign='Right'; $box.Text=[string]$Object.($row[1])
         if ($row[0] -eq 'Percent' -and $null -ne $Object.($row[1])) { $box.Text=([Math]::Round([double]$Object.($row[1]),2,[MidpointRounding]::AwayFromZero)).ToString('0.00',[Globalization.CultureInfo]::CurrentCulture) }
@@ -580,11 +805,18 @@ function Add-SplitRateRow {
         Set-ContextFieldTooltip $label $row[1]
         $Fields.Add(@{Object=$Object;Name=$row[1];Input=$box;Numeric=$true}); $x+=$columnWidth+12
     }
-    foreach ($box in @($group.Programmed,$group.Percent,$group.Adjusted)) { $box.Add_TextChanged({param($sender,$eventArgs) Sync-SplitRate $sender}) }
-    $group.Percent.Add_Leave({param($sender,$eventArgs) Sync-SplitRate $sender -Normalize})
+    if(-not $OmitAdjusted){
+        foreach ($box in @($group.Programmed,$group.Percent,$group.Adjusted)) { $box.Add_TextChanged({param($sender,$eventArgs) Sync-SplitRate $sender}) }
+        $group.Percent.Add_Leave({param($sender,$eventArgs) Sync-SplitRate $sender -Normalize})
+    }
     return $group
 }
 # Edit an extraction interval, its name and machining context.
+
+<#
+.SYNOPSIS
+Creates context editor time strip for the v366 recording compatibility workflow.
+#>
 function New-ContextEditorTimeStrip {
     param($Panel,[double]$Start,[double]$End,[double]$Duration,[switch]$ContextMode)
     $strip=@{Times=@{}}
@@ -612,57 +844,68 @@ function New-ContextEditorTimeStrip {
 }
 
 
+
+<#
+.SYNOPSIS
+Updates split editor duration for the v366 recording compatibility workflow.
+#>
 function Update-SplitEditorDuration {
     param($Dialog)
     $c=$Dialog.Tag
     if(-not $c.DurationClock){return}
     try{
-        if(-not $c.TimeValid.Start -or -not $c.TimeValid.End){throw 'Invalid interval'}
+        if(-not $c.TimeValid.Start -or -not $c.TimeValid.End){throw (Get-LocalizedUiText 'Invalid interval')}
         $start=Convert-AnnotationTime $c.Times.Start.Clock.Text 'Clock' $c.State.Duration
         $end=Convert-AnnotationTime $c.Times.End.Clock.Text 'Clock' $c.State.Duration
-        if($end -le $start){throw 'Invalid interval'}
+        if($end -le $start){throw (Get-LocalizedUiText 'Invalid interval')}
         $c.DurationClock.Text=Format-AnnotationTime ($end-$start)
         $c.DurationSeconds.Text=($end-$start).ToString('0.###',[Globalization.CultureInfo]::CurrentCulture)
     }catch{$c.DurationClock.Text='-';$c.DurationSeconds.Text='-'}
 }
+
+<#
+.SYNOPSIS
+Displays split part editor for the v366 recording compatibility workflow.
+#>
 function Show-SplitPartEditor {
     param($State,$Part)
     $d=New-Object Windows.Forms.Form
     try {
-        $d.Text=Get-QualityText 'Recording context/program' 'Contexto/programa da gravação'; $d.ClientSize=New-Object Drawing.Size(960,720); $d.MinimumSize=New-Object Drawing.Size(976,540); $d.StartPosition='CenterParent'
+        $d.Text=Get-QualityText 'Recording context/program' 'Contexto/programa da gravação'; $d.ClientSize=New-Object Drawing.Size(960,812); $d.MinimumSize=New-Object Drawing.Size(976,540); $d.StartPosition='CenterParent'
         $panel=New-Object Windows.Forms.Panel; $panel.Dock='Fill'; $panel.AutoScroll=$true; $d.Controls.Add($panel)
         $bottom=New-Object Windows.Forms.Panel; $bottom.Dock='Bottom'; $bottom.Height=44; $d.Controls.Add($bottom)
         $copy=Copy-SplitObject $Part; Complete-MetadataContext $copy.Context (New-SplitContext $null); $fields=New-Object 'System.Collections.Generic.List[object]'
         $header=[pscustomobject]@{Name=$copy.Name;Start=(Format-AnnotationTime $copy.Start);End=(Format-AnnotationTime $copy.End)}
-        $nameLabel=New-Object Windows.Forms.Label; $nameLabel.Text='Nome da gravação'; $nameLabel.SetBounds(12,14,130,20); $panel.Controls.Add($nameLabel)
+        $nameLabel=New-Object Windows.Forms.Label; $nameLabel.Text=(Get-LocalizedUiText 'Nome da gravação'); $nameLabel.SetBounds(12,14,130,20); $panel.Controls.Add($nameLabel)
         $name=New-Object Windows.Forms.TextBox; $name.Text=$header.Name; $name.SetBounds(148,10,800,24); $panel.Controls.Add($name); $fields.Add(@{Object=$header;Name='Name';Input=$name;Numeric=$false})
         $strip=New-ContextEditorTimeStrip $panel $copy.Start $copy.End $State.Duration
         $absoluteStart=$strip.AbsoluteStart;$absoluteEnd=$strip.AbsoluteEnd;$times=$strip.Times
         foreach($kind in @('Start','End')){$fields.Add(@{Object=$header;Name=$kind;Input=$times[$kind].Clock;Numeric=$false})}
         $general=New-SplitEditorSection $panel (Get-UiText 'General data') 12 148 936 168
-        $generalRows=@(@('Machine','Machine'),@('Operator','Operator'),@('Work','Program'),@('Part','Part'),@('PartMaterial','Part material'),@('Operation','Operation'))
+        $generalRows=@(@('Machine','Machine'),@('Operator','Operator'),@('Work','Work'),@('Part','Part'),@('PartMaterial','Part material'),@('Operation','Operation'),@('ProgramName','Program'),@('Strategy','Strategy'))
         for ($i=0;$i -lt $generalRows.Count;$i++) {
             $row=$generalRows[$i]; $null=Add-SplitEditorField $copy.Context $row[0] (Get-UiText $row[1]) $general $fields (12+($i%3)*312) (18+[int][Math]::Floor($i/3)*46) 288
         }
-        $null=Add-SplitEditorField $copy.Context 'Strategy' (Get-UiText 'Strategy') $general $fields 12 110 912
-        $tool=New-SplitEditorSection $panel (Get-UiText 'Tool') 12 324 412 258
-        $toolRows=@(@('Tool','Tool',12,18,188),@('Type','Type',212,18,188),@('Material','Material',12,64,388),@('HeightMm','Length [mm]',12,110,100),@('DiameterMm','Diameter [mm]',122,110,100),@('CornerRadiusMm','RC (corner radius) [mm]',232,110,176),@('Flutes','Teeth/inserts (cutting edges)',12,156,388),@('UsageTimeAtProgramStartMinutes','Usage time at program start [hh:mm:ss]',12,202,388))
+        $tool=New-SplitEditorSection $panel (Get-UiText 'Tool') 12 324 412 350
+        $toolRows=@(@('Tool','Tool',12,18,188),@('Type','Type',212,18,188),@('Material','Material',12,64,388),@('HeightMm','Length [mm]',12,110,100),@('DiameterMm','Diameter [mm]',122,110,100),@('CornerRadiusMm','RC (corner radius) [mm]',232,110,176),@('Flutes','Teeth/inserts (cutting edges)',12,156,388),@('UsageTimeAtProgramStartMinutes','Usage time at program start [min]',12,202,388),@('UsageTimeMinutes','Total usage time [min]',12,248,388),@('RemainingUsePercent','Remaining tool life [%]',12,294,388))
         for ($i=0;$i -lt $toolRows.Count;$i++) {
-            $row=$toolRows[$i]; $null=Add-SplitEditorField $copy.Context.Tool $row[0] (Get-UiText $row[1]) $tool $fields $row[2] $row[3] $row[4] -Numeric:($i -ge 3)
+            $row=$toolRows[$i]
+            $caption=if($row[0] -eq 'RemainingUsePercent'){Get-QualityText 'Remaining tool life [%]' 'Vida restante da ferramenta [%]'}elseif($row[0] -eq 'UsageTimeMinutes'){Get-QualityText 'Total usage time [min]' 'Tempo total de utilização [min]'}elseif($row[0] -eq 'UsageTimeAtProgramStartMinutes'){Get-QualityText 'Usage time at program start [min]' 'Tempo de uso no início do programa [min]'}else{Get-UiText $row[1]}
+            $null=Add-SplitEditorField $copy.Context.Tool $row[0] $caption $tool $fields $row[2] $row[3] $row[4] -Numeric:($i -ge 3)
         }
         $parameters=New-SplitEditorSection $panel (Get-UiText 'Machining parameters') 436 324 512 258
         $rates=@()
-        $rates+=Add-SplitRateRow $copy.Context.Parameters.SpindleSpeed 'ProgrammedRpm' 'AdjustedRpm' (Get-QualityText 'Spindle speed' 'Velocidade de rotação do fuso') $parameters $fields 18
-        $rates+=Add-SplitRateRow $copy.Context.Parameters.FeedRate 'ProgrammedMmPerMin' 'AdjustedMmPerMin' (Get-QualityText 'Feed rate' 'Avanço') $parameters $fields 112
-        $notes=Add-SplitEditorField $copy.Context 'Notes' (Get-UiText 'Notes') $panel $fields 12 590 936
+        $rates+=Add-SplitRateRow $copy.Context.Parameters.SpindleSpeed 'ProgrammedRpm' 'AdjustedRpm' (Get-QualityText 'Spindle speed' 'Velocidade de rotação do fuso') $parameters $fields 18 -OmitAdjusted
+        $rates+=Add-SplitRateRow $copy.Context.Parameters.FeedRate 'ProgrammedMmPerMin' 'AdjustedMmPerMin' (Get-QualityText 'Feed rate' 'Avanço') $parameters $fields 112 -OmitAdjusted
+        $notes=Add-SplitEditorField $copy.Context 'Notes' (Get-UiText 'Notes') $panel $fields 12 682 936
         $notes.Multiline=$true; $notes.Height=52; $notes.ScrollBars='Vertical'
         $warning=New-Object Windows.Forms.Label; $warning.Visible=$false; $bottom.Controls.Add($warning)
-        $save=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $save; $save.Text='Guardar'; $save.SetBounds(12,6,90,30); $bottom.Controls.Add($save)
-        $cancel=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $cancel; $cancel.Text='Cancelar'; $cancel.SetBounds(110,6,90,30); $cancel.DialogResult='Cancel'; $bottom.Controls.Add($cancel); $d.CancelButton=$cancel
+        $save=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $save; $save.Text=(Get-LocalizedUiText 'Guardar'); $save.SetBounds(12,6,90,30); $bottom.Controls.Add($save)
+        $cancel=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $cancel; $cancel.Text=(Get-LocalizedUiText 'Cancelar'); $cancel.SetBounds(110,6,90,30); $cancel.DialogResult='Cancel'; $bottom.Controls.Add($cancel); $d.CancelButton=$cancel
         $d.Tag=@{Fields=$fields;Copy=$copy;Header=$header;State=$State;AbsoluteStart=$absoluteStart;AbsoluteEnd=$absoluteEnd;Times=$times;TimeValid=@{Start=$true;End=$true};SyncingTime=$false;Rates=$rates;Warning=$warning;Save=$save}
         $d.Tag.DurationClock=$strip.DurationClock;$d.Tag.DurationSeconds=$strip.DurationSeconds
         $d.Tag.FieldWarnings=@{}
-        $warningControls=@($fields | Where-Object { $_.Numeric -or $_.Name -in @('Name','Start','End','UsageTimeAtProgramStartMinutes') } | ForEach-Object { $_.Input })+@($times.Start.Seconds,$times.End.Seconds)
+        $warningControls=@($fields | Where-Object { $_.Numeric -or $_.Name -in @('Name','Start','End','UsageTimeAtProgramStartMinutes','UsageTimeMinutes') } | ForEach-Object { $_.Input })+@($times.Start.Seconds,$times.End.Seconds)
         foreach ($control in $warningControls) {
             $label=New-Object Windows.Forms.Label; $label.ForeColor=[Drawing.Color]::Firebrick; $label.SetBounds($control.Left,($control.Bottom+3),$control.Width,28); $control.Parent.Controls.Add($label); $d.Tag.FieldWarnings[$control]=$label
         }
@@ -683,15 +926,15 @@ function Show-SplitPartEditor {
             try {
                 Update-SplitValidation $form
                 if (-not $c.Save.Enabled) { return }
-                if (-not $c.TimeValid.Start -or -not $c.TimeValid.End) { throw 'Corrija os tempos de início e fim (hh:mm:ss.fff ou segundos).' }
+                if (-not $c.TimeValid.Start -or -not $c.TimeValid.End) { throw (Get-LocalizedUiText 'Corrija os tempos de início e fim (hh:mm:ss.fff ou segundos).') }
                 foreach ($rate in $c.Rates) { if ($rate.LastRole -eq 'Percent') { Sync-SplitRate $rate.Percent -Normalize } }
                 foreach ($rate in $c.Rates) { if (-not $rate.Valid) { throw $rate.Error } }
                 foreach ($field in $c.Fields) {
-                    $value=$field.Input.Text
-                    if($field.Name -eq 'UsageTimeAtProgramStartMinutes'){$value=Convert-ToolUsageTime $value}
+                    $value=Get-ContextEditorFieldValue $field
+                    if($field.Name -in @('UsageTimeAtProgramStartMinutes','UsageTimeMinutes')){$value=Convert-ToolUsageTime $value}
                     elseif ($field.Numeric) {
                         if ([string]::IsNullOrWhiteSpace($value)) { $value=$null }
-                        else { $value=[double]::Parse($value.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture); if ($value -lt 0 -or [double]::IsNaN($value) -or [double]::IsInfinity($value)) { throw 'Valor numérico inválido.' } }
+                        else { $value=[double]::Parse($value.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture); if ($value -lt 0 -or [double]::IsNaN($value) -or [double]::IsInfinity($value)) { throw (Get-LocalizedUiText 'Valor numérico inválido.') } }
                     }
                     Test-ToolContextValue $field.Name $value
                     $field.Object.($field.Name)=$value
@@ -706,7 +949,7 @@ function Show-SplitPartEditor {
                     if ($null -ne $rate.AdjustmentPercent) { $rate.AdjustmentPercent=[Math]::Round($rate.AdjustmentPercent,2,[MidpointRounding]::AwayFromZero) }
                 }
                 $form.DialogResult='OK'; $form.Close()
-            } catch { [void][Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Dados inválidos') }
+            } catch { [void][Windows.Forms.MessageBox]::Show($form,(Get-LocalizedUiMessage $_.Exception.Message),(Get-LocalizedUiText 'Dados inválidos')) }
         })
         if ($d.ShowDialog($State.VideoHost.FindForm()) -eq 'OK') {
             # A changed cut start follows the source context unless context fields were edited.
@@ -719,11 +962,21 @@ function Show-SplitPartEditor {
     } finally { $d.Dispose() }
 }
 # Persist the current extraction plan so it can be reopened.
+
+<#
+.SYNOPSIS
+Persists split draft for the v366 recording compatibility workflow.
+#>
 function Save-SplitDraft {
     param($State)
     Write-SplitJson (Join-Path $State.Split.Folder 'recording_split.json') ([pscustomobject]@{SchemaVersion=1;DurationSeconds=$State.Duration;Parts=$State.Split.Parts.ToArray()})
 }
 # Refresh the extraction-manager rows from the current plan.
+
+<#
+.SYNOPSIS
+Updates split list for the v366 recording compatibility workflow.
+#>
 function Update-SplitList {
     param($Dialog)
     $c=$Dialog.Tag; $c.List.Items.Clear()
@@ -735,22 +988,37 @@ function Update-SplitList {
     Update-SplitActions $Dialog
 }
 # Convert a source-relative extraction position to recording wall-clock time.
+
+<#
+.SYNOPSIS
+Returns split absolute time for the v366 recording compatibility workflow.
+#>
 function Get-SplitAbsoluteTime {
     param($State,[double]$Seconds)
-    if (-not $State.Split.Metadata.StartTime) { return 'Data de origem indisponível' }
+    if (-not $State.Split.Metadata.StartTime) { return (Get-LocalizedUiText 'Data de origem indisponível') }
     return ([DateTimeOffset]::Parse($State.Split.Metadata.StartTime,[Globalization.CultureInfo]::InvariantCulture).AddSeconds($Seconds).ToString('yyyy-MM-dd HH:mm:ss.fff'))
 }
 # Refresh the absolute start/end times shown in extraction controls.
+
+<#
+.SYNOPSIS
+Updates split absolute times for the v366 recording compatibility workflow.
+#>
 function Update-SplitAbsoluteTimes {
     param($Dialog)
     $c=$Dialog.Tag
     foreach ($key in @('Start','End')) {
         $field=@($c.Fields | Where-Object { $_.Name -eq $key })[0]
         $target=$c['Absolute'+$key]
-        try { $seconds=Convert-AnnotationTime $field.Input.Text 'Clock' $c.State.Duration; $target.Text=Get-SplitAbsoluteTime $c.State $seconds } catch { $target.Text='Tempo relativo inválido' }
+        try { $seconds=Convert-AnnotationTime $field.Input.Text 'Clock' $c.State.Duration; $target.Text=Get-SplitAbsoluteTime $c.State $seconds } catch { $target.Text=(Get-LocalizedUiText 'Tempo relativo inválido') }
     }
 }
 # Enable extraction-manager actions according to selection and validation state.
+
+<#
+.SYNOPSIS
+Updates split actions for the v366 recording compatibility workflow.
+#>
 function Update-SplitActions {
     param($Dialog)
     $c=$Dialog.Tag; $count=$c.List.SelectedIndices.Count
@@ -761,6 +1029,11 @@ function Update-SplitActions {
     if($c.DeleteExtractions){$c.DeleteExtractions.Enabled=@(Get-SplitExtractionDeletionTargets $Dialog).Count -gt 0}
 }
 # Only existing extracted folders belonging to this source can be deleted here.
+
+<#
+.SYNOPSIS
+Returns split extraction deletion targets for the v366 recording compatibility workflow.
+#>
 function Get-SplitExtractionDeletionTargets {
     param($Dialog)
     $c=$Dialog.Tag
@@ -784,14 +1057,24 @@ function Get-SplitExtractionDeletionTargets {
         }catch{}
     }
 }
+
+<#
+.SYNOPSIS
+Confirms split extraction deletion for the v366 recording compatibility workflow.
+#>
 function Confirm-SplitExtractionDeletion {
     param($Dialog,[object[]]$Targets)
     $text=(Get-QualityText 'Permanently delete these extractions?' 'Eliminar definitivamente estas extrações?')+[Environment]::NewLine+[Environment]::NewLine
     foreach($target in $Targets){$text+=$target.Path+[Environment]::NewLine}
     $text+=[Environment]::NewLine+(Get-QualityText 'All files in these folders will be deleted, including audio, video and events. The original recording and the entries in this list will be kept.' 'Serão eliminados todos os ficheiros destas pastas, incluindo áudio, vídeo e eventos. A gravação original e as entradas nesta lista serão mantidas.')
     if(-not ([Windows.Forms.MessageBox]::Show($Dialog,$text,(Get-QualityText 'Delete extractions' 'Eliminar extrações'),'YesNo','Warning','Button2') -eq 'Yes')){return $false}
-    return Confirm-DeletionAuthorization $Dialog 'Eliminar pastas extraídas'
+    return Confirm-DeletionAuthorization $Dialog (Get-LocalizedUiText "Eliminar pastas extraídas")
 }
+
+<#
+.SYNOPSIS
+Removes split extracted folders for the v366 recording compatibility workflow.
+#>
 function Remove-SplitExtractedFolders {
     param($Dialog)
     $targets=@(Get-SplitExtractionDeletionTargets $Dialog | Sort-Object Path -Unique)
@@ -808,6 +1091,11 @@ function Remove-SplitExtractedFolders {
     }finally{Update-SplitActions $Dialog}
 }
 # Resolve the selected extracted recording, checking the current destination each time.
+
+<#
+.SYNOPSIS
+Returns split selected recording folder for the v366 recording compatibility workflow.
+#>
 function Get-SplitSelectedRecordingFolder {
     param($Dialog)
     $c=$Dialog.Tag
@@ -820,26 +1108,41 @@ function Get-SplitSelectedRecordingFolder {
     return $null
 }
 # Return the extraction-plan entries currently selected in the list.
+
+<#
+.SYNOPSIS
+Returns selected split parts for the v366 recording compatibility workflow.
+#>
 function Get-SelectedSplitParts {
     param($Dialog)
     $c=$Dialog.Tag
     return @($c.List.SelectedIndices | Sort-Object | ForEach-Object { $c.State.Split.Parts[$_] })
 }
 # Set the start or end marker from a playback position.
+
+<#
+.SYNOPSIS
+Sets split marker for the v366 recording compatibility workflow.
+#>
 function Set-SplitMarker {
     param($State,[ValidateSet('Start','End')]$Kind,[double]$Seconds)
-    if ($Seconds -lt 0 -or $Seconds -gt $State.Duration -or [double]::IsNaN($Seconds) -or [double]::IsInfinity($Seconds)) { throw 'Tempo fora da gravação.' }
+    if ($Seconds -lt 0 -or $Seconds -gt $State.Duration -or [double]::IsNaN($Seconds) -or [double]::IsInfinity($Seconds)) { throw (Get-LocalizedUiText 'Tempo fora da gravação.') }
     if ($Kind -eq 'Start') {
-        if ($null -ne $State.Split.MarkEnd -and $Seconds -ge $State.Split.MarkEnd) { throw 'O início deve ser anterior ao fim marcado.' }
+        if ($null -ne $State.Split.MarkEnd -and $Seconds -ge $State.Split.MarkEnd) { throw (Get-LocalizedUiText 'O início deve ser anterior ao fim marcado.') }
         $State.Split.MarkStart=$Seconds
     } else {
-        if ($null -ne $State.Split.MarkStart -and $Seconds -le $State.Split.MarkStart) { throw 'O fim deve ser posterior ao início marcado.' }
+        if ($null -ne $State.Split.MarkStart -and $Seconds -le $State.Split.MarkStart) { throw (Get-LocalizedUiText 'O fim deve ser posterior ao início marcado.') }
         $State.Split.MarkEnd=$Seconds
     }
     Update-SplitMarkerButtons $State
 }
 # Size the clear action from its localized text/font and move the following action to avoid overlap.
 # Keep a generous minimum so normal Windows button padding does not clip the Portuguese label.
+
+<#
+.SYNOPSIS
+Sets split clear button layout for the v366 recording compatibility workflow.
+#>
 function Set-SplitClearButtonLayout {
     param($State)
     if(-not $State.Split.MarkerButtons){return}
@@ -864,6 +1167,11 @@ function Set-SplitClearButtonLayout {
     }
 }
 # Refresh marker button labels and availability.
+
+<#
+.SYNOPSIS
+Updates split marker buttons for the v366 recording compatibility workflow.
+#>
 function Update-SplitMarkerButtons {
     param($State)
     if (-not $State.Split.MarkerButtons) { return }
@@ -878,11 +1186,21 @@ function Update-SplitMarkerButtons {
     Set-SplitClearButtonLayout $State
 }
 # Check whether the current marker pair defines an exportable interval.
+
+<#
+.SYNOPSIS
+Validates split extraction ready for the v366 recording compatibility workflow.
+#>
 function Test-SplitExtractionReady {
     param($State)
     return ($State.Clock.Ready -and -not $State.Seeking -and $null -eq $State.PendingSeek -and -not $State.Dragging)
 }
 # Enable or disable extraction actions from the current marker state.
+
+<#
+.SYNOPSIS
+Updates split extraction availability for the v366 recording compatibility workflow.
+#>
 function Update-SplitExtractionAvailability {
     param($State)
     if (-not $State.Split.MarkerButtons) { return }
@@ -911,6 +1229,11 @@ function Update-SplitExtractionAvailability {
         if ($button.Enabled -ne $enabled) { $button.Enabled=$enabled }
     }
 }
+
+<#
+.SYNOPSIS
+Updates split reserved duration for the v366 recording compatibility workflow.
+#>
 function Update-SplitReservedDuration {
     param($State)
     $label=$State.Split.DurationLabel;if(-not $label){return}
@@ -923,6 +1246,11 @@ function Update-SplitReservedDuration {
     if($label.Text -ne $text){$label.Text=$text}
 }
 # Clear the pending extraction start and end markers.
+
+<#
+.SYNOPSIS
+Clears split markers for the v366 recording compatibility workflow.
+#>
 function Clear-SplitMarkers {
     param($State)
     if($State.Split.Preview){Stop-SplitPreview $State}
@@ -930,6 +1258,11 @@ function Clear-SplitMarkers {
     Update-SplitMarkerButtons $State
 }
 # Build the localized confirmation message for removing extraction-plan entries.
+
+<#
+.SYNOPSIS
+Returns split removal message for the v366 recording compatibility workflow.
+#>
 function Get-SplitRemovalMessage {
     param([string]$Name,[int]$Count=1)
     if ($Count -eq 1) {
@@ -938,14 +1271,24 @@ function Get-SplitRemovalMessage {
     return (Get-QualityText 'Remove these recordings?' 'Remover estas gravações?')+[Environment]::NewLine+[Environment]::NewLine+$Name
 }
 # Ask before removing entries from the extraction plan.
+
+<#
+.SYNOPSIS
+Confirms split removal for the v366 recording compatibility workflow.
+#>
 function Confirm-SplitRemoval {
     param($Dialog,[string]$Name,[int]$Count=1)
     $title=Get-QualityText 'Remove recording to extract' 'Remover gravação a extrair'
     if ($Count -gt 1) { $title=Get-QualityText 'Remove recordings to extract' 'Remover gravações a extrair' }
     if(-not (([Windows.Forms.MessageBox]::Show($Dialog,(Get-SplitRemovalMessage $Name $Count),$title,'YesNo','Question','Button2') -eq 'Yes'))){return $false}
-    return Confirm-DeletionAuthorization $Dialog 'Remover entradas da lista de extrações'
+    return Confirm-DeletionAuthorization $Dialog (Get-LocalizedUiText "Remover entradas da lista de extrações")
 }
 # Fit the extraction recording-name column to the available list width.
+
+<#
+.SYNOPSIS
+Fits split recording column for the v366 recording compatibility workflow.
+#>
 function Fit-SplitRecordingColumn {
     param($List)
     if ($List.Columns.Count -ne 7) { return }
@@ -956,6 +1299,11 @@ function Fit-SplitRecordingColumn {
     if($List.Tag){$List.Tag.FittingColumns=$true}
     try{if ($List.Columns[0].Width -ne $width) { $List.Columns[0].Width=$width }}finally{if($List.Tag){$List.Tag.FittingColumns=$false}}
 }
+
+<#
+.SYNOPSIS
+Initializes split manager columns for the v366 recording compatibility workflow.
+#>
 function Initialize-SplitManagerColumns {
     param($List,[string]$Path)
     $List.Tag=@{ColumnLayoutPath=$Path;ManualColumns=$false;RestoringColumns=$true;FittingColumns=$false}
@@ -977,6 +1325,11 @@ function Initialize-SplitManagerColumns {
         if(-not $sender.Tag.RestoringColumns -and -not $sender.Tag.FittingColumns){$sender.Tag.ManualColumns=$true}
     })
 }
+
+<#
+.SYNOPSIS
+Persists split manager columns for the v366 recording compatibility workflow.
+#>
 function Save-SplitManagerColumns {
     param($List)
     if(-not $List.Tag -or -not $List.Tag.ColumnLayoutPath){return}
@@ -984,6 +1337,11 @@ function Save-SplitManagerColumns {
     Write-SplitJson $List.Tag.ColumnLayoutPath ([pscustomobject]@{schema_version=1;manual=[bool]$List.Tag.ManualColumns;widths=$widths})
 }
 # Build the suggested name for an extracted recording at the chosen start time.
+
+<#
+.SYNOPSIS
+Returns split recording name for the v366 recording compatibility workflow.
+#>
 function Get-SplitRecordingName {
     param($State,[double]$StartSeconds)
     $origin=$State.RecordingStart
@@ -993,6 +1351,11 @@ function Get-SplitRecordingName {
     return $origin.AddSeconds($StartSeconds).ToString('yyyyMMdd_HHmmss',[Globalization.CultureInfo]::InvariantCulture)
 }
 # Confirm selected intervals and the destination before running media exports.
+
+<#
+.SYNOPSIS
+Confirms split extraction for the v366 recording compatibility workflow.
+#>
 function Confirm-SplitExtraction {
     param($Owner,$Parts,[string]$Destination,[string[]]$ReplaceFolders=@())
     $message=Get-QualityText 'Start extraction? This may take some time, depending on the size of the extracted recordings.' 'Pretende iniciar a extração? Este processo pode demorar algum tempo, dependendo do tamanho das novas gravações extraídas.'
@@ -1006,11 +1369,21 @@ function Confirm-SplitExtraction {
     return $true
 }
 # Create the progress window used while extracted recordings are encoded.
+
+<#
+.SYNOPSIS
+Confirms split extraction cancellation for the v366 recording compatibility workflow.
+#>
 function Confirm-SplitExtractionCancellation {
     param($Progress)
     $message=Get-QualityText "Cancel the extraction?`n`nCompleted recordings will be kept. The recording currently being extracted will not be saved." "Quer cancelar a extração?`n`nAs gravações já concluídas serão mantidas. A gravação que está a ser extraída não será guardada."
     return [Windows.Forms.MessageBox]::Show($Progress,$message,(Get-QualityText 'Cancel extraction' 'Cancelar extração'),'YesNo','Question','Button2') -eq 'Yes'
 }
+
+<#
+.SYNOPSIS
+Requests split extraction cancellation for the v366 recording compatibility workflow.
+#>
 function Request-SplitExtractionCancellation {
     param($Progress)
     $c=$Progress.Tag
@@ -1032,6 +1405,11 @@ function Request-SplitExtractionCancellation {
 # button without delivering the complete native mouse-click sequence.
 # The UI owns controls and confirmation; a separate runspace owns all export work.
 # All media discovery, preparation and export run in a separate process.
+
+<#
+.SYNOPSIS
+Starts split external job for the v366 recording compatibility workflow.
+#>
 function Start-SplitExternalJob {
     param($Progress)
     $c=$Progress.Tag;$job=$c.ExportJob
@@ -1057,10 +1435,15 @@ function Start-SplitExternalJob {
         $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
         $start.StandardOutputEncoding=New-Object Text.UTF8Encoding($false);$start.StandardErrorEncoding=New-Object Text.UTF8Encoding($false)
         $job.Process=New-Object Diagnostics.Process;$job.Process.StartInfo=$start
-        if(-not $job.Process.Start()){throw 'Could not start extraction process.'}
+        if(-not $job.Process.Start()){throw (Get-LocalizedUiText 'Could not start extraction process.')}
         $job.Started=$true;$job.OutputTask=$job.Process.StandardOutput.ReadToEndAsync();$job.ErrorTask=$job.Process.StandardError.ReadToEndAsync()
     }catch{$job.ErrorText=$_.Exception.Message;$c.Finished=$true;$Progress.Close()}
 }
+
+<#
+.SYNOPSIS
+Updates split external job window for the v366 recording compatibility workflow.
+#>
 function Update-SplitExternalJobWindow {
     param($Progress)
     $c=$Progress.Tag;$job=$c.ExportJob
@@ -1095,6 +1478,11 @@ function Update-SplitExternalJobWindow {
         $c.Finished=$true;$Progress.Close()
     }else{Update-SplitExportTimes $Progress}
 }
+
+<#
+.SYNOPSIS
+Displays split export job for the v366 recording compatibility workflow.
+#>
 function Show-SplitExportJob {
     param($Owner,$State,$Parts,[string]$Destination,[bool]$IncludeAnnotations=$true,[string[]]$ReplaceFolders=@())
     # Show first: no executable discovery, compilation or secondary engine startup here.
@@ -1125,6 +1513,11 @@ function Show-SplitExportJob {
     if($job.ErrorText){throw $job.ErrorText}
 }
 
+
+<#
+.SYNOPSIS
+Creates split export progress form for the v366 recording compatibility workflow.
+#>
 function New-SplitExportProgressForm {
     Add-Type -AssemblyName System.Windows.Forms
     $progress=New-Object Windows.Forms.Form
@@ -1151,6 +1544,11 @@ function New-SplitExportProgressForm {
     return $progress
 }
 # Update the extraction destination shown in the manager.
+
+<#
+.SYNOPSIS
+Sets split export directory for the v366 recording compatibility workflow.
+#>
 function Set-SplitExportDirectory {
     param($Form,[string]$Path)
     if(-not(Test-Path -LiteralPath $Path -PathType Container)){
@@ -1161,6 +1559,11 @@ function Set-SplitExportDirectory {
     Update-SplitActions $Form
 }
 # Open the extraction-plan manager and wire editing, removal and export actions.
+
+<#
+.SYNOPSIS
+Displays split manager for the v366 recording compatibility workflow.
+#>
 function Show-SplitManager {
     param($State)
     $d=New-Object Windows.Forms.Form
@@ -1186,7 +1589,7 @@ function Show-SplitManager {
                 $path=Get-RecordingsDirectory -Graphical -Choose -Owner $form -CurrentPath $form.Tag.State.Split.ExportDirectory -ForExtraction
                 if([string]::IsNullOrWhiteSpace($path)){return}
                 Set-SplitExportDirectory $form $path
-            } catch {[void][Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,$form.Text)}
+            } catch {[void][Windows.Forms.MessageBox]::Show($form,(Get-LocalizedUiMessage $_.Exception.Message),$form.Text)}
         })
         $copyAnnotations=New-Object Windows.Forms.CheckBox; $copyAnnotations.Text=Get-QualityText 'Include events from the original recording' 'Incluir eventos da gravação original'; $copyAnnotations.SetBounds(232,395,($d.ClientSize.Width-244),26); $copyAnnotations.Anchor='Bottom,Left,Right'; $copyAnnotations.Checked=$true; $d.Controls.Add($copyAnnotations); $d.Tag.CopyAnnotations=$copyAnnotations
         $preview=New-Object Windows.Forms.Button;Register-ButtonActionTooltip $preview
@@ -1237,7 +1640,7 @@ function Show-SplitManager {
                         }
                         'Extrair' {
                             $partsToExport=@(Get-SelectedSplitParts $form)
-                            if (-not $partsToExport.Count) { throw 'Selecione pelo menos uma gravação para exportar.' }
+                            if (-not $partsToExport.Count) { throw (Get-LocalizedUiText 'Selecione pelo menos uma gravação para exportar.') }
                             $destination=[string]$s.Split.ExportDirectory
                             if(-not(Test-Path -LiteralPath $destination -PathType Container)){
                                 throw (Get-QualityText 'Choose an existing destination folder before extracting.' 'Escolha uma pasta de destino existente antes de extrair.')
@@ -1253,7 +1656,7 @@ function Show-SplitManager {
                         }
                     }
                     Update-SplitList $form
-                } catch { [void][Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Extração de gravações') }
+                } catch { [void][Windows.Forms.MessageBox]::Show($form,(Get-LocalizedUiMessage $_.Exception.Message),(Get-LocalizedUiText 'Extração de gravações')) }
             })
         }
         $openFolder=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $openFolder
@@ -1266,7 +1669,7 @@ function Show-SplitManager {
             Update-SplitActions $form
             if($path){
                 try {Start-Process -FilePath explorer.exe -ArgumentList ('"'+$path+'"')}
-                catch {[void][Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,$form.Text)}
+                catch {[void][Windows.Forms.MessageBox]::Show($form,(Get-LocalizedUiMessage $_.Exception.Message),$form.Text)}
             }
         })
         $d.Add_Activated({param($sender,$eventArgs) Update-SplitActions $sender})
@@ -1275,7 +1678,7 @@ function Show-SplitManager {
         $d.Controls.Add($deleteExtractions);$d.Tag.DeleteExtractions=$deleteExtractions
         $deleteExtractions.Add_Click({param($sender,$eventArgs)
             $form=$sender.FindForm()
-            try{Remove-SplitExtractedFolders $form}catch{[void][Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,$form.Text)}
+            try{Remove-SplitExtractedFolders $form}catch{[void][Windows.Forms.MessageBox]::Show($form,(Get-LocalizedUiMessage $_.Exception.Message),$form.Text)}
         })
         $note=New-Object Windows.Forms.Label; $note.Text=Get-QualityText 'Changes are saved automatically. Use Ctrl or Shift to select multiple extractions.' 'Cada alteração é guardada automaticamente. Use Ctrl ou Shift para selecionar várias extrações.'; $note.SetBounds(12,435,($d.ClientSize.Width-24),30); $note.Anchor='Bottom,Left,Right'; $d.Controls.Add($note)
         Update-SplitList $d; [void]$d.ShowDialog($State.VideoHost.FindForm())
@@ -1283,11 +1686,16 @@ function Show-SplitManager {
     } finally { $d.Dispose() }
 }
 # Attach extraction actions and source media information to the playback window.
+
+<#
+.SYNOPSIS
+Reads compatible split draft for the v366 recording compatibility workflow.
+#>
 function Read-CompatibleSplitDraft {
     param([string]$Path,[double]$Duration)
     $saved=Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
     if($saved.SchemaVersion -ne 1){throw (Get-QualityText 'Unsupported saved extraction format.' 'Formato da divisão guardada não suportado.')}
-    if([double]::IsNaN($Duration) -or [double]::IsInfinity($Duration) -or $Duration -lt 0){throw 'Invalid recording duration.'}
+    if([double]::IsNaN($Duration) -or [double]::IsInfinity($Duration) -or $Duration -lt 0){throw (Get-LocalizedUiText 'Invalid recording duration.')}
     $parts=@();$adjusted=0;$excluded=0
     foreach($original in @($saved.Parts)){
         if($null -eq $original){continue}
@@ -1312,6 +1720,11 @@ function Read-CompatibleSplitDraft {
     }
     return @{Parts=@($parts);Message=$message;Backup=$backup}
 }
+
+<#
+.SYNOPSIS
+Adds split controls for the v366 recording compatibility workflow.
+#>
 function Add-SplitControls {
     param($Panel,$Folder,$VideoList,$AudioList,[bool]$HasVideo,[bool]$HasAudio,[int]$OffsetMs)
     $s=$Panel.Tag; $metadata=$null; $path=Join-Path $Folder 'metadata.json'
@@ -1325,7 +1738,7 @@ function Add-SplitControls {
     $s.Split=@{Folder=$Folder;VideoList=$VideoList;AudioList=$AudioList;HasVideo=$HasVideo;HasAudio=$HasAudio;OffsetMs=$OffsetMs;Metadata=$metadata;Parts=$parts;MarkStart=$null;MarkEnd=$null}
     $layout=$Panel.Controls[0]; $row=$layout.RowCount; $layout.RowCount++
     [void]$layout.RowStyles.Add((New-Object Windows.Forms.RowStyle([Windows.Forms.SizeType]::Absolute,64)))
-    $bar=New-Object Windows.Forms.GroupBox; $bar.Text='Extrair gravações'; $bar.Dock='Fill'; $bar.Margin=New-Object Windows.Forms.Padding(0); $layout.Controls.Add($bar,0,$row)
+    $bar=New-Object Windows.Forms.GroupBox; $bar.Text=(Get-LocalizedUiText 'Extrair gravações'); $bar.Dock='Fill'; $bar.Margin=New-Object Windows.Forms.Padding(0); $layout.Controls.Add($bar,0,$row)
     $s.Split.MarkerButtons=@{}
     foreach ($spec in @(@('Start','Mark start for extraction',12,280),@('End','Mark end for extraction',300,280),@('Clear','Clear markers for extraction',588,240),@('Manage','Recording extraction',836,170))) {
         $b=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $b; $b.Name=$spec[0]; $b.Text=Get-UiText $spec[1]; $b.SetBounds($spec[2],22,$spec[3],30); $b.Tag=$s; $bar.Controls.Add($b); $s.Split.MarkerButtons[$spec[0]]=$b
@@ -1343,7 +1756,7 @@ function Add-SplitControls {
                     if (-not $s.Paused) { Switch-QualityPause $s }
                     Show-SplitManager $s
                 }
-            } catch { [void][Windows.Forms.MessageBox]::Show($sender.FindForm(),$_.Exception.Message,'Extração de gravações') }
+            } catch { [void][Windows.Forms.MessageBox]::Show($sender.FindForm(),(Get-LocalizedUiMessage $_.Exception.Message),(Get-LocalizedUiText 'Extração de gravações')) }
         })
     }
     # Re-measure the clear label if the inherited UI font or display scaling changes.
@@ -1366,10 +1779,15 @@ function Add-SplitControls {
 }
 
 # Optional tool fields: whole positive flute count and remaining-use percentage.
+
+<#
+.SYNOPSIS
+Validates tool context value for the v366 recording compatibility workflow.
+#>
 function Test-ToolContextValue {
     param([string]$Name,$Value)
     if($null -eq $Value){return}
-    if($Name -eq 'UsageTimeAtProgramStartMinutes' -and ($Value -isnot [ValueType] -or [double]::IsNaN([double]$Value) -or [double]::IsInfinity([double]$Value) -or $Value -lt 0)){
+    if($Name -in @('UsageTimeAtProgramStartMinutes','UsageTimeMinutes') -and ($Value -isnot [ValueType] -or [double]::IsNaN([double]$Value) -or [double]::IsInfinity([double]$Value) -or $Value -lt 0)){
         throw (Get-QualityText 'Usage time must be a non-negative number of minutes.' 'O tempo de uso deve ser um número de minutos igual ou superior a zero.')
     }
     if($Name -eq 'CornerRadiusMm' -and ($Value -isnot [ValueType] -or [double]::IsNaN([double]$Value) -or [double]::IsInfinity([double]$Value) -or $Value -lt 0)){

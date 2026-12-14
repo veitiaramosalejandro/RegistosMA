@@ -1,0 +1,4567 @@
+[
+  {
+    "source": "Stopped",
+    "en": "Stopped",
+    "pt": "Parada"
+  },
+  {
+    "source": "Parada",
+    "en": "Stopped",
+    "pt": "Parada"
+  },
+  {
+    "source": "Paused",
+    "en": "Paused",
+    "pt": "Pausada"
+  },
+  {
+    "source": "Pausada",
+    "en": "Paused",
+    "pt": "Pausada"
+  },
+  {
+    "source": "Unknown",
+    "en": "Unknown",
+    "pt": "Desconhecido"
+  },
+  {
+    "source": "Desconhecido",
+    "en": "Unknown",
+    "pt": "Desconhecido"
+  },
+  {
+    "source": "Idle",
+    "en": "Idle",
+    "pt": "Inativa"
+  },
+  {
+    "source": "Inativa",
+    "en": "Idle",
+    "pt": "Inativa"
+  },
+  {
+    "source": "Running",
+    "en": "Running",
+    "pt": "Em execução de programa"
+  },
+  {
+    "source": "Em execução de programa",
+    "en": "Running",
+    "pt": "Em execução de programa"
+  },
+  {
+    "source": "Alarm",
+    "en": "Alarm",
+    "pt": "Alarme"
+  },
+  {
+    "source": "Alarme",
+    "en": "Alarm",
+    "pt": "Alarme"
+  },
+  {
+    "source": "Activity",
+    "en": "Activity",
+    "pt": "Atividade"
+  },
+  {
+    "source": "Atividade",
+    "en": "Activity",
+    "pt": "Atividade"
+  },
+  {
+    "source": "Inactive",
+    "en": "Inactive",
+    "pt": "Inativa"
+  },
+  {
+    "source": "Warm-up",
+    "en": "Warm-up",
+    "pt": "Aquecimento"
+  },
+  {
+    "source": "Aquecimento",
+    "en": "Warm-up",
+    "pt": "Aquecimento"
+  },
+  {
+    "source": "Machining",
+    "en": "Machining",
+    "pt": "Maquinagem"
+  },
+  {
+    "source": "Maquinagem",
+    "en": "Machining",
+    "pt": "Maquinagem"
+  },
+  {
+    "source": "Tool change",
+    "en": "Tool change",
+    "pt": "Troca de ferramenta"
+  },
+  {
+    "source": "Troca de ferramenta",
+    "en": "Tool change",
+    "pt": "Troca de ferramenta"
+  },
+  {
+    "source": "Tool measurement",
+    "en": "Tool measurement",
+    "pt": "Medição de ferramenta"
+  },
+  {
+    "source": "Medição de ferramenta",
+    "en": "Tool measurement",
+    "pt": "Medição de ferramenta"
+  },
+  {
+    "source": "State",
+    "en": "State",
+    "pt": "Estado"
+  },
+  {
+    "source": "Estado",
+    "en": "State",
+    "pt": "Estado"
+  },
+  {
+    "source": "Recording extraction",
+    "en": "Recording extraction",
+    "pt": "Extração de gravações"
+  },
+  {
+    "source": "Extração de gravações",
+    "en": "Recording extraction",
+    "pt": "Extração de gravações"
+  },
+  {
+    "source": "Mark start for extraction",
+    "en": "Mark start for extraction",
+    "pt": "Marcar início para extração"
+  },
+  {
+    "source": "Marcar início para extração",
+    "en": "Mark start for extraction",
+    "pt": "Marcar início para extração"
+  },
+  {
+    "source": "Mark end for extraction",
+    "en": "Mark end for extraction",
+    "pt": "Marcar fim para extração"
+  },
+  {
+    "source": "Marcar fim para extração",
+    "en": "Mark end for extraction",
+    "pt": "Marcar fim para extração"
+  },
+  {
+    "source": "Clear markers for extraction",
+    "en": "Clear markers for extraction",
+    "pt": "Limpar marcações para extração"
+  },
+  {
+    "source": "Limpar marcações para extração",
+    "en": "Clear markers for extraction",
+    "pt": "Limpar marcações para extração"
+  },
+  {
+    "source": "Video alignment relative to audio in ms (positive advances video; negative delays video)",
+    "en": "Video alignment relative to audio in ms (positive advances video; negative delays video)",
+    "pt": "Alinhamento do vídeo em relação ao áudio em ms (positivo adianta o vídeo; negativo atrasa o vídeo)"
+  },
+  {
+    "source": "Alinhamento do vídeo em relação ao áudio em ms (positivo adianta o vídeo; negativo atrasa o vídeo)",
+    "en": "Video alignment relative to audio in ms (positive advances video; negative delays video)",
+    "pt": "Alinhamento do vídeo em relação ao áudio em ms (positivo adianta o vídeo; negativo atrasa o vídeo)"
+  },
+  {
+    "source": "not found beside the script, in the bin folder or on PATH.",
+    "en": "not found beside the script, in the bin folder or on PATH.",
+    "pt": "não encontrado junto do script, na pasta bin ou no PATH."
+  },
+  {
+    "source": "não encontrado junto do script, na pasta bin ou no PATH.",
+    "en": "not found beside the script, in the bin folder or on PATH.",
+    "pt": "não encontrado junto do script, na pasta bin ou no PATH."
+  },
+  {
+    "source": "Spectrogram",
+    "en": "Spectrogram",
+    "pt": "Espectrograma"
+  },
+  {
+    "source": "Espectrograma",
+    "en": "Spectrogram",
+    "pt": "Espectrograma"
+  },
+  {
+    "source": "Unable to set the console font size to 14: ",
+    "en": "Unable to set the console font size to 14: ",
+    "pt": "Não foi possível definir o tamanho da fonte da consola para 14: "
+  },
+  {
+    "source": "Não foi possível definir o tamanho da fonte da consola para 14: ",
+    "en": "Unable to set the console font size to 14: ",
+    "pt": "Não foi possível definir o tamanho da fonte da consola para 14: "
+  },
+  {
+    "source": "Recording start",
+    "en": "Recording start",
+    "pt": "Início da gravação"
+  },
+  {
+    "source": "Início da gravação",
+    "en": "Recording start",
+    "pt": "Início da gravação"
+  },
+  {
+    "source": "Recording mode",
+    "en": "Recording mode",
+    "pt": "Modo de gravação"
+  },
+  {
+    "source": "Modo de gravação",
+    "en": "Recording mode",
+    "pt": "Modo de gravação"
+  },
+  {
+    "source": "Video + audio",
+    "en": "Video + audio",
+    "pt": "Vídeo + áudio"
+  },
+  {
+    "source": "Vídeo + áudio",
+    "en": "Video + audio",
+    "pt": "Vídeo + áudio"
+  },
+  {
+    "source": "Audio only",
+    "en": "Audio only",
+    "pt": "Apenas áudio"
+  },
+  {
+    "source": "Apenas áudio",
+    "en": "Audio only",
+    "pt": "Apenas áudio"
+  },
+  {
+    "source": "Camera only",
+    "en": "Camera only",
+    "pt": "Apenas câmara"
+  },
+  {
+    "source": "Apenas câmara",
+    "en": "Camera only",
+    "pt": "Apenas câmara"
+  },
+  {
+    "source": "Unknown mode",
+    "en": "Unknown mode",
+    "pt": "Modo desconhecido"
+  },
+  {
+    "source": "Modo desconhecido",
+    "en": "Unknown mode",
+    "pt": "Modo desconhecido"
+  },
+  {
+    "source": "(no metadata)",
+    "en": "(no metadata)",
+    "pt": "(sem metadata)"
+  },
+  {
+    "source": "(sem metadata)",
+    "en": "(no metadata)",
+    "pt": "(sem metadata)"
+  },
+  {
+    "source": "(invalid metadata)",
+    "en": "(invalid metadata)",
+    "pt": "(metadata inválida)"
+  },
+  {
+    "source": "(metadata inválida)",
+    "en": "(invalid metadata)",
+    "pt": "(metadata inválida)"
+  },
+  {
+    "source": "Spectrogram: L - Left / Ambient sound; R - Right / Spindle vibration",
+    "en": "Spectrogram: L - Left / Ambient sound; R - Right / Spindle vibration",
+    "pt": "Espectrograma: L - Esquerdo / Som ambiente; R - Direito / Vibração no fuso"
+  },
+  {
+    "source": "Espectrograma: L - Esquerdo / Som ambiente; R - Direito / Vibração no fuso",
+    "en": "Spectrogram: L - Left / Ambient sound; R - Right / Spindle vibration",
+    "pt": "Espectrograma: L - Esquerdo / Som ambiente; R - Direito / Vibração no fuso"
+  },
+  {
+    "source": "Spectrogram channel",
+    "en": "Spectrogram channel",
+    "pt": "Canal do espectrograma"
+  },
+  {
+    "source": "Canal do espectrograma",
+    "en": "Spectrogram channel",
+    "pt": "Canal do espectrograma"
+  },
+  {
+    "source": "(Enter accepts)",
+    "en": "(Enter accepts)",
+    "pt": "(Enter aceita)"
+  },
+  {
+    "source": "(Enter aceita)",
+    "en": "(Enter accepts)",
+    "pt": "(Enter aceita)"
+  },
+  {
+    "source": "Choose L or R.",
+    "en": "Choose L or R.",
+    "pt": "Escolha L ou R."
+  },
+  {
+    "source": "Escolha L ou R.",
+    "en": "Choose L or R.",
+    "pt": "Escolha L ou R."
+  },
+  {
+    "source": "Spectrum gain (1 to 20; 1 = normal)",
+    "en": "Spectrum gain (1 to 20; 1 = normal)",
+    "pt": "Ganho do espectro (1 a 20; 1 = normal)"
+  },
+  {
+    "source": "Ganho do espectro (1 a 20; 1 = normal)",
+    "en": "Spectrum gain (1 to 20; 1 = normal)",
+    "pt": "Ganho do espectro (1 a 20; 1 = normal)"
+  },
+  {
+    "source": "Enter an integer between 1 and 20.",
+    "en": "Enter an integer between 1 and 20.",
+    "pt": "Introduza um número inteiro entre 1 e 20."
+  },
+  {
+    "source": "Introduza um número inteiro entre 1 e 20.",
+    "en": "Enter an integer between 1 and 20.",
+    "pt": "Introduza um número inteiro entre 1 e 20."
+  },
+  {
+    "source": "Arial was not found for chart labels.",
+    "en": "Arial was not found for chart labels.",
+    "pt": "Arial não encontrada para as legendas."
+  },
+  {
+    "source": "Arial não encontrada para as legendas.",
+    "en": "Arial was not found for chart labels.",
+    "pt": "Arial não encontrada para as legendas."
+  },
+  {
+    "source": "L - Ambient sound",
+    "en": "L - Ambient sound",
+    "pt": "L - Som ambiente"
+  },
+  {
+    "source": "L - Som ambiente",
+    "en": "L - Ambient sound",
+    "pt": "L - Som ambiente"
+  },
+  {
+    "source": "R - Spindle vibration",
+    "en": "R - Spindle vibration",
+    "pt": "R - Vibração no fuso"
+  },
+  {
+    "source": "R - Vibração no fuso",
+    "en": "R - Spindle vibration",
+    "pt": "R - Vibração no fuso"
+  },
+  {
+    "source": "Frequency spectrum",
+    "en": "Frequency spectrum",
+    "pt": "Espectro de frequências"
+  },
+  {
+    "source": "Espectro de frequências",
+    "en": "Frequency spectrum",
+    "pt": "Espectro de frequências"
+  },
+  {
+    "source": "Recording",
+    "en": "Recording",
+    "pt": "Gravação"
+  },
+  {
+    "source": "Gravação",
+    "en": "Recording",
+    "pt": "Gravação"
+  },
+  {
+    "source": "AudioBufferMilliseconds must be an integer from 0 to 2000; 0 uses the device default.",
+    "en": "AudioBufferMilliseconds must be an integer from 0 to 2000; 0 uses the device default.",
+    "pt": "AudioBufferMilliseconds deve ser um inteiro entre 0 e 2000; 0 usa a predefinição do dispositivo."
+  },
+  {
+    "source": "AudioBufferMilliseconds deve ser um inteiro entre 0 e 2000; 0 usa a predefinição do dispositivo.",
+    "en": "AudioBufferMilliseconds must be an integer from 0 to 2000; 0 uses the device default.",
+    "pt": "AudioBufferMilliseconds deve ser um inteiro entre 0 e 2000; 0 usa a predefinição do dispositivo."
+  },
+  {
+    "source": "Block",
+    "en": "Block",
+    "pt": "Bloco"
+  },
+  {
+    "source": "Bloco",
+    "en": "Block",
+    "pt": "Bloco"
+  },
+  {
+    "source": "Machining Monitor - Live recording",
+    "en": "Machining Monitor - Live recording",
+    "pt": "Machining Monitor - Gravação em direto"
+  },
+  {
+    "source": "Machining Monitor - Gravação em direto",
+    "en": "Machining Monitor - Live recording",
+    "pt": "Machining Monitor - Gravação em direto"
+  },
+  {
+    "source": "Machining Monitor - Recording",
+    "en": "Machining Monitor - Recording",
+    "pt": "Machining Monitor - Gravação"
+  },
+  {
+    "source": "Machining Monitor - Gravação",
+    "en": "Machining Monitor - Recording",
+    "pt": "Machining Monitor - Gravação"
+  },
+  {
+    "source": "Could not measure the screen; using a 720 pixel window.",
+    "en": "Could not measure the screen; using a 720 pixel window.",
+    "pt": "Não foi possível medir o ecrã; será usada uma janela de 720 píxeis."
+  },
+  {
+    "source": "Não foi possível medir o ecrã; será usada uma janela de 720 píxeis.",
+    "en": "Could not measure the screen; using a 720 pixel window.",
+    "pt": "Não foi possível medir o ecrã; será usada uma janela de 720 píxeis."
+  },
+  {
+    "source": "Live charts: L blue; R orange. Escape and pause keys (Space/P/S) are disabled. Closing the window does not stop recording. Use Parar_gravacao.bat.",
+    "en": "Live charts: L blue; R orange. Escape and pause keys (Space/P/S) are disabled. Closing the window does not stop recording. Use Parar_gravacao.bat.",
+    "pt": "Gráficos em direto: L azul; R laranja. Escape e as teclas de pausa (Espaço/P/S) estão desativados. Fechar a janela não para a gravação. Use Parar_gravacao.bat."
+  },
+  {
+    "source": "Gráficos em direto: L azul; R laranja. Escape e as teclas de pausa (Espaço/P/S) estão desativados. Fechar a janela não para a gravação. Use Parar_gravacao.bat.",
+    "en": "Live charts: L blue; R orange. Escape and pause keys (Space/P/S) are disabled. Closing the window does not stop recording. Use Parar_gravacao.bat.",
+    "pt": "Gráficos em direto: L azul; R laranja. Escape e as teclas de pausa (Espaço/P/S) estão desativados. Fechar a janela não para a gravação. Use Parar_gravacao.bat."
+  },
+  {
+    "source": "Charts unavailable; recording will continue: ",
+    "en": "Charts unavailable; recording will continue: ",
+    "pt": "Gráficos indisponíveis; a gravação vai continuar: "
+  },
+  {
+    "source": "Gráficos indisponíveis; a gravação vai continuar: ",
+    "en": "Charts unavailable; recording will continue: ",
+    "pt": "Gráficos indisponíveis; a gravação vai continuar: "
+  },
+  {
+    "source": "Visualization ended. Recording continues; use Parar_gravacao.bat to stop it.",
+    "en": "Visualization ended. Recording continues; use Parar_gravacao.bat to stop it.",
+    "pt": "A visualização terminou. A gravação continua; use Parar_gravacao.bat para a parar."
+  },
+  {
+    "source": "A visualização terminou. A gravação continua; use Parar_gravacao.bat para a parar.",
+    "en": "Visualization ended. Recording continues; use Parar_gravacao.bat to stop it.",
+    "pt": "A visualização terminou. A gravação continua; use Parar_gravacao.bat para a parar."
+  },
+  {
+    "source": "Spectrum: L blue; R orange, fixed axes and averaging. Spectrogram: low to high frequencies left to right; history moves down. Space: pause; Escape: close.",
+    "en": "Spectrum: L blue; R orange, fixed axes and averaging. Spectrogram: low to high frequencies left to right; history moves down. Space: pause; Escape: close.",
+    "pt": "Espectro: L azul; R laranja, eixos fixos e média temporal. Espectrograma: graves à esquerda e agudos à direita; histórico desloca-se para baixo. Espaço: pausa; Escape: fechar."
+  },
+  {
+    "source": "Espectro: L azul; R laranja, eixos fixos e média temporal. Espectrograma: graves à esquerda e agudos à direita; histórico desloca-se para baixo. Espaço: pausa; Escape: fechar.",
+    "en": "Spectrum: L blue; R orange, fixed axes and averaging. Spectrogram: low to high frequencies left to right; history moves down. Space: pause; Escape: close.",
+    "pt": "Espectro: L azul; R laranja, eixos fixos e média temporal. Espectrograma: graves à esquerda e agudos à direita; histórico desloca-se para baixo. Espaço: pausa; Escape: fechar."
+  },
+  {
+    "source": "Could not protect the recording window from Escape.",
+    "en": "Could not protect the recording window from Escape.",
+    "pt": "Não foi possível proteger a janela da gravação contra Escape."
+  },
+  {
+    "source": "Não foi possível proteger a janela da gravação contra Escape.",
+    "en": "Could not protect the recording window from Escape.",
+    "pt": "Não foi possível proteger a janela da gravação contra Escape."
+  },
+  {
+    "source": "Recording folder [Enter uses default]",
+    "en": "Recording folder [Enter uses default]",
+    "pt": "Pasta das gravações [Enter usa a predefinida]"
+  },
+  {
+    "source": "Pasta das gravações [Enter usa a predefinida]",
+    "en": "Recording folder [Enter uses default]",
+    "pt": "Pasta das gravações [Enter usa a predefinida]"
+  },
+  {
+    "source": "Recording folder is not a directory: ",
+    "en": "Recording folder is not a directory: ",
+    "pt": "O local de gravação não é uma pasta: "
+  },
+  {
+    "source": "O local de gravação não é uma pasta: ",
+    "en": "Recording folder is not a directory: ",
+    "pt": "O local de gravação não é uma pasta: "
+  },
+  {
+    "source": "Unable to set playback window width to 220 columns: ",
+    "en": "Unable to set playback window width to 220 columns: ",
+    "pt": "Não foi possível definir a janela da reprodução para 220 colunas: "
+  },
+  {
+    "source": "Não foi possível definir a janela da reprodução para 220 colunas: ",
+    "en": "Unable to set playback window width to 220 columns: ",
+    "pt": "Não foi possível definir a janela da reprodução para 220 colunas: "
+  },
+  {
+    "source": "Available recordings:",
+    "en": "Available recordings:",
+    "pt": "Gravações disponíveis:"
+  },
+  {
+    "source": "Gravações disponíveis:",
+    "en": "Available recordings:",
+    "pt": "Gravações disponíveis:"
+  },
+  {
+    "source": "Press Escape when choosing a recording to exit.",
+    "en": "Press Escape when choosing a recording to exit.",
+    "pt": "Prima Escape ao escolher uma gravação para sair."
+  },
+  {
+    "source": "Prima Escape ao escolher uma gravação para sair.",
+    "en": "Press Escape when choosing a recording to exit.",
+    "pt": "Prima Escape ao escolher uma gravação para sair."
+  },
+  {
+    "source": "No recordings found. Press any key to refresh the list.",
+    "en": "No recordings found. Press any key to refresh the list.",
+    "pt": "Sem gravações. Prima uma tecla para atualizar."
+  },
+  {
+    "source": "Sem gravações. Prima uma tecla para atualizar.",
+    "en": "No recordings found. Press any key to refresh the list.",
+    "pt": "Sem gravações. Prima uma tecla para atualizar."
+  },
+  {
+    "source": "Selected recording: ",
+    "en": "Selected recording: ",
+    "pt": "Gravação escolhida: "
+  },
+  {
+    "source": "Gravação escolhida: ",
+    "en": "Selected recording: ",
+    "pt": "Gravação escolhida: "
+  },
+  {
+    "source": "Playback finished. Returning to the recordings list...",
+    "en": "Playback finished. Returning to the recordings list...",
+    "pt": "Reprodução terminada. A voltar à lista..."
+  },
+  {
+    "source": "Reprodução terminada. A voltar à lista...",
+    "en": "Playback finished. Returning to the recordings list...",
+    "pt": "Reprodução terminada. A voltar à lista..."
+  },
+  {
+    "source": "Enter accepts the previous value; Ctrl+U clears it; Escape cancels context.",
+    "en": "Enter accepts the previous value; Ctrl+U clears it; Escape cancels context.",
+    "pt": "Enter aceita o valor anterior; Ctrl+U limpa; Escape cancela o contexto."
+  },
+  {
+    "source": "Enter aceita o valor anterior; Ctrl+U limpa; Escape cancela o contexto.",
+    "en": "Enter accepts the previous value; Ctrl+U clears it; Escape cancels context.",
+    "pt": "Enter aceita o valor anterior; Ctrl+U limpa; Escape cancela o contexto."
+  },
+  {
+    "source": "Recording metadata (Escape cancels without metadata)",
+    "en": "Recording metadata (Escape cancels without metadata)",
+    "pt": "Metadados da gravação (Escape cancela sem metadados)"
+  },
+  {
+    "source": "Metadados da gravação (Escape cancela sem metadados)",
+    "en": "Recording metadata (Escape cancels without metadata)",
+    "pt": "Metadados da gravação (Escape cancela sem metadados)"
+  },
+  {
+    "source": "General data",
+    "en": "General data",
+    "pt": "Dados gerais"
+  },
+  {
+    "source": "Dados gerais",
+    "en": "General data",
+    "pt": "Dados gerais"
+  },
+  {
+    "source": "Name",
+    "en": "Name",
+    "pt": "Nome"
+  },
+  {
+    "source": "Nome",
+    "en": "Name",
+    "pt": "Nome"
+  },
+  {
+    "source": "Type",
+    "en": "Type",
+    "pt": "Tipo"
+  },
+  {
+    "source": "Tipo",
+    "en": "Type",
+    "pt": "Tipo"
+  },
+  {
+    "source": "Material",
+    "en": "Material",
+    "pt": "Material"
+  },
+  {
+    "source": "Length [mm]",
+    "en": "Length [mm]",
+    "pt": "Comprimento [mm]"
+  },
+  {
+    "source": "Comprimento [mm]",
+    "en": "Length [mm]",
+    "pt": "Comprimento [mm]"
+  },
+  {
+    "source": "RC (corner radius) [mm]",
+    "en": "RC (corner radius) [mm]",
+    "pt": "RC (Raio de canto) [mm]"
+  },
+  {
+    "source": "RC (Raio de canto) [mm]",
+    "en": "RC (corner radius) [mm]",
+    "pt": "RC (Raio de canto) [mm]"
+  },
+  {
+    "source": "Tool corner radius [mm]",
+    "en": "Tool corner radius [mm]",
+    "pt": "RC (Raio de canto) [mm]"
+  },
+  {
+    "source": "Teeth/inserts (cutting edges)",
+    "en": "Teeth/inserts (cutting edges)",
+    "pt": "Dentes/navalhas (arestas de corte)"
+  },
+  {
+    "source": "Dentes/navalhas (arestas de corte)",
+    "en": "Teeth/inserts (cutting edges)",
+    "pt": "Dentes/navalhas (arestas de corte)"
+  },
+  {
+    "source": "Estimated remaining use [%]",
+    "en": "Estimated remaining use [%]",
+    "pt": "Utilização restante estimada [%]"
+  },
+  {
+    "source": "Utilização restante estimada [%]",
+    "en": "Estimated remaining use [%]",
+    "pt": "Utilização restante estimada [%]"
+  },
+  {
+    "source": "Height [mm]",
+    "en": "Height [mm]",
+    "pt": "Altura [mm]"
+  },
+  {
+    "source": "Altura [mm]",
+    "en": "Height [mm]",
+    "pt": "Altura [mm]"
+  },
+  {
+    "source": "Diameter [mm]",
+    "en": "Diameter [mm]",
+    "pt": "Diâmetro [mm]"
+  },
+  {
+    "source": "Diâmetro [mm]",
+    "en": "Diameter [mm]",
+    "pt": "Diâmetro [mm]"
+  },
+  {
+    "source": "Invalid numeric value. Enter a number or leave blank.",
+    "en": "Invalid numeric value. Enter a number or leave blank.",
+    "pt": "Valor numérico inválido. Introduza um número ou deixe vazio."
+  },
+  {
+    "source": "Valor numérico inválido. Introduza um número ou deixe vazio.",
+    "en": "Invalid numeric value. Enter a number or leave blank.",
+    "pt": "Valor numérico inválido. Introduza um número ou deixe vazio."
+  },
+  {
+    "source": "Enter a non-negative number or leave blank.",
+    "en": "Enter a non-negative number or leave blank.",
+    "pt": "Introduza um número não negativo ou deixe vazio."
+  },
+  {
+    "source": "Introduza um número não negativo ou deixe vazio.",
+    "en": "Enter a non-negative number or leave blank.",
+    "pt": "Introduza um número não negativo ou deixe vazio."
+  },
+  {
+    "source": "The programmed value and percentage produce an invalid adjusted speed.",
+    "en": "The programmed value and percentage produce an invalid adjusted speed.",
+    "pt": "O valor programado e a percentagem produzem uma velocidade ajustada inválida."
+  },
+  {
+    "source": "O valor programado e a percentagem produzem uma velocidade ajustada inválida.",
+    "en": "The programmed value and percentage produce an invalid adjusted speed.",
+    "pt": "O valor programado e a percentagem produzem uma velocidade ajustada inválida."
+  },
+  {
+    "source": "The programmed speed is blank; automatic calculation is unavailable.",
+    "en": "The programmed speed is blank; automatic calculation is unavailable.",
+    "pt": "A velocidade programada está vazia; o cálculo automático não está disponível."
+  },
+  {
+    "source": "A velocidade programada está vazia; o cálculo automático não está disponível.",
+    "en": "The programmed speed is blank; automatic calculation is unavailable.",
+    "pt": "A velocidade programada está vazia; o cálculo automático não está disponível."
+  },
+  {
+    "source": "An adjusted speed cannot be nonzero when the programmed speed is zero.",
+    "en": "An adjusted speed cannot be nonzero when the programmed speed is zero.",
+    "pt": "A velocidade ajustada tem de ser zero quando a velocidade programada é zero."
+  },
+  {
+    "source": "A velocidade ajustada tem de ser zero quando a velocidade programada é zero.",
+    "en": "An adjusted speed cannot be nonzero when the programmed speed is zero.",
+    "pt": "A velocidade ajustada tem de ser zero quando a velocidade programada é zero."
+  },
+  {
+    "source": "These speeds produce an invalid percentage.",
+    "en": "These speeds produce an invalid percentage.",
+    "pt": "Estas velocidades produzem uma percentagem inválida."
+  },
+  {
+    "source": "Estas velocidades produzem uma percentagem inválida.",
+    "en": "These speeds produce an invalid percentage.",
+    "pt": "Estas velocidades produzem uma percentagem inválida."
+  },
+  {
+    "source": "The percentage cannot be calculated from a programmed speed of zero; it will remain blank.",
+    "en": "The percentage cannot be calculated from a programmed speed of zero; it will remain blank.",
+    "pt": "Não é possível calcular a percentagem com velocidade programada zero; ficará vazia."
+  },
+  {
+    "source": "Não é possível calcular a percentagem com velocidade programada zero; ficará vazia.",
+    "en": "The percentage cannot be calculated from a programmed speed of zero; it will remain blank.",
+    "pt": "Não é possível calcular a percentagem com velocidade programada zero; ficará vazia."
+  },
+  {
+    "source": "Could not send 'q' to FFmpeg.",
+    "en": "Could not send 'q' to FFmpeg.",
+    "pt": "Não foi possível enviar 'q' ao FFmpeg."
+  },
+  {
+    "source": "Não foi possível enviar 'q' ao FFmpeg.",
+    "en": "Could not send 'q' to FFmpeg.",
+    "pt": "Não foi possível enviar 'q' ao FFmpeg."
+  },
+  {
+    "source": "Stop requested. Sending 'q' to FFmpeg...",
+    "en": "Stop requested. Sending 'q' to FFmpeg...",
+    "pt": "Paragem pedida. A enviar 'q' ao FFmpeg..."
+  },
+  {
+    "source": "Paragem pedida. A enviar 'q' ao FFmpeg...",
+    "en": "Stop requested. Sending 'q' to FFmpeg...",
+    "pt": "Paragem pedida. A enviar 'q' ao FFmpeg..."
+  },
+  {
+    "source": "Use Parar_gravacao.bat to stop recording safely.",
+    "en": "Use Parar_gravacao.bat to stop recording safely.",
+    "pt": "Use Parar_gravacao.bat para parar a gravação em segurança."
+  },
+  {
+    "source": "Use Parar_gravacao.bat para parar a gravação em segurança.",
+    "en": "Use Parar_gravacao.bat to stop recording safely.",
+    "pt": "Use Parar_gravacao.bat para parar a gravação em segurança."
+  },
+  {
+    "source": "MP4 audio: camera audio converted to AAC",
+    "en": "MP4 audio: camera audio converted to AAC",
+    "pt": "Áudio MP4: áudio da câmara convertido para AAC"
+  },
+  {
+    "source": "Áudio MP4: áudio da câmara convertido para AAC",
+    "en": "MP4 audio: camera audio converted to AAC",
+    "pt": "Áudio MP4: áudio da câmara convertido para AAC"
+  },
+  {
+    "source": "Video: camera HEVC/H.265",
+    "en": "Video: camera HEVC/H.265",
+    "pt": "Vídeo: câmara HEVC/H.265"
+  },
+  {
+    "source": "Vídeo: câmara HEVC/H.265",
+    "en": "Video: camera HEVC/H.265",
+    "pt": "Vídeo: câmara HEVC/H.265"
+  },
+  {
+    "source": "Recording audio volume:",
+    "en": "Recording audio volume:",
+    "pt": "Volume de áudio da gravação:"
+  },
+  {
+    "source": "Volume de áudio da gravação:",
+    "en": "Recording audio volume:",
+    "pt": "Volume de áudio da gravação:"
+  },
+  {
+    "source": "Starting recording...",
+    "en": "Starting recording...",
+    "pt": "A iniciar gravação..."
+  },
+  {
+    "source": "A iniciar gravação...",
+    "en": "Starting recording...",
+    "pt": "A iniciar gravação..."
+  },
+  {
+    "source": "Recording finished.",
+    "en": "Recording finished.",
+    "pt": "Gravação terminada."
+  },
+  {
+    "source": "Gravação terminada.",
+    "en": "Recording finished.",
+    "pt": "Gravação terminada."
+  },
+  {
+    "source": "Could not start FFmpeg.",
+    "en": "Could not start FFmpeg.",
+    "pt": "Não foi possível iniciar FFmpeg."
+  },
+  {
+    "source": "Não foi possível iniciar FFmpeg.",
+    "en": "Could not start FFmpeg.",
+    "pt": "Não foi possível iniciar FFmpeg."
+  },
+  {
+    "source": "FFmpeg finished with exit code",
+    "en": "FFmpeg finished with exit code",
+    "pt": "FFmpeg terminou com código"
+  },
+  {
+    "source": "FFmpeg terminou com código",
+    "en": "FFmpeg finished with exit code",
+    "pt": "FFmpeg terminou com código"
+  },
+  {
+    "source": "Metadata saved to:",
+    "en": "Metadata saved to:",
+    "pt": "Metadados guardados em:"
+  },
+  {
+    "source": "Metadados guardados em:",
+    "en": "Metadata saved to:",
+    "pt": "Metadados guardados em:"
+  },
+  {
+    "source": "Output folder:",
+    "en": "Output folder:",
+    "pt": "Pasta de gravação:"
+  },
+  {
+    "source": "Pasta de gravação:",
+    "en": "Output folder:",
+    "pt": "Pasta de gravação:"
+  },
+  {
+    "source": "Block duration:",
+    "en": "Block duration:",
+    "pt": "Duração do bloco:"
+  },
+  {
+    "source": "Duração do bloco:",
+    "en": "Block duration:",
+    "pt": "Duração do bloco:"
+  },
+  {
+    "source": "Recording mode:",
+    "en": "Recording mode:",
+    "pt": "Modo de gravação:"
+  },
+  {
+    "source": "Modo de gravação:",
+    "en": "Recording mode:",
+    "pt": "Modo de gravação:"
+  },
+  {
+    "source": "Camera + Audio device",
+    "en": "Camera + Audio device",
+    "pt": "Câmara + Dispositivo de áudio"
+  },
+  {
+    "source": "Câmara + Dispositivo de áudio",
+    "en": "Camera + Audio device",
+    "pt": "Câmara + Dispositivo de áudio"
+  },
+  {
+    "source": "Audio device only",
+    "en": "Audio device only",
+    "pt": "Apenas dispositivo de áudio"
+  },
+  {
+    "source": "Apenas dispositivo de áudio",
+    "en": "Audio device only",
+    "pt": "Apenas dispositivo de áudio"
+  },
+  {
+    "source": "Choose 1 or 2",
+    "en": "Choose 1 or 2",
+    "pt": "Escolha 1 ou 2"
+  },
+  {
+    "source": "Escolha 1 ou 2",
+    "en": "Choose 1 or 2",
+    "pt": "Escolha 1 ou 2"
+  },
+  {
+    "source": "Machining parameters",
+    "en": "Machining parameters",
+    "pt": "Parâmetros de maquinagem"
+  },
+  {
+    "source": "Parâmetros de maquinagem",
+    "en": "Machining parameters",
+    "pt": "Parâmetros de maquinagem"
+  },
+  {
+    "source": "Programmed spindle speed [rpm]",
+    "en": "Programmed spindle speed [rpm]",
+    "pt": "Velocidade programada do fuso [rpm]"
+  },
+  {
+    "source": "Velocidade programada do fuso [rpm]",
+    "en": "Programmed spindle speed [rpm]",
+    "pt": "Velocidade programada do fuso [rpm]"
+  },
+  {
+    "source": "Adjusted spindle speed [rpm]",
+    "en": "Adjusted spindle speed [rpm]",
+    "pt": "Velocidade ajustada do fuso [rpm]"
+  },
+  {
+    "source": "Velocidade ajustada do fuso [rpm]",
+    "en": "Adjusted spindle speed [rpm]",
+    "pt": "Velocidade ajustada do fuso [rpm]"
+  },
+  {
+    "source": "Spindle speed adjustment [%]",
+    "en": "Spindle speed adjustment [%]",
+    "pt": "Ajuste do fuso [%]"
+  },
+  {
+    "source": "Ajuste do fuso [%]",
+    "en": "Spindle speed adjustment [%]",
+    "pt": "Ajuste do fuso [%]"
+  },
+  {
+    "source": "Programmed feed rate [mm/min]",
+    "en": "Programmed feed rate [mm/min]",
+    "pt": "Avanço programado [mm/min]"
+  },
+  {
+    "source": "Avanço programado [mm/min]",
+    "en": "Programmed feed rate [mm/min]",
+    "pt": "Avanço programado [mm/min]"
+  },
+  {
+    "source": "Adjusted feed rate [mm/min]",
+    "en": "Adjusted feed rate [mm/min]",
+    "pt": "Avanço ajustado [mm/min]"
+  },
+  {
+    "source": "Avanço ajustado [mm/min]",
+    "en": "Adjusted feed rate [mm/min]",
+    "pt": "Avanço ajustado [mm/min]"
+  },
+  {
+    "source": "Feed rate adjustment [%]",
+    "en": "Feed rate adjustment [%]",
+    "pt": "Ajuste do avanço [%]"
+  },
+  {
+    "source": "Ajuste do avanço [%]",
+    "en": "Feed rate adjustment [%]",
+    "pt": "Ajuste do avanço [%]"
+  },
+  {
+    "source": "Tool height [mm]",
+    "en": "Tool height [mm]",
+    "pt": "Altura da ferramenta [mm]"
+  },
+  {
+    "source": "Altura da ferramenta [mm]",
+    "en": "Tool height [mm]",
+    "pt": "Altura da ferramenta [mm]"
+  },
+  {
+    "source": "Tool diameter [mm]",
+    "en": "Tool diameter [mm]",
+    "pt": "Diâmetro da ferramenta [mm]"
+  },
+  {
+    "source": "Diâmetro da ferramenta [mm]",
+    "en": "Tool diameter [mm]",
+    "pt": "Diâmetro da ferramenta [mm]"
+  },
+  {
+    "source": "Tool material",
+    "en": "Tool material",
+    "pt": "Material da ferramenta"
+  },
+  {
+    "source": "Material da ferramenta",
+    "en": "Tool material",
+    "pt": "Material da ferramenta"
+  },
+  {
+    "source": "Tool type",
+    "en": "Tool type",
+    "pt": "Tipo de ferramenta"
+  },
+  {
+    "source": "Tipo de ferramenta",
+    "en": "Tool type",
+    "pt": "Tipo de ferramenta"
+  },
+  {
+    "source": "Part material",
+    "en": "Part material",
+    "pt": "Material da peça"
+  },
+  {
+    "source": "Material da peça",
+    "en": "Part material",
+    "pt": "Material da peça"
+  },
+  {
+    "source": "Recording folder",
+    "en": "Recording folder",
+    "pt": "Pasta da gravação"
+  },
+  {
+    "source": "Pasta da gravação",
+    "en": "Recording folder",
+    "pt": "Pasta da gravação"
+  },
+  {
+    "source": "No.",
+    "en": "No.",
+    "pt": "Nº"
+  },
+  {
+    "source": "Nº",
+    "en": "No.",
+    "pt": "Nº"
+  },
+  {
+    "source": "Review context",
+    "en": "Review context",
+    "pt": "Rever contexto"
+  },
+  {
+    "source": "Rever contexto",
+    "en": "Review context",
+    "pt": "Rever contexto"
+  },
+  {
+    "source": "C - Confirm entered data",
+    "en": "C - Confirm entered data",
+    "pt": "C - Confirmar os dados introduzidos"
+  },
+  {
+    "source": "C - Confirmar os dados introduzidos",
+    "en": "C - Confirm entered data",
+    "pt": "C - Confirmar os dados introduzidos"
+  },
+  {
+    "source": "R - Re-enter data",
+    "en": "R - Re-enter data",
+    "pt": "R - Reintroduzir os dados"
+  },
+  {
+    "source": "R - Reintroduzir os dados",
+    "en": "R - Re-enter data",
+    "pt": "R - Reintroduzir os dados"
+  },
+  {
+    "source": "Escape - Exit without saving data",
+    "en": "Escape - Exit without saving data",
+    "pt": "Escape - Sair sem guardar os dados"
+  },
+  {
+    "source": "Escape - Sair sem guardar os dados",
+    "en": "Escape - Exit without saving data",
+    "pt": "Escape - Sair sem guardar os dados"
+  },
+  {
+    "source": "Camera unavailable or timed out.",
+    "en": "Camera unavailable or timed out.",
+    "pt": "A câmara não está acessível ou excedeu o tempo limite."
+  },
+  {
+    "source": "A câmara não está acessível ou excedeu o tempo limite.",
+    "en": "Camera unavailable or timed out.",
+    "pt": "A câmara não está acessível ou excedeu o tempo limite."
+  },
+  {
+    "source": "Recording cancelled.",
+    "en": "Recording cancelled.",
+    "pt": "Gravação cancelada."
+  },
+  {
+    "source": "Gravação cancelada.",
+    "en": "Recording cancelled.",
+    "pt": "Gravação cancelada."
+  },
+  {
+    "source": "No recording data was produced. Metadata and defaults were not saved.",
+    "en": "No recording data was produced. Metadata and defaults were not saved.",
+    "pt": "Não foram produzidos dados de gravação. Os metadados e os valores anteriores não foram guardados."
+  },
+  {
+    "source": "Não foram produzidos dados de gravação. Os metadados e os valores anteriores não foram guardados.",
+    "en": "No recording data was produced. Metadata and defaults were not saved.",
+    "pt": "Não foram produzidos dados de gravação. Os metadados e os valores anteriores não foram guardados."
+  },
+  {
+    "source": "Machine",
+    "en": "Machine",
+    "pt": "Máquina"
+  },
+  {
+    "source": "Máquina",
+    "en": "Machine",
+    "pt": "Máquina"
+  },
+  {
+    "source": "Operator",
+    "en": "Operator",
+    "pt": "Operador"
+  },
+  {
+    "source": "Operador",
+    "en": "Operator",
+    "pt": "Operador"
+  },
+  {
+    "source": "Mould",
+    "en": "Mould",
+    "pt": "Molde"
+  },
+  {
+    "source": "Molde",
+    "en": "Mould",
+    "pt": "Molde"
+  },
+  {
+    "source": "Work",
+    "en": "Work",
+    "pt": "Trabalho"
+  },
+  {
+    "source": "Trabalho",
+    "en": "Work",
+    "pt": "Trabalho"
+  },
+  {
+    "source": "Program",
+    "en": "Program",
+    "pt": "Programa"
+  },
+  {
+    "source": "Programa",
+    "en": "Program",
+    "pt": "Programa"
+  },
+  {
+    "source": "Usage time at program start [hh:mm:ss]",
+    "en": "Usage time at program start [hh:mm:ss]",
+    "pt": "Tempo de uso no início do programa [hh:mm:ss]"
+  },
+  {
+    "source": "Tempo de uso no início do programa [hh:mm:ss]",
+    "en": "Usage time at program start [hh:mm:ss]",
+    "pt": "Tempo de uso no início do programa [hh:mm:ss]"
+  },
+  {
+    "source": "Operation",
+    "en": "Operation",
+    "pt": "Operação"
+  },
+  {
+    "source": "Operação",
+    "en": "Operation",
+    "pt": "Operação"
+  },
+  {
+    "source": "Strategy",
+    "en": "Strategy",
+    "pt": "Estratégia"
+  },
+  {
+    "source": "Estratégia",
+    "en": "Strategy",
+    "pt": "Estratégia"
+  },
+  {
+    "source": "Notes",
+    "en": "Notes",
+    "pt": "Notas"
+  },
+  {
+    "source": "Notas",
+    "en": "Notes",
+    "pt": "Notas"
+  },
+  {
+    "source": "Part",
+    "en": "Part",
+    "pt": "Peça"
+  },
+  {
+    "source": "Peça",
+    "en": "Part",
+    "pt": "Peça"
+  },
+  {
+    "source": "Tool",
+    "en": "Tool",
+    "pt": "Ferramenta"
+  },
+  {
+    "source": "Ferramenta",
+    "en": "Tool",
+    "pt": "Ferramenta"
+  },
+  {
+    "source": "Adjustment:",
+    "en": "Adjustment:",
+    "pt": "Ajuste:"
+  },
+  {
+    "source": "Ajuste:",
+    "en": "Adjustment:",
+    "pt": "Ajuste:"
+  },
+  {
+    "source": "Start    :",
+    "en": "Start    :",
+    "pt": "Início   :"
+  },
+  {
+    "source": "Início   :",
+    "en": "Start    :",
+    "pt": "Início   :"
+  },
+  {
+    "source": "End      :",
+    "en": "End      :",
+    "pt": "Fim      :"
+  },
+  {
+    "source": "Fim      :",
+    "en": "End      :",
+    "pt": "Fim      :"
+  },
+  {
+    "source": "Duration :",
+    "en": "Duration :",
+    "pt": "Duração  :"
+  },
+  {
+    "source": "Duração  :",
+    "en": "Duration :",
+    "pt": "Duração  :"
+  },
+  {
+    "source": "Mode:",
+    "en": "Mode:",
+    "pt": "Modo:"
+  },
+  {
+    "source": "Modo:",
+    "en": "Mode:",
+    "pt": "Modo:"
+  },
+  {
+    "source": "WAV audio:",
+    "en": "WAV audio:",
+    "pt": "Áudio WAV:"
+  },
+  {
+    "source": "Áudio WAV:",
+    "en": "WAV audio:",
+    "pt": "Áudio WAV:"
+  },
+  {
+    "source": " minutes",
+    "en": " minutes",
+    "pt": " minutos"
+  },
+  {
+    "source": " minutos",
+    "en": " minutes",
+    "pt": " minutos"
+  },
+  {
+    "source": " percent",
+    "en": " percent",
+    "pt": " por cento"
+  },
+  {
+    "source": " por cento",
+    "en": " percent",
+    "pt": " por cento"
+  },
+  {
+    "source": "Choose C, S or T",
+    "en": "Choose C, S or T",
+    "pt": "Escolha C, S ou T"
+  },
+  {
+    "source": "Escolha C, S ou T",
+    "en": "Choose C, S or T",
+    "pt": "Escolha C, S ou T"
+  },
+  {
+    "source": "C - Camera audio; S - External audio; T - Mixed audio",
+    "en": "C - Camera audio; S - External audio; T - Mixed audio",
+    "pt": "C - Áudio da câmara; S - Dispositivo de áudio; T - Áudio misto"
+  },
+  {
+    "source": "C - Áudio da câmara; S - Dispositivo de áudio; T - Áudio misto",
+    "en": "C - Camera audio; S - External audio; T - Mixed audio",
+    "pt": "C - Áudio da câmara; S - Dispositivo de áudio; T - Áudio misto"
+  },
+  {
+    "source": "Audio input from configuration:",
+    "en": "Audio input from configuration:",
+    "pt": "Entrada de áudio da configuração:"
+  },
+  {
+    "source": "Entrada de áudio da configuração:",
+    "en": "Audio input from configuration:",
+    "pt": "Entrada de áudio da configuração:"
+  },
+  {
+    "source": "Detecting DirectShow audio inputs...",
+    "en": "Detecting DirectShow audio inputs...",
+    "pt": "A detetar entradas de áudio DirectShow..."
+  },
+  {
+    "source": "A detetar entradas de áudio DirectShow...",
+    "en": "Detecting DirectShow audio inputs...",
+    "pt": "A detetar entradas de áudio DirectShow..."
+  },
+  {
+    "source": "Choose the audio input number",
+    "en": "Choose the audio input number",
+    "pt": "Escolha o número da entrada de áudio"
+  },
+  {
+    "source": "Escolha o número da entrada de áudio",
+    "en": "Choose the audio input number",
+    "pt": "Escolha o número da entrada de áudio"
+  },
+  {
+    "source": "Invalid number. Please try again.",
+    "en": "Invalid number. Please try again.",
+    "pt": "Número inválido. Tente novamente."
+  },
+  {
+    "source": "Número inválido. Tente novamente.",
+    "en": "Invalid number. Please try again.",
+    "pt": "Número inválido. Tente novamente."
+  },
+  {
+    "source": "Selected input:",
+    "en": "Selected input:",
+    "pt": "Entrada escolhida:"
+  },
+  {
+    "source": "Entrada escolhida:",
+    "en": "Selected input:",
+    "pt": "Entrada escolhida:"
+  },
+  {
+    "source": "Configuration saved.",
+    "en": "Configuration saved.",
+    "pt": "Configuração guardada."
+  },
+  {
+    "source": "Configuração guardada.",
+    "en": "Configuration saved.",
+    "pt": "Configuração guardada."
+  },
+  {
+    "source": "Save the video configuration?",
+    "en": "Save the video configuration?",
+    "pt": "Guardar a configuração do vídeo?"
+  },
+  {
+    "source": "Guardar a configuração do vídeo?",
+    "en": "Save the video configuration?",
+    "pt": "Guardar a configuração do vídeo?"
+  },
+  {
+    "source": "Save the audio configuration?",
+    "en": "Save the audio configuration?",
+    "pt": "Guardar a configuração do áudio?"
+  },
+  {
+    "source": "Guardar a configuração do áudio?",
+    "en": "Save the audio configuration?",
+    "pt": "Guardar a configuração do áudio?"
+  },
+  {
+    "source": "Camera RTSP URL",
+    "en": "Camera RTSP URL",
+    "pt": "URL RTSP da câmara"
+  },
+  {
+    "source": "URL RTSP da câmara",
+    "en": "Camera RTSP URL",
+    "pt": "URL RTSP da câmara"
+  },
+  {
+    "source": "Audio offset in ms (positive delays; negative advances)",
+    "en": "Audio offset in ms (positive delays; negative advances)",
+    "pt": "Offset do áudio em ms (positivo atrasa; negativo adianta)"
+  },
+  {
+    "source": "Offset do áudio em ms (positivo atrasa; negativo adianta)",
+    "en": "Audio offset in ms (positive delays; negative advances)",
+    "pt": "Offset do áudio em ms (positivo atrasa; negativo adianta)"
+  },
+  {
+    "source": "Enter an integer value in milliseconds.",
+    "en": "Enter an integer value in milliseconds.",
+    "pt": "Introduza um valor inteiro em milissegundos."
+  },
+  {
+    "source": "Introduza um valor inteiro em milissegundos.",
+    "en": "Enter an integer value in milliseconds.",
+    "pt": "Introduza um valor inteiro em milissegundos."
+  },
+  {
+    "source": "The offset applies to external audio; camera audio is unchanged.",
+    "en": "The offset applies to external audio; camera audio is unchanged.",
+    "pt": "O offset será aplicado ao áudio externo; o áudio da câmara mantém-se."
+  },
+  {
+    "source": "O offset será aplicado ao áudio externo; o áudio da câmara mantém-se.",
+    "en": "The offset applies to external audio; camera audio is unchanged.",
+    "pt": "O offset será aplicado ao áudio externo; o áudio da câmara mantém-se."
+  },
+  {
+    "source": "Continuous block playback. Escape closes the player.",
+    "en": "Continuous block playback. Escape closes the player.",
+    "pt": "Reprodução contínua dos blocos. Escape fecha o leitor."
+  },
+  {
+    "source": "Reprodução contínua dos blocos. Escape fecha o leitor.",
+    "en": "Continuous block playback. Escape closes the player.",
+    "pt": "Reprodução contínua dos blocos. Escape fecha o leitor."
+  },
+  {
+    "source": "Playback cancelled.",
+    "en": "Playback cancelled.",
+    "pt": "Reprodução cancelada."
+  },
+  {
+    "source": "Reprodução cancelada.",
+    "en": "Playback cancelled.",
+    "pt": "Reprodução cancelada."
+  },
+  {
+    "source": "External audio not found.",
+    "en": "External audio not found.",
+    "pt": "Áudio externo não encontrado."
+  },
+  {
+    "source": "Áudio externo não encontrado.",
+    "en": "External audio not found.",
+    "pt": "Áudio externo não encontrado."
+  },
+  {
+    "source": "The player exited with an error.",
+    "en": "The player exited with an error.",
+    "pt": "O leitor terminou com erro."
+  },
+  {
+    "source": "O leitor terminou com erro.",
+    "en": "The player exited with an error.",
+    "pt": "O leitor terminou com erro."
+  },
+  {
+    "source": "FFmpeg failed while preparing playback.",
+    "en": "FFmpeg failed while preparing playback.",
+    "pt": "FFmpeg terminou com erro ao preparar a reprodução."
+  },
+  {
+    "source": "FFmpeg terminou com erro ao preparar a reprodução.",
+    "en": "FFmpeg failed while preparing playback.",
+    "pt": "FFmpeg terminou com erro ao preparar a reprodução."
+  },
+  {
+    "source": "No audio or video files were found.",
+    "en": "No audio or video files were found.",
+    "pt": "Não foram encontrados ficheiros de áudio ou vídeo."
+  },
+  {
+    "source": "Não foram encontrados ficheiros de áudio ou vídeo.",
+    "en": "No audio or video files were found.",
+    "pt": "Não foram encontrados ficheiros de áudio ou vídeo."
+  },
+  {
+    "source": "Playback took too long to terminate.",
+    "en": "Playback took too long to terminate.",
+    "pt": "O processo de reprodução demorou a terminar."
+  },
+  {
+    "source": "O processo de reprodução demorou a terminar.",
+    "en": "Playback took too long to terminate.",
+    "pt": "O processo de reprodução demorou a terminar."
+  },
+  {
+    "source": "Timing list is incomplete; using file durations.",
+    "en": "Timing list is incomplete; using file durations.",
+    "pt": "Lista de tempos incompleta; serão usadas as durações dos ficheiros."
+  },
+  {
+    "source": "Lista de tempos incompleta; serão usadas as durações dos ficheiros.",
+    "en": "Timing list is incomplete; using file durations.",
+    "pt": "Lista de tempos incompleta; serão usadas as durações dos ficheiros."
+  },
+  {
+    "source": "Unable to determine screen size. Using a 960x540 window.",
+    "en": "Unable to determine screen size. Using a 960x540 window.",
+    "pt": "Não foi possível medir o ecrã. Será usada uma janela de 960x540."
+  },
+  {
+    "source": "Não foi possível medir o ecrã. Será usada uma janela de 960x540.",
+    "en": "Unable to determine screen size. Using a 960x540 window.",
+    "pt": "Não foi possível medir o ecrã. Será usada uma janela de 960x540."
+  },
+  {
+    "source": "Preview is open. Closing it does not stop recording.",
+    "en": "Preview is open. Closing it does not stop recording.",
+    "pt": "Pré-visualização aberta. Pode fechar a janela sem interromper a gravação."
+  },
+  {
+    "source": "Pré-visualização aberta. Pode fechar a janela sem interromper a gravação.",
+    "en": "Preview is open. Closing it does not stop recording.",
+    "pt": "Pré-visualização aberta. Pode fechar a janela sem interromper a gravação."
+  },
+  {
+    "source": "Context cancelled. No metadata.json was created. Audio and video files were preserved.",
+    "en": "Context cancelled. No metadata.json was created. Audio and video files were preserved.",
+    "pt": "Contexto cancelado. Não foi criado metadata.json. Os ficheiros de áudio e vídeo foram mantidos."
+  },
+  {
+    "source": "Contexto cancelado. Não foi criado metadata.json. Os ficheiros de áudio e vídeo foram mantidos.",
+    "en": "Context cancelled. No metadata.json was created. Audio and video files were preserved.",
+    "pt": "Contexto cancelado. Não foi criado metadata.json. Os ficheiros de áudio e vídeo foram mantidos."
+  },
+  {
+    "source": "Unable to read previous values. Fields will be blank.",
+    "en": "Unable to read previous values. Fields will be blank.",
+    "pt": "Não foi possível ler os últimos valores. Os campos serão apresentados vazios."
+  },
+  {
+    "source": "Não foi possível ler os últimos valores. Os campos serão apresentados vazios.",
+    "en": "Unable to read previous values. Fields will be blank.",
+    "pt": "Não foi possível ler os últimos valores. Os campos serão apresentados vazios."
+  },
+  {
+    "source": "Unable to authorize recording-window activation.",
+    "en": "Unable to authorize recording-window activation.",
+    "pt": "Não foi possível autorizar a ativação da janela da gravação."
+  },
+  {
+    "source": "Não foi possível autorizar a ativação da janela da gravação.",
+    "en": "Unable to authorize recording-window activation.",
+    "pt": "Não foi possível autorizar a ativação da janela da gravação."
+  },
+  {
+    "source": "Unable to identify the batch window for focus restoration.",
+    "en": "Unable to identify the batch window for focus restoration.",
+    "pt": "Não foi possível identificar a janela do batch para devolver o foco."
+  },
+  {
+    "source": "Não foi possível identificar a janela do batch para devolver o foco.",
+    "en": "Unable to identify the batch window for focus restoration.",
+    "pt": "Não foi possível identificar a janela do batch para devolver o foco."
+  },
+  {
+    "source": "Unable to restore focus to the batch window.",
+    "en": "Unable to restore focus to the batch window.",
+    "pt": "Não foi possível devolver o foco à janela do batch."
+  },
+  {
+    "source": "Não foi possível devolver o foco à janela do batch.",
+    "en": "Unable to restore focus to the batch window.",
+    "pt": "Não foi possível devolver o foco à janela do batch."
+  },
+  {
+    "source": "Windows did not allow batch-window activation. Click it to enter the context.",
+    "en": "Windows did not allow batch-window activation. Click it to enter the context.",
+    "pt": "O Windows não permitiu ativar a janela do batch. Clique nela para preencher o contexto."
+  },
+  {
+    "source": "O Windows não permitiu ativar a janela do batch. Clique nela para preencher o contexto.",
+    "en": "Windows did not allow batch-window activation. Click it to enter the context.",
+    "pt": "O Windows não permitiu ativar a janela do batch. Clique nela para preencher o contexto."
+  },
+  {
+    "source": "Unable to open preview:",
+    "en": "Unable to open preview:",
+    "pt": "Não foi possível abrir a pré-visualização:"
+  },
+  {
+    "source": "Não foi possível abrir a pré-visualização:",
+    "en": "Unable to open preview:",
+    "pt": "Não foi possível abrir a pré-visualização:"
+  },
+  {
+    "source": " Recording continues.",
+    "en": " Recording continues.",
+    "pt": " A gravação continua."
+  },
+  {
+    "source": " A gravação continua.",
+    "en": " Recording continues.",
+    "pt": " A gravação continua."
+  },
+  {
+    "source": "Unable to close preview:",
+    "en": "Unable to close preview:",
+    "pt": "Não foi possível fechar a pré-visualização:"
+  },
+  {
+    "source": "Não foi possível fechar a pré-visualização:",
+    "en": "Unable to close preview:",
+    "pt": "Não foi possível fechar a pré-visualização:"
+  },
+  {
+    "source": "Unable to save previous values:",
+    "en": "Unable to save previous values:",
+    "pt": "Não foi possível guardar os últimos valores:"
+  },
+  {
+    "source": "Não foi possível guardar os últimos valores:",
+    "en": "Unable to save previous values:",
+    "pt": "Não foi possível guardar os últimos valores:"
+  },
+  {
+    "source": "Unable to start the player.",
+    "en": "Unable to start the player.",
+    "pt": "Não foi possível iniciar o leitor."
+  },
+  {
+    "source": "Não foi possível iniciar o leitor.",
+    "en": "Unable to start the player.",
+    "pt": "Não foi possível iniciar o leitor."
+  },
+  {
+    "source": "Detection exceeded 30 seconds.",
+    "en": "Detection exceeded 30 seconds.",
+    "pt": "A deteção excedeu 30 segundos."
+  },
+  {
+    "source": "A deteção excedeu 30 segundos.",
+    "en": "Detection exceeded 30 seconds.",
+    "pt": "A deteção excedeu 30 segundos."
+  },
+  {
+    "source": "No DirectShow device found. Check drivers and dshow support.",
+    "en": "No DirectShow device found. Check drivers and dshow support.",
+    "pt": "Nenhum dispositivo DirectShow encontrado. Verifique os controladores e o suporte dshow."
+  },
+  {
+    "source": "Nenhum dispositivo DirectShow encontrado. Verifique os controladores e o suporte dshow.",
+    "en": "No DirectShow device found. Check drivers and dshow support.",
+    "pt": "Nenhum dispositivo DirectShow encontrado. Verifique os controladores e o suporte dshow."
+  },
+  {
+    "source": "Invalid camera URL. Use rtsp:// or rtsps:// with the camera address.",
+    "en": "Invalid camera URL. Use rtsp:// or rtsps:// with the camera address.",
+    "pt": "URL da câmara inválido. Use rtsp:// ou rtsps:// com o endereço da câmara."
+  },
+  {
+    "source": "URL da câmara inválido. Use rtsp:// ou rtsps:// com o endereço da câmara.",
+    "en": "Invalid camera URL. Use rtsp:// or rtsps:// with the camera address.",
+    "pt": "URL da câmara inválido. Use rtsp:// ou rtsps:// com o endereço da câmara."
+  },
+  {
+    "source": "AudioDevice contains invalid characters.",
+    "en": "AudioDevice contains invalid characters.",
+    "pt": "AudioDevice contém caracteres inválidos."
+  },
+  {
+    "source": "AudioDevice contém caracteres inválidos.",
+    "en": "AudioDevice contains invalid characters.",
+    "pt": "AudioDevice contém caracteres inválidos."
+  },
+  {
+    "source": "The device name contains invalid characters.",
+    "en": "The device name contains invalid characters.",
+    "pt": "O nome do dispositivo contém caracteres inválidos."
+  },
+  {
+    "source": "O nome do dispositivo contém caracteres inválidos.",
+    "en": "The device name contains invalid characters.",
+    "pt": "O nome do dispositivo contém caracteres inválidos."
+  },
+  {
+    "source": "PreviewVideo must be true or false in config.json.",
+    "en": "PreviewVideo must be true or false in config.json.",
+    "pt": "PreviewVideo deve ser true ou false no config.json."
+  },
+  {
+    "source": "PreviewVideo deve ser true ou false no config.json.",
+    "en": "PreviewVideo must be true or false in config.json.",
+    "pt": "PreviewVideo deve ser true ou false no config.json."
+  },
+  {
+    "source": "AudioVolumePercent must be between 0 and 1000. 100 preserves the original volume.",
+    "en": "AudioVolumePercent must be between 0 and 1000. 100 preserves the original volume.",
+    "pt": "AudioVolumePercent deve ser um número entre 0 e 1000. 100 mantém o volume original."
+  },
+  {
+    "source": "AudioVolumePercent deve ser um número entre 0 e 1000. 100 mantém o volume original.",
+    "en": "AudioVolumePercent must be between 0 and 1000. 100 preserves the original volume.",
+    "pt": "AudioVolumePercent deve ser um número entre 0 e 1000. 100 mantém o volume original."
+  },
+  {
+    "source": "SegmentMinutes must be greater than 0 and at most 1440 (minutes).",
+    "en": "SegmentMinutes must be greater than 0 and at most 1440 (minutes).",
+    "pt": "SegmentMinutes deve ser um número maior que 0 e até 1440 (minutos)."
+  },
+  {
+    "source": "SegmentMinutes deve ser um número maior que 0 e até 1440 (minutos).",
+    "en": "SegmentMinutes must be greater than 0 and at most 1440 (minutes).",
+    "pt": "SegmentMinutes deve ser um número maior que 0 e até 1440 (minutos)."
+  },
+  {
+    "source": "A console is required to cancel context with Escape.",
+    "en": "A console is required to cancel context with Escape.",
+    "pt": "O contexto requer uma consola interativa para permitir cancelar com Escape."
+  },
+  {
+    "source": "O contexto requer uma consola interativa para permitir cancelar com Escape.",
+    "en": "A console is required to cancel context with Escape.",
+    "pt": "O contexto requer uma consola interativa para permitir cancelar com Escape."
+  },
+  {
+    "source": "Error:",
+    "en": "Error:",
+    "pt": "Erro:"
+  },
+  {
+    "source": "Erro:",
+    "en": "Error:",
+    "pt": "Erro:"
+  },
+  {
+    "source": "No recording is running.",
+    "en": "No recording is running.",
+    "pt": "Não existe nenhuma gravação em curso."
+  },
+  {
+    "source": "Não existe nenhuma gravação em curso.",
+    "en": "No recording is running.",
+    "pt": "Não existe nenhuma gravação em curso."
+  },
+  {
+    "source": "A recording is already running, or an old state file remains.",
+    "en": "A recording is already running, or an old state file remains.",
+    "pt": "Já existe uma gravação em curso, ou ficou um ficheiro de estado antigo."
+  },
+  {
+    "source": "Já existe uma gravação em curso, ou ficou um ficheiro de estado antigo.",
+    "en": "A recording is already running, or an old state file remains.",
+    "pt": "Já existe uma gravação em curso, ou ficou um ficheiro de estado antigo."
+  },
+  {
+    "source": "If you are sure no recording is running, delete recording.pid.",
+    "en": "If you are sure no recording is running, delete recording.pid.",
+    "pt": "Se tiver a certeza de que não está a gravar, apague recording.pid."
+  },
+  {
+    "source": "Se tiver a certeza de que não está a gravar, apague recording.pid.",
+    "en": "If you are sure no recording is running, delete recording.pid.",
+    "pt": "Se tiver a certeza de que não está a gravar, apague recording.pid."
+  },
+  {
+    "source": "Press any key to continue...",
+    "en": "Press any key to continue...",
+    "pt": "Prima uma tecla para continuar..."
+  },
+  {
+    "source": "Prima uma tecla para continuar...",
+    "en": "Press any key to continue...",
+    "pt": "Prima uma tecla para continuar..."
+  },
+  {
+    "source": "Machining Monitor - Recording Preview",
+    "en": "Machining Monitor - Recording Preview",
+    "pt": "Machining Monitor - Pré-visualização da gravação"
+  },
+  {
+    "source": "Machining Monitor - Pré-visualização da gravação",
+    "en": "Machining Monitor - Recording Preview",
+    "pt": "Machining Monitor - Pré-visualização da gravação"
+  },
+  {
+    "source": "Machining Monitor - Playback",
+    "en": "Machining Monitor - Playback",
+    "pt": "Machining Monitor - Reprodução"
+  },
+  {
+    "source": "Machining Monitor - Reprodução",
+    "en": "Machining Monitor - Playback",
+    "pt": "Machining Monitor - Reprodução"
+  },
+  {
+    "source": "ffplay.exe was not found beside the script or on PATH.",
+    "en": "ffplay.exe was not found beside the script or on PATH.",
+    "pt": "ffplay.exe não encontrado junto do script ou no PATH."
+  },
+  {
+    "source": "ffplay.exe não encontrado junto do script ou no PATH.",
+    "en": "ffplay.exe was not found beside the script or on PATH.",
+    "pt": "ffplay.exe não encontrado junto do script ou no PATH."
+  },
+  {
+    "source": "FFmpeg was not found. Place ffmpeg.exe beside Gravar_Sessoes.ps1 or on PATH.",
+    "en": "FFmpeg was not found. Place ffmpeg.exe beside Gravar_Sessoes.ps1 or on PATH.",
+    "pt": "FFmpeg não encontrado. Coloque ffmpeg.exe junto do Gravar_Sessoes.ps1 ou no PATH."
+  },
+  {
+    "source": "FFmpeg não encontrado. Coloque ffmpeg.exe junto do Gravar_Sessoes.ps1 ou no PATH.",
+    "en": "FFmpeg was not found. Place ffmpeg.exe beside Gravar_Sessoes.ps1 or on PATH.",
+    "pt": "FFmpeg não encontrado. Coloque ffmpeg.exe junto do Gravar_Sessoes.ps1 ou no PATH."
+  },
+  {
+    "source": "The list must be opened through Gerir_Gravacoes.bat.",
+    "en": "The list must be opened through Gerir_Gravacoes.bat.",
+    "pt": "A lista deve ser iniciada pelo Gerir_Gravacoes.bat."
+  },
+  {
+    "source": "A lista deve ser iniciada pelo Gerir_Gravacoes.bat.",
+    "en": "The list must be opened through Gerir_Gravacoes.bat.",
+    "pt": "A lista deve ser iniciada pelo Gerir_Gravacoes.bat."
+  },
+  {
+    "source": "Unable to read ",
+    "en": "Unable to read ",
+    "pt": "Não foi possível ler "
+  },
+  {
+    "source": "Não foi possível ler ",
+    "en": "Unable to read ",
+    "pt": "Não foi possível ler "
+  },
+  {
+    "source": "Unable to read JSON file ",
+    "en": "Unable to read JSON file ",
+    "pt": "Não foi possível ler o ficheiro JSON "
+  },
+  {
+    "source": "Não foi possível ler o ficheiro JSON ",
+    "en": "Unable to read JSON file ",
+    "pt": "Não foi possível ler o ficheiro JSON "
+  },
+  {
+    "source": "The file must contain a valid JSON object.",
+    "en": "The file must contain a valid JSON object.",
+    "pt": "O ficheiro deve conter um objeto JSON válido."
+  },
+  {
+    "source": "O ficheiro deve conter um objeto JSON válido.",
+    "en": "The file must contain a valid JSON object.",
+    "pt": "O ficheiro deve conter um objeto JSON válido."
+  },
+  {
+    "source": "Unable to save configuration to ",
+    "en": "Unable to save configuration to ",
+    "pt": "Não foi possível guardar a configuração em "
+  },
+  {
+    "source": "Não foi possível guardar a configuração em ",
+    "en": "Unable to save configuration to ",
+    "pt": "Não foi possível guardar a configuração em "
+  },
+  {
+    "source": "The property ",
+    "en": "The property ",
+    "pt": "A propriedade "
+  },
+  {
+    "source": "A propriedade ",
+    "en": "The property ",
+    "pt": "A propriedade "
+  },
+  {
+    "source": " in config.json must be text.",
+    "en": " in config.json must be text.",
+    "pt": " do config.json deve ser texto."
+  },
+  {
+    "source": " do config.json deve ser texto.",
+    "en": " in config.json must be text.",
+    "pt": " do config.json deve ser texto."
+  },
+  {
+    "source": " was not found beside the script or on PATH.",
+    "en": " was not found beside the script or on PATH.",
+    "pt": " não encontrado junto do script ou no PATH."
+  },
+  {
+    "source": " não encontrado junto do script ou no PATH.",
+    "en": " was not found beside the script or on PATH.",
+    "pt": " não encontrado junto do script ou no PATH."
+  },
+  {
+    "source": "Unable to start ",
+    "en": "Unable to start ",
+    "pt": "Não foi possível iniciar "
+  },
+  {
+    "source": "Não foi possível iniciar ",
+    "en": "Unable to start ",
+    "pt": "Não foi possível iniciar "
+  },
+  {
+    "source": " must be an integer between -3600000 and 3600000 milliseconds.",
+    "en": " must be an integer between -3600000 and 3600000 milliseconds.",
+    "pt": " deve ser um número inteiro entre -3600000 e 3600000 milissegundos."
+  },
+  {
+    "source": " deve ser um número inteiro entre -3600000 e 3600000 milissegundos.",
+    "en": " must be an integer between -3600000 and 3600000 milliseconds.",
+    "pt": " deve ser um número inteiro entre -3600000 e 3600000 milissegundos."
+  },
+  {
+    "source": "Missing recording folder ",
+    "en": "Missing recording folder ",
+    "pt": "Pasta da gravação "
+  },
+  {
+    "source": "Pasta da gravação ",
+    "en": "Missing recording folder ",
+    "pt": "Pasta da gravação "
+  },
+  {
+    "source": " is missing.",
+    "en": " is missing.",
+    "pt": " em falta."
+  },
+  {
+    "source": " em falta.",
+    "en": " is missing.",
+    "pt": " em falta."
+  },
+  {
+    "source": "[invalid metadata.json]",
+    "en": "[invalid metadata.json]",
+    "pt": "[metadata.json inválido]"
+  },
+  {
+    "source": "[metadata.json inválido]",
+    "en": "[invalid metadata.json]",
+    "pt": "[metadata.json inválido]"
+  },
+  {
+    "source": "[no metadata.json]",
+    "en": "[no metadata.json]",
+    "pt": "[sem metadata.json]"
+  },
+  {
+    "source": "[sem metadata.json]",
+    "en": "[no metadata.json]",
+    "pt": "[sem metadata.json]"
+  },
+  {
+    "source": "Invalid alignment stream reference",
+    "en": "Invalid alignment stream reference",
+    "pt": "Referência de fluxo de alinhamento inválida"
+  },
+  {
+    "source": "Referência de fluxo de alinhamento inválida",
+    "en": "Invalid alignment stream reference",
+    "pt": "Referência de fluxo de alinhamento inválida"
+  },
+  {
+    "source": "Use Windows PowerShell 5.1 to build the Windows playback helpers.",
+    "en": "Use Windows PowerShell 5.1 to build the Windows playback helpers.",
+    "pt": "Use o Windows PowerShell 5.1 para compilar os componentes de reprodução."
+  },
+  {
+    "source": "Use o Windows PowerShell 5.1 para compilar os componentes de reprodução.",
+    "en": "Use Windows PowerShell 5.1 to build the Windows playback helpers.",
+    "pt": "Use o Windows PowerShell 5.1 para compilar os componentes de reprodução."
+  },
+  {
+    "source": "Invalid event_changes.",
+    "en": "Invalid event_changes.",
+    "pt": "event_changes inválido."
+  },
+  {
+    "source": "event_changes inválido.",
+    "en": "Invalid event_changes.",
+    "pt": "event_changes inválido."
+  },
+  {
+    "source": "Invalid explicit machine state.",
+    "en": "Invalid explicit machine state.",
+    "pt": "Estado explícito da máquina inválido."
+  },
+  {
+    "source": "Estado explícito da máquina inválido.",
+    "en": "Invalid explicit machine state.",
+    "pt": "Estado explícito da máquina inválido."
+  },
+  {
+    "source": "Invalid parameter_changes.",
+    "en": "Invalid parameter_changes.",
+    "pt": "parameter_changes inválido."
+  },
+  {
+    "source": "parameter_changes inválido.",
+    "en": "Invalid parameter_changes.",
+    "pt": "parameter_changes inválido."
+  },
+  {
+    "source": "Invalid parameter_changes field.",
+    "en": "Invalid parameter_changes field.",
+    "pt": "Campo de parameter_changes inválido."
+  },
+  {
+    "source": "Campo de parameter_changes inválido.",
+    "en": "Invalid parameter_changes field.",
+    "pt": "Campo de parameter_changes inválido."
+  },
+  {
+    "source": "Invalid machining parameters.",
+    "en": "Invalid machining parameters.",
+    "pt": "Parâmetros de maquinagem inválidos."
+  },
+  {
+    "source": "Parâmetros de maquinagem inválidos.",
+    "en": "Invalid machining parameters.",
+    "pt": "Parâmetros de maquinagem inválidos."
+  },
+  {
+    "source": "Incomplete machining parameters.",
+    "en": "Incomplete machining parameters.",
+    "pt": "Parâmetros de maquinagem incompletos."
+  },
+  {
+    "source": "Parâmetros de maquinagem incompletos.",
+    "en": "Incomplete machining parameters.",
+    "pt": "Parâmetros de maquinagem incompletos."
+  },
+  {
+    "source": "machine_states.json: invalid or duplicate states.",
+    "en": "machine_states.json: invalid or duplicate states.",
+    "pt": "machine_states.json: estados inválidos ou repetidos."
+  },
+  {
+    "source": "machine_states.json: estados inválidos ou repetidos.",
+    "en": "machine_states.json: invalid or duplicate states.",
+    "pt": "machine_states.json: estados inválidos ou repetidos."
+  },
+  {
+    "source": "machine_states.json: invalid default state.",
+    "en": "machine_states.json: invalid default state.",
+    "pt": "machine_states.json: estado predefinido inválido."
+  },
+  {
+    "source": "machine_states.json: estado predefinido inválido.",
+    "en": "machine_states.json: invalid default state.",
+    "pt": "machine_states.json: estado predefinido inválido."
+  },
+  {
+    "source": "Invalid number",
+    "en": "Invalid number",
+    "pt": "Número inválido"
+  },
+  {
+    "source": "Número inválido",
+    "en": "Invalid number",
+    "pt": "Número inválido"
+  },
+  {
+    "source": "Invalid value",
+    "en": "Invalid value",
+    "pt": "Valor inválido"
+  },
+  {
+    "source": "Valor inválido",
+    "en": "Invalid value",
+    "pt": "Valor inválido"
+  },
+  {
+    "source": "Invalid staging path.",
+    "en": "Invalid staging path.",
+    "pt": "Caminho de preparação inválido."
+  },
+  {
+    "source": "Caminho de preparação inválido.",
+    "en": "Invalid staging path.",
+    "pt": "Caminho de preparação inválido."
+  },
+  {
+    "source": "Invalid replacement backup.",
+    "en": "Invalid replacement backup.",
+    "pt": "Cópia de segurança de substituição inválida."
+  },
+  {
+    "source": "Cópia de segurança de substituição inválida.",
+    "en": "Invalid replacement backup.",
+    "pt": "Cópia de segurança de substituição inválida."
+  },
+  {
+    "source": "Preparing extraction...",
+    "en": "Preparing extraction...",
+    "pt": "A preparar a extração…"
+  },
+  {
+    "source": "A preparar a extração…",
+    "en": "Preparing extraction...",
+    "pt": "A preparar a extração…"
+  },
+  {
+    "source": "Context input cancelled.",
+    "en": "Context input cancelled.",
+    "pt": "Introdução do contexto cancelada."
+  },
+  {
+    "source": "Introdução do contexto cancelada.",
+    "en": "Context input cancelled.",
+    "pt": "Introdução do contexto cancelada."
+  },
+  {
+    "source": "FFmpeg did not terminate.",
+    "en": "FFmpeg did not terminate.",
+    "pt": "O FFmpeg não terminou."
+  },
+  {
+    "source": "O FFmpeg não terminou.",
+    "en": "FFmpeg did not terminate.",
+    "pt": "O FFmpeg não terminou."
+  },
+  {
+    "source": "Y - Yes, record audio only",
+    "en": "Y - Yes, record audio only",
+    "pt": "S - Sim, gravar apenas áudio"
+  },
+  {
+    "source": "S - Sim, gravar apenas áudio",
+    "en": "Y - Yes, record audio only",
+    "pt": "S - Sim, gravar apenas áudio"
+  },
+  {
+    "source": "N - No, cancel recording",
+    "en": "N - No, cancel recording",
+    "pt": "N - Não, cancelar a gravação"
+  },
+  {
+    "source": "N - Não, cancelar a gravação",
+    "en": "N - No, cancel recording",
+    "pt": "N - Não, cancelar a gravação"
+  },
+  {
+    "source": "Esc - Cancel recording",
+    "en": "Esc - Cancel recording",
+    "pt": "Esc - Cancelar a gravação"
+  },
+  {
+    "source": "Esc - Cancelar a gravação",
+    "en": "Esc - Cancel recording",
+    "pt": "Esc - Cancelar a gravação"
+  },
+  {
+    "source": "Choose 1 or 2; Esc to cancel: ",
+    "en": "Choose 1 or 2; Esc to cancel: ",
+    "pt": "Escolha 1 ou 2; Esc para cancelar: "
+  },
+  {
+    "source": "Escolha 1 ou 2; Esc para cancelar: ",
+    "en": "Choose 1 or 2; Esc to cancel: ",
+    "pt": "Escolha 1 ou 2; Esc para cancelar: "
+  },
+  {
+    "source": "Adjustment: {0}%",
+    "en": "Adjustment: {0}%",
+    "pt": "Ajuste: {0}%"
+  },
+  {
+    "source": "Ajuste: {0}%",
+    "en": "Adjustment: {0}%",
+    "pt": "Ajuste: {0}%"
+  },
+  {
+    "source": "Could not determine the screen position. Preview width: 800 pixels.",
+    "en": "Could not determine the screen position. Preview width: 800 pixels.",
+    "pt": "Não foi possível determinar a posição no ecrã. Largura da pré-visualização: 800 píxeis."
+  },
+  {
+    "source": "Não foi possível determinar a posição no ecrã. Largura da pré-visualização: 800 píxeis.",
+    "en": "Could not determine the screen position. Preview width: 800 pixels.",
+    "pt": "Não foi possível determinar a posição no ecrã. Largura da pré-visualização: 800 píxeis."
+  },
+  {
+    "source": "Audio input from configuration: {0}",
+    "en": "Audio input from configuration: {0}",
+    "pt": "Entrada de áudio da configuração: {0}"
+  },
+  {
+    "source": "Entrada de áudio da configuração: {0}",
+    "en": "Audio input from configuration: {0}",
+    "pt": "Entrada de áudio da configuração: {0}"
+  },
+  {
+    "source": "Selected input: {0}",
+    "en": "Selected input: {0}",
+    "pt": "Entrada escolhida: {0}"
+  },
+  {
+    "source": "Entrada escolhida: {0}",
+    "en": "Selected input: {0}",
+    "pt": "Entrada escolhida: {0}"
+  },
+  {
+    "source": "An earlier recording window is running in this installation. Close that window (including if minimized) and reopen Gravar_Sessoes.bat.",
+    "en": "An earlier recording window is running in this installation. Close that window (including if minimized) and reopen Gravar_Sessoes.bat.",
+    "pt": "Existe uma versão anterior da janela de gravação em execução nesta instalação. Feche essa janela (incluindo se estiver minimizada) e volte a abrir Gravar_Sessoes.bat."
+  },
+  {
+    "source": "Existe uma versão anterior da janela de gravação em execução nesta instalação. Feche essa janela (incluindo se estiver minimizada) e volte a abrir Gravar_Sessoes.bat.",
+    "en": "An earlier recording window is running in this installation. Close that window (including if minimized) and reopen Gravar_Sessoes.bat.",
+    "pt": "Existe uma versão anterior da janela de gravação em execução nesta instalação. Feche essa janela (incluindo se estiver minimizada) e volte a abrir Gravar_Sessoes.bat."
+  },
+  {
+    "source": "1 - Camera + Audio device",
+    "en": "1 - Camera + Audio device",
+    "pt": "1 - Câmara + Dispositivo de áudio"
+  },
+  {
+    "source": "1 - Câmara + Dispositivo de áudio",
+    "en": "1 - Camera + Audio device",
+    "pt": "1 - Câmara + Dispositivo de áudio"
+  },
+  {
+    "source": "2 - Audio device only",
+    "en": "2 - Audio device only",
+    "pt": "2 - Apenas dispositivo de áudio"
+  },
+  {
+    "source": "2 - Apenas dispositivo de áudio",
+    "en": "2 - Audio device only",
+    "pt": "2 - Apenas dispositivo de áudio"
+  },
+  {
+    "source": "Select at least one camera in Settings.",
+    "en": "Select at least one camera in Settings.",
+    "pt": "Selecione pelo menos uma câmara na Configuração."
+  },
+  {
+    "source": "Selecione pelo menos uma câmara na Configuração.",
+    "en": "Select at least one camera in Settings.",
+    "pt": "Selecione pelo menos uma câmara na Configuração."
+  },
+  {
+    "source": "Could not complete the log: ",
+    "en": "Could not complete the log: ",
+    "pt": "Não foi possível completar o log: "
+  },
+  {
+    "source": "Não foi possível completar o log: ",
+    "en": "Could not complete the log: ",
+    "pt": "Não foi possível completar o log: "
+  },
+  {
+    "source": "Could not write the log: ",
+    "en": "Could not write the log: ",
+    "pt": "Falha na escrita do log: "
+  },
+  {
+    "source": "Falha na escrita do log: ",
+    "en": "Could not write the log: ",
+    "pt": "Falha na escrita do log: "
+  },
+  {
+    "source": "Could not save segment diagnostics: ",
+    "en": "Could not save segment diagnostics: ",
+    "pt": "Não foi possível guardar o diagnóstico de segmentos: "
+  },
+  {
+    "source": "Não foi possível guardar o diagnóstico de segmentos: ",
+    "en": "Could not save segment diagnostics: ",
+    "pt": "Não foi possível guardar o diagnóstico de segmentos: "
+  },
+  {
+    "source": "Recording failed (exit code {0}). See: {1}",
+    "en": "Recording failed (exit code {0}). See: {1}",
+    "pt": "A gravação terminou com erro (código {0}). Consulte: {1}"
+  },
+  {
+    "source": "A gravação terminou com erro (código {0}). Consulte: {1}",
+    "en": "Recording failed (exit code {0}). See: {1}",
+    "pt": "A gravação terminou com erro (código {0}). Consulte: {1}"
+  },
+  {
+    "source": "Invalid selection. Please try again.",
+    "en": "Invalid selection. Please try again.",
+    "pt": "Escolha inválida. Tente novamente."
+  },
+  {
+    "source": "Escolha inválida. Tente novamente.",
+    "en": "Invalid selection. Please try again.",
+    "pt": "Escolha inválida. Tente novamente."
+  },
+  {
+    "source": "Stop requested. The recording window will be activated for context entry.",
+    "en": "Stop requested. The recording window will be activated for context entry.",
+    "pt": "Pedido de paragem enviado. A janela da gravação será ativada para preencher o contexto."
+  },
+  {
+    "source": "Pedido de paragem enviado. A janela da gravação será ativada para preencher o contexto.",
+    "en": "Stop requested. The recording window will be activated for context entry.",
+    "pt": "Pedido de paragem enviado. A janela da gravação será ativada para preencher o contexto."
+  },
+  {
+    "source": "machine_activities.json: invalid or duplicate activities.",
+    "en": "machine_activities.json: invalid or duplicate activities.",
+    "pt": "machine_activities.json: atividades inválidas ou repetidas."
+  },
+  {
+    "source": "machine_activities.json: atividades inválidas ou repetidas.",
+    "en": "machine_activities.json: invalid or duplicate activities.",
+    "pt": "machine_activities.json: atividades inválidas ou repetidas."
+  },
+  {
+    "source": "machine_activities.json: invalid default activity.",
+    "en": "machine_activities.json: invalid default activity.",
+    "pt": "machine_activities.json: atividade predefinida inválida."
+  },
+  {
+    "source": "machine_activities.json: atividade predefinida inválida.",
+    "en": "machine_activities.json: invalid default activity.",
+    "pt": "machine_activities.json: atividade predefinida inválida."
+  },
+  {
+    "source": "Unknown event occurrence: {0}",
+    "en": "Unknown event occurrence: {0}",
+    "pt": "Ocorrência de evento desconhecida: {0}"
+  },
+  {
+    "source": "Ocorrência de evento desconhecida: {0}",
+    "en": "Unknown event occurrence: {0}",
+    "pt": "Ocorrência de evento desconhecida: {0}"
+  },
+  {
+    "source": "Event identities must be non-empty.",
+    "en": "Event identities must be non-empty.",
+    "pt": "Os identificadores do evento não podem estar vazios."
+  },
+  {
+    "source": "Os identificadores do evento não podem estar vazios.",
+    "en": "Event identities must be non-empty.",
+    "pt": "Os identificadores do evento não podem estar vazios."
+  },
+  {
+    "source": "Sequence must be positive.",
+    "en": "Sequence must be positive.",
+    "pt": "A sequência deve ser positiva."
+  },
+  {
+    "source": "A sequência deve ser positiva.",
+    "en": "Sequence must be positive.",
+    "pt": "A sequência deve ser positiva."
+  },
+  {
+    "source": "Atomic event Value cannot be null.",
+    "en": "Atomic event Value cannot be null.",
+    "pt": "O valor do evento atómico não pode ser nulo."
+  },
+  {
+    "source": "O valor do evento atómico não pode ser nulo.",
+    "en": "Atomic event Value cannot be null.",
+    "pt": "O valor do evento atómico não pode ser nulo."
+  },
+  {
+    "source": "Only schema version 7 is supported.",
+    "en": "Only schema version 7 is supported.",
+    "pt": "Apenas a versão 7 do esquema é suportada."
+  },
+  {
+    "source": "Apenas a versão 7 do esquema é suportada.",
+    "en": "Only schema version 7 is supported.",
+    "pt": "Apenas a versão 7 do esquema é suportada."
+  },
+  {
+    "source": "Invalid eventId.",
+    "en": "Invalid eventId.",
+    "pt": "eventId inválido."
+  },
+  {
+    "source": "eventId inválido.",
+    "en": "Invalid eventId.",
+    "pt": "eventId inválido."
+  },
+  {
+    "source": "Invalid machineId.",
+    "en": "Invalid machineId.",
+    "pt": "machineId inválido."
+  },
+  {
+    "source": "machineId inválido.",
+    "en": "Invalid machineId.",
+    "pt": "machineId inválido."
+  },
+  {
+    "source": "Invalid driverSessionId.",
+    "en": "Invalid driverSessionId.",
+    "pt": "driverSessionId inválido."
+  },
+  {
+    "source": "driverSessionId inválido.",
+    "en": "Invalid driverSessionId.",
+    "pt": "driverSessionId inválido."
+  },
+  {
+    "source": "Invalid sequence.",
+    "en": "Invalid sequence.",
+    "pt": "Sequência inválida."
+  },
+  {
+    "source": "Sequência inválida.",
+    "en": "Invalid sequence.",
+    "pt": "Sequência inválida."
+  },
+  {
+    "source": "Invalid occurrence.",
+    "en": "Invalid occurrence.",
+    "pt": "Ocorrência inválida."
+  },
+  {
+    "source": "Ocorrência inválida.",
+    "en": "Invalid occurrence.",
+    "pt": "Ocorrência inválida."
+  },
+  {
+    "source": "Atomic event value is required.",
+    "en": "Atomic event value is required.",
+    "pt": "É necessário um valor para o evento atómico."
+  },
+  {
+    "source": "É necessário um valor para o evento atómico.",
+    "en": "Atomic event value is required.",
+    "pt": "É necessário um valor para o evento atómico."
+  },
+  {
+    "source": "The recording has no MachineId or identifiable machine name.",
+    "en": "The recording has no MachineId or identifiable machine name.",
+    "pt": "A gravação não contém um MachineId nem um nome de máquina identificável."
+  },
+  {
+    "source": "A gravação não contém um MachineId nem um nome de máquina identificável.",
+    "en": "The recording has no MachineId or identifiable machine name.",
+    "pt": "A gravação não contém um MachineId nem um nome de máquina identificável."
+  },
+  {
+    "source": "Could not uniquely identify the recorded machine: ",
+    "en": "Could not uniquely identify the recorded machine: ",
+    "pt": "Não foi possível associar univocamente a máquina da gravação: "
+  },
+  {
+    "source": "Não foi possível associar univocamente a máquina da gravação: ",
+    "en": "Could not uniquely identify the recorded machine: ",
+    "pt": "Não foi possível associar univocamente a máquina da gravação: "
+  },
+  {
+    "source": "The recording identifies different machines. Analysis cannot be routed.",
+    "en": "The recording identifies different machines. Analysis cannot be routed.",
+    "pt": "A gravação identifica máquinas diferentes. A análise não pode ser encaminhada."
+  },
+  {
+    "source": "A gravação identifica máquinas diferentes. A análise não pode ser encaminhada.",
+    "en": "The recording identifies different machines. Analysis cannot be routed.",
+    "pt": "A gravação identifica máquinas diferentes. A análise não pode ser encaminhada."
+  },
+  {
+    "source": "The MachineId in this recording is invalid.",
+    "en": "The MachineId in this recording is invalid.",
+    "pt": "O MachineId desta gravação é inválido."
+  },
+  {
+    "source": "O MachineId desta gravação é inválido.",
+    "en": "The MachineId in this recording is invalid.",
+    "pt": "O MachineId desta gravação é inválido."
+  },
+  {
+    "source": "The recording contains different MachineIds. Analysis cannot be routed safely.",
+    "en": "The recording contains different MachineIds. Analysis cannot be routed safely.",
+    "pt": "A gravação contém MachineIds diferentes. Não é possível encaminhar a análise com segurança."
+  },
+  {
+    "source": "A gravação contém MachineIds diferentes. Não é possível encaminhar a análise com segurança.",
+    "en": "The recording contains different MachineIds. Analysis cannot be routed safely.",
+    "pt": "A gravação contém MachineIds diferentes. Não é possível encaminhar a análise com segurança."
+  },
+  {
+    "source": "The player did not confirm synchronization with analysis.",
+    "en": "The player did not confirm synchronization with analysis.",
+    "pt": "O leitor não confirmou a sincronização com a análise."
+  },
+  {
+    "source": "O leitor não confirmou a sincronização com a análise.",
+    "en": "The player did not confirm synchronization with analysis.",
+    "pt": "O leitor não confirmou a sincronização com a análise."
+  },
+  {
+    "source": "Check the service access key and the MachineId in the recording.",
+    "en": "Check the service access key and the MachineId in the recording.",
+    "pt": "Verifique a chave de acesso ao serviço e o MachineId presente na gravação."
+  },
+  {
+    "source": "Verifique a chave de acesso ao serviço e o MachineId presente na gravação.",
+    "en": "Check the service access key and the MachineId in the recording.",
+    "pt": "Verifique a chave de acesso ao serviço e o MachineId presente na gravação."
+  },
+  {
+    "source": "Also update AudioRTSP/Core.ps1 with the version included in this package.",
+    "en": "Also update AudioRTSP/Core.ps1 with the version included in this package.",
+    "pt": "Atualize também AudioRTSP/Core.ps1 com a versão incluída neste pacote."
+  },
+  {
+    "source": "Atualize também AudioRTSP/Core.ps1 com a versão incluída neste pacote.",
+    "en": "Also update AudioRTSP/Core.ps1 with the version included in this package.",
+    "pt": "Atualize também AudioRTSP/Core.ps1 com a versão incluída neste pacote."
+  },
+  {
+    "source": "FFmpeg failed.",
+    "en": "FFmpeg failed.",
+    "pt": "O FFmpeg falhou."
+  },
+  {
+    "source": "O FFmpeg falhou.",
+    "en": "FFmpeg failed.",
+    "pt": "O FFmpeg falhou."
+  },
+  {
+    "source": "Failed to prepare data for the player.",
+    "en": "Failed to prepare data for the player.",
+    "pt": "Falha na preparação dos dados para o leitor."
+  },
+  {
+    "source": "Falha na preparação dos dados para o leitor.",
+    "en": "Failed to prepare data for the player.",
+    "pt": "Falha na preparação dos dados para o leitor."
+  },
+  {
+    "source": "No compatible bundled helper.",
+    "en": "No compatible bundled helper.",
+    "pt": "Não existe um componente incluído compatível."
+  },
+  {
+    "source": "Não existe um componente incluído compatível.",
+    "en": "No compatible bundled helper.",
+    "pt": "Não existe um componente incluído compatível."
+  },
+  {
+    "source": "Unable to load helper: ",
+    "en": "Unable to load helper: ",
+    "pt": "Não foi possível carregar o componente: "
+  },
+  {
+    "source": "Não foi possível carregar o componente: ",
+    "en": "Unable to load helper: ",
+    "pt": "Não foi possível carregar o componente: "
+  },
+  {
+    "source": "Empty path.",
+    "en": "Empty path.",
+    "pt": "Caminho vazio."
+  },
+  {
+    "source": "Caminho vazio.",
+    "en": "Empty path.",
+    "pt": "Caminho vazio."
+  },
+  {
+    "source": "{0} must be text.",
+    "en": "{0} must be text.",
+    "pt": "{0} deve ser texto."
+  },
+  {
+    "source": "{0} deve ser texto.",
+    "en": "{0} must be text.",
+    "pt": "{0} deve ser texto."
+  },
+  {
+    "source": "Executable not found: {0}",
+    "en": "Executable not found: {0}",
+    "pt": "Executável não encontrado: {0}"
+  },
+  {
+    "source": "Executável não encontrado: {0}",
+    "en": "Executable not found: {0}",
+    "pt": "Executável não encontrado: {0}"
+  },
+  {
+    "source": "{0} not found in ../bin, beside the scripts, in MA/bin or on PATH.",
+    "en": "{0} not found in ../bin, beside the scripts, in MA/bin or on PATH.",
+    "pt": "{0} não encontrado em ../bin, junto dos scripts, em MA/bin ou no PATH."
+  },
+  {
+    "source": "{0} não encontrado em ../bin, junto dos scripts, em MA/bin ou no PATH.",
+    "en": "{0} not found in ../bin, beside the scripts, in MA/bin or on PATH.",
+    "pt": "{0} não encontrado em ../bin, junto dos scripts, em MA/bin ou no PATH."
+  },
+  {
+    "source": "Select an existing recordings folder.",
+    "en": "Select an existing recordings folder.",
+    "pt": "Selecione uma pasta existente para as gravações."
+  },
+  {
+    "source": "Selecione uma pasta existente para as gravações.",
+    "en": "Select an existing recordings folder.",
+    "pt": "Selecione uma pasta existente para as gravações."
+  },
+  {
+    "source": "Invalid config.json",
+    "en": "Invalid config.json",
+    "pt": "config.json inválido"
+  },
+  {
+    "source": "config.json inválido",
+    "en": "Invalid config.json",
+    "pt": "config.json inválido"
+  },
+  {
+    "source": "RTSP URL",
+    "en": "RTSP URL",
+    "pt": "URL RTSP"
+  },
+  {
+    "source": "URL RTSP",
+    "en": "RTSP URL",
+    "pt": "URL RTSP"
+  },
+  {
+    "source": "Invalid live audio input layout.",
+    "en": "Invalid live audio input layout.",
+    "pt": "Disposição da entrada de áudio em direto inválida."
+  },
+  {
+    "source": "Disposição da entrada de áudio em direto inválida.",
+    "en": "Invalid live audio input layout.",
+    "pt": "Disposição da entrada de áudio em direto inválida."
+  },
+  {
+    "source": "Invalid camera RTSP address.",
+    "en": "Invalid camera RTSP address.",
+    "pt": "Endereço RTSP da câmara inválido."
+  },
+  {
+    "source": "Endereço RTSP da câmara inválido.",
+    "en": "Invalid camera RTSP address.",
+    "pt": "Endereço RTSP da câmara inválido."
+  },
+  {
+    "source": "Recording was cancelled.",
+    "en": "Recording was cancelled.",
+    "pt": "A gravação foi cancelada."
+  },
+  {
+    "source": "A gravação foi cancelada.",
+    "en": "Recording was cancelled.",
+    "pt": "A gravação foi cancelada."
+  },
+  {
+    "source": "Invalid context field: ",
+    "en": "Invalid context field: ",
+    "pt": "Campo de contexto inválido: "
+  },
+  {
+    "source": "Campo de contexto inválido: ",
+    "en": "Invalid context field: ",
+    "pt": "Campo de contexto inválido: "
+  },
+  {
+    "source": "Invalid context parameter.",
+    "en": "Invalid context parameter.",
+    "pt": "Parâmetro de contexto inválido."
+  },
+  {
+    "source": "Parâmetro de contexto inválido.",
+    "en": "Invalid context parameter.",
+    "pt": "Parâmetro de contexto inválido."
+  },
+  {
+    "source": "Invalid tool parameter.",
+    "en": "Invalid tool parameter.",
+    "pt": "Parâmetro da ferramenta inválido."
+  },
+  {
+    "source": "Parâmetro da ferramenta inválido.",
+    "en": "Invalid tool parameter.",
+    "pt": "Parâmetro da ferramenta inválido."
+  },
+  {
+    "source": "Invalid metadata.json",
+    "en": "Invalid metadata.json",
+    "pt": "metadata.json inválido"
+  },
+  {
+    "source": "metadata.json inválido",
+    "en": "Invalid metadata.json",
+    "pt": "metadata.json inválido"
+  },
+  {
+    "source": "Start must precede the end.",
+    "en": "Start must precede the end.",
+    "pt": "O início deve ser anterior ao fim."
+  },
+  {
+    "source": "O início deve ser anterior ao fim.",
+    "en": "Start must precede the end.",
+    "pt": "O início deve ser anterior ao fim."
+  },
+  {
+    "source": "Invalid protected value",
+    "en": "Invalid protected value",
+    "pt": "Valor protegido inválido"
+  },
+  {
+    "source": "Valor protegido inválido",
+    "en": "Invalid protected value",
+    "pt": "Valor protegido inválido"
+  },
+  {
+    "source": "Apply",
+    "en": "Apply",
+    "pt": "Aplicar"
+  },
+  {
+    "source": "Aplicar",
+    "en": "Apply",
+    "pt": "Aplicar"
+  },
+  {
+    "source": "Language",
+    "en": "Language",
+    "pt": "Idioma"
+  },
+  {
+    "source": "Idioma",
+    "en": "Language",
+    "pt": "Idioma"
+  },
+  {
+    "source": "Audio",
+    "en": "Audio",
+    "pt": "Áudio"
+  },
+  {
+    "source": "Áudio",
+    "en": "Audio",
+    "pt": "Áudio"
+  },
+  {
+    "source": "Video",
+    "en": "Video",
+    "pt": "Vídeo"
+  },
+  {
+    "source": "Vídeo",
+    "en": "Video",
+    "pt": "Vídeo"
+  },
+  {
+    "source": "Invalid duration staging path.",
+    "en": "Invalid duration staging path.",
+    "pt": "Caminho de preparação da duração inválido."
+  },
+  {
+    "source": "Caminho de preparação da duração inválido.",
+    "en": "Invalid duration staging path.",
+    "pt": "Caminho de preparação da duração inválido."
+  },
+  {
+    "source": "Unable to read recorded media duration: ",
+    "en": "Unable to read recorded media duration: ",
+    "pt": "Não foi possível ler a duração dos ficheiros gravados: "
+  },
+  {
+    "source": "Não foi possível ler a duração dos ficheiros gravados: ",
+    "en": "Unable to read recorded media duration: ",
+    "pt": "Não foi possível ler a duração dos ficheiros gravados: "
+  },
+  {
+    "source": "Duration finalization timed out.",
+    "en": "Duration finalization timed out.",
+    "pt": "A finalização da duração excedeu o tempo limite."
+  },
+  {
+    "source": "A finalização da duração excedeu o tempo limite.",
+    "en": "Duration finalization timed out.",
+    "pt": "A finalização da duração excedeu o tempo limite."
+  },
+  {
+    "source": "Unable to finalize duration: ",
+    "en": "Unable to finalize duration: ",
+    "pt": "Não foi possível finalizar a duração: "
+  },
+  {
+    "source": "Não foi possível finalizar a duração: ",
+    "en": "Unable to finalize duration: ",
+    "pt": "Não foi possível finalizar a duração: "
+  },
+  {
+    "source": "Unexpected finalized duration: ",
+    "en": "Unexpected finalized duration: ",
+    "pt": "Duração final inesperada: "
+  },
+  {
+    "source": "Duração final inesperada: ",
+    "en": "Unexpected finalized duration: ",
+    "pt": "Duração final inesperada: "
+  },
+  {
+    "source": "Invalid metadata: ",
+    "en": "Invalid metadata: ",
+    "pt": "Metadados inválidos: "
+  },
+  {
+    "source": "Metadados inválidos: ",
+    "en": "Invalid metadata: ",
+    "pt": "Metadados inválidos: "
+  },
+  {
+    "source": "Invalid schedule interval.",
+    "en": "Invalid schedule interval.",
+    "pt": "Intervalo de agendamento inválido."
+  },
+  {
+    "source": "Intervalo de agendamento inválido.",
+    "en": "Invalid schedule interval.",
+    "pt": "Intervalo de agendamento inválido."
+  },
+  {
+    "source": "Segment anomalies were detected. See ",
+    "en": "Segment anomalies were detected. See ",
+    "pt": "Foram detetadas anomalias na segmentação. Consulte "
+  },
+  {
+    "source": "Foram detetadas anomalias na segmentação. Consulte ",
+    "en": "Segment anomalies were detected. See ",
+    "pt": "Foram detetadas anomalias na segmentação. Consulte "
+  },
+  {
+    "source": "Invalid metadata object",
+    "en": "Invalid metadata object",
+    "pt": "Objeto de metadados inválido"
+  },
+  {
+    "source": "Objeto de metadados inválido",
+    "en": "Invalid metadata object",
+    "pt": "Objeto de metadados inválido"
+  },
+  {
+    "source": "Invalid recording name.",
+    "en": "Invalid recording name.",
+    "pt": "Nome de gravação inválido."
+  },
+  {
+    "source": "Nome de gravação inválido.",
+    "en": "Invalid recording name.",
+    "pt": "Nome de gravação inválido."
+  },
+  {
+    "source": "The interval must start before its end and be within the recording.",
+    "en": "The interval must start before its end and be within the recording.",
+    "pt": "O intervalo deve ter início < fim e estar dentro da gravação."
+  },
+  {
+    "source": "O intervalo deve ter início < fim e estar dentro da gravação.",
+    "en": "The interval must start before its end and be within the recording.",
+    "pt": "O intervalo deve ter início < fim e estar dentro da gravação."
+  },
+  {
+    "source": "Export failed: ",
+    "en": "Export failed: ",
+    "pt": "Falha na exportação: "
+  },
+  {
+    "source": "Falha na exportação: ",
+    "en": "Export failed: ",
+    "pt": "Falha na exportação: "
+  },
+  {
+    "source": "Extraction cancelled. Completed recordings have been preserved.",
+    "en": "Extraction cancelled. Completed recordings have been preserved.",
+    "pt": "Extração cancelada. As gravações já concluídas foram mantidas."
+  },
+  {
+    "source": "Extração cancelada. As gravações já concluídas foram mantidas.",
+    "en": "Extraction cancelled. Completed recordings have been preserved.",
+    "pt": "Extração cancelada. As gravações já concluídas foram mantidas."
+  },
+  {
+    "source": "Select a context option.",
+    "en": "Select a context option.",
+    "pt": "Selecione uma opção de contexto."
+  },
+  {
+    "source": "Selecione uma opção de contexto.",
+    "en": "Select a context option.",
+    "pt": "Selecione uma opção de contexto."
+  },
+  {
+    "source": "Enter a valid non-negative number.",
+    "en": "Enter a valid non-negative number.",
+    "pt": "Introduza um número não negativo válido."
+  },
+  {
+    "source": "Introduza um número não negativo válido.",
+    "en": "Enter a valid non-negative number.",
+    "pt": "Introduza um número não negativo válido."
+  },
+  {
+    "source": "Absolute",
+    "en": "Absolute",
+    "pt": "Absoluto"
+  },
+  {
+    "source": "Absoluto",
+    "en": "Absolute",
+    "pt": "Absoluto"
+  },
+  {
+    "source": "Invalid time",
+    "en": "Invalid time",
+    "pt": "Tempo inválido"
+  },
+  {
+    "source": "Tempo inválido",
+    "en": "Invalid time",
+    "pt": "Tempo inválido"
+  },
+  {
+    "source": "The calculation exceeds the allowed range.",
+    "en": "The calculation exceeds the allowed range.",
+    "pt": "O cálculo excede o intervalo permitido."
+  },
+  {
+    "source": "O cálculo excede o intervalo permitido.",
+    "en": "The calculation exceeds the allowed range.",
+    "pt": "O cálculo excede o intervalo permitido."
+  },
+  {
+    "source": "The adjusted value must be zero when the programmed value is zero.",
+    "en": "The adjusted value must be zero when the programmed value is zero.",
+    "pt": "O valor após ajuste deve ser zero quando o programado é zero."
+  },
+  {
+    "source": "O valor após ajuste deve ser zero quando o programado é zero.",
+    "en": "The adjusted value must be zero when the programmed value is zero.",
+    "pt": "O valor após ajuste deve ser zero quando o programado é zero."
+  },
+  {
+    "source": "Invalid interval",
+    "en": "Invalid interval",
+    "pt": "Intervalo inválido"
+  },
+  {
+    "source": "Intervalo inválido",
+    "en": "Invalid interval",
+    "pt": "Intervalo inválido"
+  },
+  {
+    "source": "Recording name",
+    "en": "Recording name",
+    "pt": "Nome da gravação"
+  },
+  {
+    "source": "Nome da gravação",
+    "en": "Recording name",
+    "pt": "Nome da gravação"
+  },
+  {
+    "source": "Save",
+    "en": "Save",
+    "pt": "Guardar"
+  },
+  {
+    "source": "Guardar",
+    "en": "Save",
+    "pt": "Guardar"
+  },
+  {
+    "source": "Cancel",
+    "en": "Cancel",
+    "pt": "Cancelar"
+  },
+  {
+    "source": "Cancelar",
+    "en": "Cancel",
+    "pt": "Cancelar"
+  },
+  {
+    "source": "Correct the start and end times (hh:mm:ss.fff or seconds).",
+    "en": "Correct the start and end times (hh:mm:ss.fff or seconds).",
+    "pt": "Corrija os tempos de início e fim (hh:mm:ss.fff ou segundos)."
+  },
+  {
+    "source": "Corrija os tempos de início e fim (hh:mm:ss.fff ou segundos).",
+    "en": "Correct the start and end times (hh:mm:ss.fff or seconds).",
+    "pt": "Corrija os tempos de início e fim (hh:mm:ss.fff ou segundos)."
+  },
+  {
+    "source": "Invalid numeric value.",
+    "en": "Invalid numeric value.",
+    "pt": "Valor numérico inválido."
+  },
+  {
+    "source": "Valor numérico inválido.",
+    "en": "Invalid numeric value.",
+    "pt": "Valor numérico inválido."
+  },
+  {
+    "source": "Invalid data",
+    "en": "Invalid data",
+    "pt": "Dados inválidos"
+  },
+  {
+    "source": "Dados inválidos",
+    "en": "Invalid data",
+    "pt": "Dados inválidos"
+  },
+  {
+    "source": "Invalid relative time",
+    "en": "Invalid relative time",
+    "pt": "Tempo relativo inválido"
+  },
+  {
+    "source": "Tempo relativo inválido",
+    "en": "Invalid relative time",
+    "pt": "Tempo relativo inválido"
+  },
+  {
+    "source": "Time is outside the recording.",
+    "en": "Time is outside the recording.",
+    "pt": "Tempo fora da gravação."
+  },
+  {
+    "source": "Tempo fora da gravação.",
+    "en": "Time is outside the recording.",
+    "pt": "Tempo fora da gravação."
+  },
+  {
+    "source": "Start must precede the marked end.",
+    "en": "Start must precede the marked end.",
+    "pt": "O início deve ser anterior ao fim marcado."
+  },
+  {
+    "source": "O início deve ser anterior ao fim marcado.",
+    "en": "Start must precede the marked end.",
+    "pt": "O início deve ser anterior ao fim marcado."
+  },
+  {
+    "source": "End must follow the marked start.",
+    "en": "End must follow the marked start.",
+    "pt": "O fim deve ser posterior ao início marcado."
+  },
+  {
+    "source": "O fim deve ser posterior ao início marcado.",
+    "en": "End must follow the marked start.",
+    "pt": "O fim deve ser posterior ao início marcado."
+  },
+  {
+    "source": "Could not start extraction process.",
+    "en": "Could not start extraction process.",
+    "pt": "Não foi possível iniciar o processo de extração."
+  },
+  {
+    "source": "Não foi possível iniciar o processo de extração.",
+    "en": "Could not start extraction process.",
+    "pt": "Não foi possível iniciar o processo de extração."
+  },
+  {
+    "source": "Add",
+    "en": "Add",
+    "pt": "Adicionar"
+  },
+  {
+    "source": "Adicionar",
+    "en": "Add",
+    "pt": "Adicionar"
+  },
+  {
+    "source": "Edit",
+    "en": "Edit",
+    "pt": "Editar"
+  },
+  {
+    "source": "Editar",
+    "en": "Edit",
+    "pt": "Editar"
+  },
+  {
+    "source": "Remove",
+    "en": "Remove",
+    "pt": "Remover"
+  },
+  {
+    "source": "Remover",
+    "en": "Remove",
+    "pt": "Remover"
+  },
+  {
+    "source": "Extract",
+    "en": "Extract",
+    "pt": "Extrair"
+  },
+  {
+    "source": "Extrair",
+    "en": "Extract",
+    "pt": "Extrair"
+  },
+  {
+    "source": "Select at least one recording to export.",
+    "en": "Select at least one recording to export.",
+    "pt": "Selecione pelo menos uma gravação para exportar."
+  },
+  {
+    "source": "Selecione pelo menos uma gravação para exportar.",
+    "en": "Select at least one recording to export.",
+    "pt": "Selecione pelo menos uma gravação para exportar."
+  },
+  {
+    "source": "Invalid recording duration.",
+    "en": "Invalid recording duration.",
+    "pt": "Duração da gravação inválida."
+  },
+  {
+    "source": "Duração da gravação inválida.",
+    "en": "Invalid recording duration.",
+    "pt": "Duração da gravação inválida."
+  },
+  {
+    "source": "Extract recordings",
+    "en": "Extract recordings",
+    "pt": "Extrair gravações"
+  },
+  {
+    "source": "Extrair gravações",
+    "en": "Extract recordings",
+    "pt": "Extrair gravações"
+  },
+  {
+    "source": "Enter the duration in whole seconds.",
+    "en": "Enter the duration in whole seconds.",
+    "pt": "Indique a duração em segundos inteiros."
+  },
+  {
+    "source": "Indique a duração em segundos inteiros.",
+    "en": "Enter the duration in whole seconds.",
+    "pt": "Indique a duração em segundos inteiros."
+  },
+  {
+    "source": "Enter the duration as hh:mm:ss (for example 01:30:00).",
+    "en": "Enter the duration as hh:mm:ss (for example 01:30:00).",
+    "pt": "Indique a duração no formato hh:mm:ss (ex.: 01:30:00)."
+  },
+  {
+    "source": "Indique a duração no formato hh:mm:ss (ex.: 01:30:00).",
+    "en": "Enter the duration as hh:mm:ss (for example 01:30:00).",
+    "pt": "Indique a duração no formato hh:mm:ss (ex.: 01:30:00)."
+  },
+  {
+    "source": "Duration must be between 1 second and 999:59:59.",
+    "en": "Duration must be between 1 second and 999:59:59.",
+    "pt": "A duração deve estar entre 1 segundo e 999:59:59."
+  },
+  {
+    "source": "A duração deve estar entre 1 segundo e 999:59:59.",
+    "en": "Duration must be between 1 second and 999:59:59.",
+    "pt": "A duração deve estar entre 1 segundo e 999:59:59."
+  },
+  {
+    "source": "Unsupported filter settings version.",
+    "en": "Unsupported filter settings version.",
+    "pt": "Versão das definições de filtros não suportada."
+  },
+  {
+    "source": "Versão das definições de filtros não suportada.",
+    "en": "Unsupported filter settings version.",
+    "pt": "Versão das definições de filtros não suportada."
+  },
+  {
+    "source": "Invalid filter flag: ",
+    "en": "Invalid filter flag: ",
+    "pt": "Opção de filtro inválida: "
+  },
+  {
+    "source": "Opção de filtro inválida: ",
+    "en": "Invalid filter flag: ",
+    "pt": "Opção de filtro inválida: "
+  },
+  {
+    "source": "Invalid filter value: ",
+    "en": "Invalid filter value: ",
+    "pt": "Valor de filtro inválido: "
+  },
+  {
+    "source": "Valor de filtro inválido: ",
+    "en": "Invalid filter value: ",
+    "pt": "Valor de filtro inválido: "
+  },
+  {
+    "source": "Filter value out of range: ",
+    "en": "Filter value out of range: ",
+    "pt": "Valor de filtro fora do intervalo: "
+  },
+  {
+    "source": "Valor de filtro fora do intervalo: ",
+    "en": "Filter value out of range: ",
+    "pt": "Valor de filtro fora do intervalo: "
+  },
+  {
+    "source": "No filter channel selected.",
+    "en": "No filter channel selected.",
+    "pt": "Nenhum canal de filtro selecionado."
+  },
+  {
+    "source": "Nenhum canal de filtro selecionado.",
+    "en": "No filter channel selected.",
+    "pt": "Nenhum canal de filtro selecionado."
+  },
+  {
+    "source": "Missing playback audio graph.",
+    "en": "Missing playback audio graph.",
+    "pt": "Grafo de áudio da reprodução em falta."
+  },
+  {
+    "source": "Grafo de áudio da reprodução em falta.",
+    "en": "Missing playback audio graph.",
+    "pt": "Grafo de áudio da reprodução em falta."
+  },
+  {
+    "source": "Select at least one channel: L or R.",
+    "en": "Select at least one channel: L or R.",
+    "pt": "Selecione pelo menos um canal: L ou R."
+  },
+  {
+    "source": "Selecione pelo menos um canal: L ou R.",
+    "en": "Select at least one channel: L or R.",
+    "pt": "Selecione pelo menos um canal: L ou R."
+  },
+  {
+    "source": "Channel ",
+    "en": "Channel ",
+    "pt": "Canal "
+  },
+  {
+    "source": "Canal ",
+    "en": "Channel ",
+    "pt": "Canal "
+  },
+  {
+    "source": "Tool unavailable in the Web engine.",
+    "en": "Tool unavailable in the Web engine.",
+    "pt": "Ferramenta não disponível no motor Web."
+  },
+  {
+    "source": "Ferramenta não disponível no motor Web.",
+    "en": "Tool unavailable in the Web engine.",
+    "pt": "Ferramenta não disponível no motor Web."
+  },
+  {
+    "source": "Invalid quality classification.",
+    "en": "Invalid quality classification.",
+    "pt": "Classificação de qualidade inválida."
+  },
+  {
+    "source": "Classificação de qualidade inválida.",
+    "en": "Invalid quality classification.",
+    "pt": "Classificação de qualidade inválida."
+  },
+  {
+    "source": "Invalid state or activity.",
+    "en": "Invalid state or activity.",
+    "pt": "Estado ou atividade inválidos."
+  },
+  {
+    "source": "Estado ou atividade inválidos.",
+    "en": "Invalid state or activity.",
+    "pt": "Estado ou atividade inválidos."
+  },
+  {
+    "source": "Extraction cancelled.",
+    "en": "Extraction cancelled.",
+    "pt": "Extração cancelada."
+  },
+  {
+    "source": "Extração cancelada.",
+    "en": "Extraction cancelled.",
+    "pt": "Extração cancelada."
+  },
+  {
+    "source": "Invalid media name.",
+    "en": "Invalid media name.",
+    "pt": "Nome multimédia inválido."
+  },
+  {
+    "source": "Nome multimédia inválido.",
+    "en": "Invalid media name.",
+    "pt": "Nome multimédia inválido."
+  },
+  {
+    "source": "Duplicate event ID.",
+    "en": "Duplicate event ID.",
+    "pt": "ID de evento duplicado."
+  },
+  {
+    "source": "ID de evento duplicado.",
+    "en": "Duplicate event ID.",
+    "pt": "ID de evento duplicado."
+  },
+  {
+    "source": "The event exceeds the recording duration.",
+    "en": "The event exceeds the recording duration.",
+    "pt": "O evento excede a duração da gravação."
+  },
+  {
+    "source": "O evento excede a duração da gravação.",
+    "en": "The event exceeds the recording duration.",
+    "pt": "O evento excede a duração da gravação."
+  },
+  {
+    "source": "Select at least one channel to filter.",
+    "en": "Select at least one channel to filter.",
+    "pt": "Selecione pelo menos um canal para filtrar."
+  },
+  {
+    "source": "Selecione pelo menos um canal para filtrar.",
+    "en": "Select at least one channel to filter.",
+    "pt": "Selecione pelo menos um canal para filtrar."
+  },
+  {
+    "source": "Alignment requires external audio and camera audio.",
+    "en": "Alignment requires external audio and camera audio.",
+    "pt": "O alinhamento exige áudio externo e áudio da câmara."
+  },
+  {
+    "source": "O alinhamento exige áudio externo e áudio da câmara.",
+    "en": "Alignment requires external audio and camera audio.",
+    "pt": "O alinhamento exige áudio externo e áudio da câmara."
+  },
+  {
+    "source": "Define at least one interval.",
+    "en": "Define at least one interval.",
+    "pt": "Defina pelo menos um intervalo."
+  },
+  {
+    "source": "Defina pelo menos um intervalo.",
+    "en": "Define at least one interval.",
+    "pt": "Defina pelo menos um intervalo."
+  },
+  {
+    "source": "Unknown operation.",
+    "en": "Unknown operation.",
+    "pt": "Operação desconhecida."
+  },
+  {
+    "source": "Operação desconhecida.",
+    "en": "Unknown operation.",
+    "pt": "Operação desconhecida."
+  },
+  {
+    "source": "Source date unavailable",
+    "en": "Source date unavailable",
+    "pt": "Data de origem indisponível"
+  },
+  {
+    "source": "Data de origem indisponível",
+    "en": "Source date unavailable",
+    "pt": "Data de origem indisponível"
+  },
+  {
+    "source": "Stock",
+    "en": "Stock",
+    "pt": "Sobremetal"
+  },
+  {
+    "source": "Sobremetal",
+    "en": "Stock",
+    "pt": "Sobremetal"
+  },
+  {
+    "source": "Height (TH) [mm]",
+    "en": "Height (TH) [mm]",
+    "pt": "Altura (TH) [mm]"
+  },
+  {
+    "source": "Altura (TH) [mm]",
+    "en": "Height (TH) [mm]",
+    "pt": "Altura (TH) [mm]"
+  },
+  {
+    "source": "Diameter (TD) [mm]",
+    "en": "Diameter (TD) [mm]",
+    "pt": "Diâmetro (TD) [mm]"
+  },
+  {
+    "source": "Diâmetro (TD) [mm]",
+    "en": "Diameter (TD) [mm]",
+    "pt": "Diâmetro (TD) [mm]"
+  },
+  {
+    "source": "Corner radius (TR) [mm]",
+    "en": "Corner radius (TR) [mm]",
+    "pt": "Raio de canto (TR) [mm]"
+  },
+  {
+    "source": "Raio de canto (TR) [mm]",
+    "en": "Corner radius (TR) [mm]",
+    "pt": "Raio de canto (TR) [mm]"
+  },
+  {
+    "source": "Teeth/inserts (TZ)",
+    "en": "Teeth/inserts (TZ)",
+    "pt": "Dentes/navalhas (TZ)"
+  },
+  {
+    "source": "Dentes/navalhas (TZ)",
+    "en": "Teeth/inserts (TZ)",
+    "pt": "Dentes/navalhas (TZ)"
+  },
+  {
+    "source": "Total usage time [hh:mm:ss]",
+    "en": "Total usage time [hh:mm:ss]",
+    "pt": "Tempo total de utilização [hh:mm:ss]"
+  },
+  {
+    "source": "Tempo total de utilização [hh:mm:ss]",
+    "en": "Total usage time [hh:mm:ss]",
+    "pt": "Tempo total de utilização [hh:mm:ss]"
+  },
+  {
+    "source": "Remaining tool life [%]",
+    "en": "Remaining tool life [%]",
+    "pt": "Vida restante da ferramenta [%]"
+  },
+  {
+    "source": "Vida restante da ferramenta [%]",
+    "en": "Remaining tool life [%]",
+    "pt": "Vida restante da ferramenta [%]"
+  },
+  {
+    "source": "Analysis request rejected by the service (HTTP 400): {0}",
+    "en": "Analysis request rejected by the service (HTTP 400): {0}",
+    "pt": "Pedido de análise recusado pelo serviço (HTTP 400): {0}"
+  },
+  {
+    "source": "Pedido de análise recusado pelo serviço (HTTP 400): {0}",
+    "en": "Analysis request rejected by the service (HTTP 400): {0}",
+    "pt": "Pedido de análise recusado pelo serviço (HTTP 400): {0}"
+  },
+  {
+    "source": "Invalid service access key (HTTP 401).",
+    "en": "Invalid service access key (HTTP 401).",
+    "pt": "Chave de acesso ao serviço inválida (HTTP 401)."
+  },
+  {
+    "source": "Chave de acesso ao serviço inválida (HTTP 401).",
+    "en": "Invalid service access key (HTTP 401).",
+    "pt": "Chave de acesso ao serviço inválida (HTTP 401)."
+  },
+  {
+    "source": "The key cannot access this machine (HTTP 403). Configure the global service access key in the manager.",
+    "en": "The key cannot access this machine (HTTP 403). Configure the global service access key in the manager.",
+    "pt": "A chave não tem acesso a esta máquina (HTTP 403). Configure a chave global de acesso ao serviço no gestor."
+  },
+  {
+    "source": "A chave não tem acesso a esta máquina (HTTP 403). Configure a chave global de acesso ao serviço no gestor.",
+    "en": "The key cannot access this machine (HTTP 403). Configure the global service access key in the manager.",
+    "pt": "A chave não tem acesso a esta máquina (HTTP 403). Configure a chave global de acesso ao serviço no gestor."
+  },
+  {
+    "source": "Update the MachiningMonitor service to v97 (HTTP 404).",
+    "en": "Update the MachiningMonitor service to v97 (HTTP 404).",
+    "pt": "Atualize o serviço MachiningMonitor para v97 (HTTP 404)."
+  },
+  {
+    "source": "Atualize o serviço MachiningMonitor para v97 (HTTP 404).",
+    "en": "Update the MachiningMonitor service to v97 (HTTP 404).",
+    "pt": "Atualize o serviço MachiningMonitor para v97 (HTTP 404)."
+  },
+  {
+    "source": "Recording playback analysis is disabled on the service (HTTP 409).",
+    "en": "Recording playback analysis is disabled on the service (HTTP 409).",
+    "pt": "A análise ao reproduzir gravações está desativada no serviço (HTTP 409)."
+  },
+  {
+    "source": "A análise ao reproduzir gravações está desativada no serviço (HTTP 409).",
+    "en": "Recording playback analysis is disabled on the service (HTTP 409).",
+    "pt": "A análise ao reproduzir gravações está desativada no serviço (HTTP 409)."
+  },
+  {
+    "source": "No connection to Analyzer (HTTP 503).",
+    "en": "No connection to Analyzer (HTTP 503).",
+    "pt": "Sem ligação ao Analyzer (HTTP 503)."
+  },
+  {
+    "source": "Sem ligação ao Analyzer (HTTP 503).",
+    "en": "No connection to Analyzer (HTTP 503).",
+    "pt": "Sem ligação ao Analyzer (HTTP 503)."
+  },
+  {
+    "source": "Analysis request rejected by the service (HTTP {0}).",
+    "en": "Analysis request rejected by the service (HTTP {0}).",
+    "pt": "Pedido de análise recusado pelo serviço (HTTP {0})."
+  },
+  {
+    "source": "Pedido de análise recusado pelo serviço (HTTP {0}).",
+    "en": "Analysis request rejected by the service (HTTP {0}).",
+    "pt": "Pedido de análise recusado pelo serviço (HTTP {0})."
+  },
+  {
+    "source": "HTTPS/TLS connection to the service or Analyzer failed.",
+    "en": "HTTPS/TLS connection to the service or Analyzer failed.",
+    "pt": "Falha na ligação HTTPS/TLS ao serviço ou ao Analyzer."
+  },
+  {
+    "source": "Falha na ligação HTTPS/TLS ao serviço ou ao Analyzer.",
+    "en": "HTTPS/TLS connection to the service or Analyzer failed.",
+    "pt": "Falha na ligação HTTPS/TLS ao serviço ou ao Analyzer."
+  },
+  {
+    "source": "Configure the service HTTPS endpoint and MachineId.",
+    "en": "Configure the service HTTPS endpoint and MachineId.",
+    "pt": "Configure HTTPS e MachineId do serviço."
+  },
+  {
+    "source": "Configure HTTPS e MachineId do serviço.",
+    "en": "Configure the service HTTPS endpoint and MachineId.",
+    "pt": "Configure HTTPS e MachineId do serviço."
+  },
+  {
+    "source": "The service did not acknowledge the command.",
+    "en": "The service did not acknowledge the command.",
+    "pt": "O serviço não confirmou o comando."
+  },
+  {
+    "source": "O serviço não confirmou o comando.",
+    "en": "The service did not acknowledge the command.",
+    "pt": "O serviço não confirmou o comando."
+  },
+  {
+    "source": "Idioma / Language",
+    "en": "Language",
+    "pt": "Idioma"
+  },
+  {
+    "source": " (S/Y/N)",
+    "en": " (Y/N)",
+    "pt": " (S/N)"
+  },
+  {
+    "source": "O resultado da análise não pôde ser validado. / Analysis result could not be validated.",
+    "en": "Analysis result could not be validated.",
+    "pt": "O resultado da análise não pôde ser validado."
+  },
+  {
+    "source": "Analysis result could not be validated.",
+    "en": "Analysis result could not be validated.",
+    "pt": "O resultado da análise não pôde ser validado."
+  },
+  {
+    "source": "O resultado da análise não pôde ser validado.",
+    "en": "Analysis result could not be validated.",
+    "pt": "O resultado da análise não pôde ser validado."
+  },
+  {
+    "source": "Lista de blocos de áudio inconsistente. / Audio block list is inconsistent.",
+    "en": "Audio block list is inconsistent.",
+    "pt": "Lista de blocos de áudio inconsistente."
+  },
+  {
+    "source": "Audio block list is inconsistent.",
+    "en": "Audio block list is inconsistent.",
+    "pt": "Lista de blocos de áudio inconsistente."
+  },
+  {
+    "source": "Lista de blocos de áudio inconsistente.",
+    "en": "Audio block list is inconsistent.",
+    "pt": "Lista de blocos de áudio inconsistente."
+  },
+  {
+    "source": "O alinhamento está desatualizado. / Alignment is outdated.",
+    "en": "Alignment is outdated.",
+    "pt": "O alinhamento está desatualizado."
+  },
+  {
+    "source": "Alignment is outdated.",
+    "en": "Alignment is outdated.",
+    "pt": "O alinhamento está desatualizado."
+  },
+  {
+    "source": "O alinhamento está desatualizado.",
+    "en": "Alignment is outdated.",
+    "pt": "O alinhamento está desatualizado."
+  },
+  {
+    "source": "Análise cancelada. / Analysis cancelled.",
+    "en": "Analysis cancelled.",
+    "pt": "Análise cancelada."
+  },
+  {
+    "source": "Analysis cancelled.",
+    "en": "Analysis cancelled.",
+    "pt": "Análise cancelada."
+  },
+  {
+    "source": "Análise cancelada.",
+    "en": "Analysis cancelled.",
+    "pt": "Análise cancelada."
+  },
+  {
+    "source": "A janela de origem foi fechada. / Parent window closed.",
+    "en": "Parent window closed.",
+    "pt": "A janela de origem foi fechada."
+  },
+  {
+    "source": "Parent window closed.",
+    "en": "Parent window closed.",
+    "pt": "A janela de origem foi fechada."
+  },
+  {
+    "source": "A janela de origem foi fechada.",
+    "en": "Parent window closed.",
+    "pt": "A janela de origem foi fechada."
+  },
+  {
+    "source": "O processamento de um bloco excedeu 15 minutos. / Block processing timed out.",
+    "en": "Block processing timed out.",
+    "pt": "O processamento de um bloco excedeu 15 minutos."
+  },
+  {
+    "source": "Block processing timed out.",
+    "en": "Block processing timed out.",
+    "pt": "O processamento de um bloco excedeu 15 minutos."
+  },
+  {
+    "source": "O processamento de um bloco excedeu 15 minutos.",
+    "en": "Block processing timed out.",
+    "pt": "O processamento de um bloco excedeu 15 minutos."
+  },
+  {
+    "source": "Não existem blocos de vídeo com durações. / Video block durations missing.",
+    "en": "Video block durations missing.",
+    "pt": "Não existem blocos de vídeo com durações."
+  },
+  {
+    "source": "Video block durations missing.",
+    "en": "Video block durations missing.",
+    "pt": "Não existem blocos de vídeo com durações."
+  },
+  {
+    "source": "Não existem blocos de vídeo com durações.",
+    "en": "Video block durations missing.",
+    "pt": "Não existem blocos de vídeo com durações."
+  },
+  {
+    "source": "Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida. / No confirmed automatic reference was found in any block. Previous table retained.",
+    "en": "No confirmed automatic reference was found in any block. Previous table retained.",
+    "pt": "Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida."
+  },
+  {
+    "source": "No confirmed automatic reference was found in any block. Previous table retained.",
+    "en": "No confirmed automatic reference was found in any block. Previous table retained.",
+    "pt": "Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida."
+  },
+  {
+    "source": "Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida.",
+    "en": "No confirmed automatic reference was found in any block. Previous table retained.",
+    "pt": "Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida."
+  },
+  {
+    "source": "Diagnóstico / Diagnostic: ",
+    "en": "Diagnostic: ",
+    "pt": "Diagnóstico: "
+  },
+  {
+    "source": "Diagnostic: ",
+    "en": "Diagnostic: ",
+    "pt": "Diagnóstico: "
+  },
+  {
+    "source": "Diagnóstico: ",
+    "en": "Diagnostic: ",
+    "pt": "Diagnóstico: "
+  },
+  {
+    "source": "A gravação mudou durante a análise. / Recording changed during analysis.",
+    "en": "Recording changed during analysis.",
+    "pt": "A gravação mudou durante a análise."
+  },
+  {
+    "source": "Recording changed during analysis.",
+    "en": "Recording changed during analysis.",
+    "pt": "A gravação mudou durante a análise."
+  },
+  {
+    "source": "A gravação mudou durante a análise.",
+    "en": "Recording changed during analysis.",
+    "pt": "A gravação mudou durante a análise."
+  },
+  {
+    "source": "config.json: expected a JSON object / esperado um objeto JSON.",
+    "en": "config.json: expected a JSON object",
+    "pt": "config.json: esperado um objeto JSON."
+  },
+  {
+    "source": "config.json: expected a JSON object",
+    "en": "config.json: expected a JSON object",
+    "pt": "config.json: esperado um objeto JSON."
+  },
+  {
+    "source": "config.json: esperado um objeto JSON.",
+    "en": "config.json: expected a JSON object",
+    "pt": "config.json: esperado um objeto JSON."
+  },
+  {
+    "source": "Invalid rating annotation / Anotação de classificação inválida.",
+    "en": "Invalid rating annotation",
+    "pt": "Anotação de classificação inválida."
+  },
+  {
+    "source": "Invalid rating annotation",
+    "en": "Invalid rating annotation",
+    "pt": "Anotação de classificação inválida."
+  },
+  {
+    "source": "Anotação de classificação inválida.",
+    "en": "Invalid rating annotation",
+    "pt": "Anotação de classificação inválida."
+  },
+  {
+    "source": "Invalid time or rating (0-5) / Tempo ou classificação (0-5) inválidos.",
+    "en": "Invalid time or rating (0-5)",
+    "pt": "Tempo ou classificação (0-5) inválidos."
+  },
+  {
+    "source": "Invalid time or rating (0-5)",
+    "en": "Invalid time or rating (0-5)",
+    "pt": "Tempo ou classificação (0-5) inválidos."
+  },
+  {
+    "source": "Tempo ou classificação (0-5) inválidos.",
+    "en": "Invalid time or rating (0-5)",
+    "pt": "Tempo ou classificação (0-5) inválidos."
+  },
+  {
+    "source": "Invalid events.json / events.json inválido.",
+    "en": "Invalid events.json",
+    "pt": "events.json inválido."
+  },
+  {
+    "source": "Invalid events.json",
+    "en": "Invalid events.json",
+    "pt": "events.json inválido."
+  },
+  {
+    "source": "events.json inválido.",
+    "en": "Invalid events.json",
+    "pt": "events.json inválido."
+  },
+  {
+    "source": "Duplicate annotation ID / ID de anotação duplicado.",
+    "en": "Duplicate annotation ID",
+    "pt": "ID de anotação duplicado."
+  },
+  {
+    "source": "Duplicate annotation ID",
+    "en": "Duplicate annotation ID",
+    "pt": "ID de anotação duplicado."
+  },
+  {
+    "source": "ID de anotação duplicado.",
+    "en": "Duplicate annotation ID",
+    "pt": "ID de anotação duplicado."
+  },
+  {
+    "source": "Invalid occurrence / Ocorrência inválida.",
+    "en": "Invalid occurrence",
+    "pt": "Ocorrência inválida."
+  },
+  {
+    "source": "Invalid occurrence",
+    "en": "Invalid occurrence",
+    "pt": "Ocorrência inválida."
+  },
+  {
+    "source": "Select an occurrence / Selecione uma ocorrência.",
+    "en": "Select an occurrence",
+    "pt": "Selecione uma ocorrência."
+  },
+  {
+    "source": "Select an occurrence",
+    "en": "Select an occurrence",
+    "pt": "Selecione uma ocorrência."
+  },
+  {
+    "source": "Selecione uma ocorrência.",
+    "en": "Select an occurrence",
+    "pt": "Selecione uma ocorrência."
+  },
+  {
+    "source": "Invalid context JSON / JSON de contexto inválido.",
+    "en": "Invalid context JSON",
+    "pt": "JSON de contexto inválido."
+  },
+  {
+    "source": "Invalid context JSON",
+    "en": "Invalid context JSON",
+    "pt": "JSON de contexto inválido."
+  },
+  {
+    "source": "JSON de contexto inválido.",
+    "en": "Invalid context JSON",
+    "pt": "JSON de contexto inválido."
+  },
+  {
+    "source": "A context change requires a JSON object / Uma alteração de contexto requer um objeto JSON.",
+    "en": "A context change requires a JSON object.",
+    "pt": "Uma alteração de contexto requer um objeto JSON."
+  },
+  {
+    "source": "Uma alteração de contexto requer um objeto JSON.",
+    "en": "A context change requires a JSON object.",
+    "pt": "Uma alteração de contexto requer um objeto JSON."
+  },
+  {
+    "source": "A context change requires a JSON object",
+    "en": "A context change requires a JSON object.",
+    "pt": "Uma alteração de contexto requer um objeto JSON."
+  },
+  {
+    "source": "Select a value / Selecione um valor.",
+    "en": "Select a value",
+    "pt": "Selecione um valor."
+  },
+  {
+    "source": "Select a value",
+    "en": "Select a value",
+    "pt": "Selecione um valor."
+  },
+  {
+    "source": "Selecione um valor.",
+    "en": "Select a value",
+    "pt": "Selecione um valor."
+  },
+  {
+    "source": "Enter a numeric value / Introduza um valor numérico.",
+    "en": "Enter a numeric value",
+    "pt": "Introduza um valor numérico."
+  },
+  {
+    "source": "Enter a numeric value",
+    "en": "Enter a numeric value",
+    "pt": "Introduza um valor numérico."
+  },
+  {
+    "source": "Introduza um valor numérico.",
+    "en": "Enter a numeric value",
+    "pt": "Introduza um valor numérico."
+  },
+  {
+    "source": "Invalid numeric value / Valor numérico inválido.",
+    "en": "Invalid numeric value",
+    "pt": "Valor numérico inválido."
+  },
+  {
+    "source": "Invalid numeric value",
+    "en": "Invalid numeric value",
+    "pt": "Valor numérico inválido."
+  },
+  {
+    "source": "Adjustment must be between 0 and 150 percent / O ajuste deve estar entre 0 e 150 por cento.",
+    "en": "Adjustment must be between 0 and 150 percent",
+    "pt": "O ajuste deve estar entre 0 e 150 por cento."
+  },
+  {
+    "source": "Adjustment must be between 0 and 150 percent",
+    "en": "Adjustment must be between 0 and 150 percent",
+    "pt": "O ajuste deve estar entre 0 e 150 por cento."
+  },
+  {
+    "source": "O ajuste deve estar entre 0 e 150 por cento.",
+    "en": "Adjustment must be between 0 and 150 percent",
+    "pt": "O ajuste deve estar entre 0 e 150 por cento."
+  },
+  {
+    "source": "Language / Idioma: 1 - English; 2 - Português [Enter = {0}]",
+    "en": "Language: 1 - English; 2 - Português [Enter = {0}]",
+    "pt": "Idioma: 1 - English; 2 - Português [Enter = {0}]"
+  },
+  {
+    "source": "Idioma: 1 - English; 2 - Português [Enter = {0}]",
+    "en": "Language: 1 - English; 2 - Português [Enter = {0}]",
+    "pt": "Idioma: 1 - English; 2 - Português [Enter = {0}]"
+  },
+  {
+    "source": "Invalid config.json / config.json inválido.",
+    "en": "Invalid config.json",
+    "pt": "config.json inválido."
+  },
+  {
+    "source": "config.json inválido.",
+    "en": "Invalid config.json",
+    "pt": "config.json inválido."
+  },
+  {
+    "source": "Contexto inválido / Invalid context.",
+    "en": "Invalid context.",
+    "pt": "Contexto inválido"
+  },
+  {
+    "source": "Invalid context.",
+    "en": "Invalid context.",
+    "pt": "Contexto inválido"
+  },
+  {
+    "source": "Contexto inválido",
+    "en": "Invalid context.",
+    "pt": "Contexto inválido"
+  },
+  {
+    "source": "É necessário exatamente um contexto inicial / Exactly one initial context is required.",
+    "en": "Exactly one initial context is required.",
+    "pt": "É necessário exatamente um contexto inicial"
+  },
+  {
+    "source": "Exactly one initial context is required.",
+    "en": "Exactly one initial context is required.",
+    "pt": "É necessário exatamente um contexto inicial"
+  },
+  {
+    "source": "É necessário exatamente um contexto inicial",
+    "en": "Exactly one initial context is required.",
+    "pt": "É necessário exatamente um contexto inicial"
+  },
+  {
+    "source": "Registo de contexto inválido / Invalid context entry.",
+    "en": "Invalid context entry.",
+    "pt": "Registo de contexto inválido"
+  },
+  {
+    "source": "Invalid context entry.",
+    "en": "Invalid context entry.",
+    "pt": "Registo de contexto inválido"
+  },
+  {
+    "source": "Registo de contexto inválido",
+    "en": "Invalid context entry.",
+    "pt": "Registo de contexto inválido"
+  },
+  {
+    "source": "O início do contexto deve estar dentro da gravação / Context start must be inside the recording.",
+    "en": "Context start must be inside the recording.",
+    "pt": "O início do contexto deve estar dentro da gravação"
+  },
+  {
+    "source": "Context start must be inside the recording.",
+    "en": "Context start must be inside the recording.",
+    "pt": "O início do contexto deve estar dentro da gravação"
+  },
+  {
+    "source": "O início do contexto deve estar dentro da gravação",
+    "en": "Context start must be inside the recording.",
+    "pt": "O início do contexto deve estar dentro da gravação"
+  },
+  {
+    "source": "Já existe um contexto neste instante / A context already exists at this time.",
+    "en": "A context already exists at this time.",
+    "pt": "Já existe um contexto neste instante"
+  },
+  {
+    "source": "A context already exists at this time.",
+    "en": "A context already exists at this time.",
+    "pt": "Já existe um contexto neste instante"
+  },
+  {
+    "source": "Já existe um contexto neste instante",
+    "en": "A context already exists at this time.",
+    "pt": "Já existe um contexto neste instante"
+  },
+  {
+    "source": "O contexto inicial deve começar em zero / Initial context must start at zero.",
+    "en": "Initial context must start at zero.",
+    "pt": "O contexto inicial deve começar em zero"
+  },
+  {
+    "source": "Initial context must start at zero.",
+    "en": "Initial context must start at zero.",
+    "pt": "O contexto inicial deve começar em zero"
+  },
+  {
+    "source": "O contexto inicial deve começar em zero",
+    "en": "Initial context must start at zero.",
+    "pt": "O contexto inicial deve começar em zero"
+  },
+  {
+    "source": "contexts.json inválido / Invalid contexts.json.",
+    "en": "Invalid contexts.json.",
+    "pt": "contexts.json inválido"
+  },
+  {
+    "source": "Invalid contexts.json.",
+    "en": "Invalid contexts.json.",
+    "pt": "contexts.json inválido"
+  },
+  {
+    "source": "contexts.json inválido",
+    "en": "Invalid contexts.json.",
+    "pt": "contexts.json inválido"
+  },
+  {
+    "source": "É necessário um contexto inicial / An initial context is required.",
+    "en": "An initial context is required.",
+    "pt": "É necessário um contexto inicial"
+  },
+  {
+    "source": "An initial context is required.",
+    "en": "An initial context is required.",
+    "pt": "É necessário um contexto inicial"
+  },
+  {
+    "source": "É necessário um contexto inicial",
+    "en": "An initial context is required.",
+    "pt": "É necessário um contexto inicial"
+  },
+  {
+    "source": "A gravação foi alterada fora desta janela. Volte a abrir os contextos / Recording changed outside this window. Reopen contexts.",
+    "en": "Recording changed outside this window. Reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Volte a abrir os contextos"
+  },
+  {
+    "source": "Recording changed outside this window. Reopen contexts.",
+    "en": "Recording changed outside this window. Reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Volte a abrir os contextos"
+  },
+  {
+    "source": "A gravação foi alterada fora desta janela. Volte a abrir os contextos",
+    "en": "Recording changed outside this window. Reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Volte a abrir os contextos"
+  },
+  {
+    "source": "A gravação foi alterada fora desta janela. Feche e volte a abrir os contextos / Recording changed. Close and reopen contexts.",
+    "en": "Recording changed. Close and reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Feche e volte a abrir os contextos"
+  },
+  {
+    "source": "Recording changed. Close and reopen contexts.",
+    "en": "Recording changed. Close and reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Feche e volte a abrir os contextos"
+  },
+  {
+    "source": "A gravação foi alterada fora desta janela. Feche e volte a abrir os contextos",
+    "en": "Recording changed. Close and reopen contexts.",
+    "pt": "A gravação foi alterada fora desta janela. Feche e volte a abrir os contextos"
+  },
+  {
+    "source": "Invalid quality classification / Classificação inválida: ",
+    "en": "Invalid quality classification: ",
+    "pt": "Classificação inválida: "
+  },
+  {
+    "source": "Invalid quality classification: ",
+    "en": "Invalid quality classification: ",
+    "pt": "Classificação inválida: "
+  },
+  {
+    "source": "Classificação inválida: ",
+    "en": "Invalid quality classification: ",
+    "pt": "Classificação inválida: "
+  },
+  {
+    "source": "Invalid state/activity / Estado ou atividade inválidos: ",
+    "en": "Invalid state/activity: ",
+    "pt": "Estado ou atividade inválidos: "
+  },
+  {
+    "source": "Invalid state/activity: ",
+    "en": "Invalid state/activity: ",
+    "pt": "Estado ou atividade inválidos: "
+  },
+  {
+    "source": "Estado ou atividade inválidos: ",
+    "en": "Invalid state/activity: ",
+    "pt": "Estado ou atividade inválidos: "
+  },
+  {
+    "source": "Nome repetido / Duplicate name: ",
+    "en": "Duplicate name: ",
+    "pt": "Nome repetido: "
+  },
+  {
+    "source": "Duplicate name: ",
+    "en": "Duplicate name: ",
+    "pt": "Nome repetido: "
+  },
+  {
+    "source": "Nome repetido: ",
+    "en": "Duplicate name: ",
+    "pt": "Nome repetido: "
+  },
+  {
+    "source": "Pasta existente sem confirmação / Existing folder not approved: ",
+    "en": "Existing folder not approved: ",
+    "pt": "Pasta existente sem confirmação: "
+  },
+  {
+    "source": "Existing folder not approved: ",
+    "en": "Existing folder not approved: ",
+    "pt": "Pasta existente sem confirmação: "
+  },
+  {
+    "source": "Pasta existente sem confirmação: ",
+    "en": "Existing folder not approved: ",
+    "pt": "Pasta existente sem confirmação: "
+  },
+  {
+    "source": "Output folder: {0}",
+    "en": "Output folder: {0}",
+    "pt": "Pasta de gravação: {0}"
+  },
+  {
+    "source": "Block duration: {0} minutes",
+    "en": "Block duration: {0} minutes",
+    "pt": "Duração do bloco: {0} minutos"
+  },
+  {
+    "source": "Recording audio volume: {0} percent",
+    "en": "Recording audio volume: {0} percent",
+    "pt": "Volume de áudio da gravação: {0} por cento"
+  },
+  {
+    "source": "WAV audio: {0}",
+    "en": "WAV audio: {0}",
+    "pt": "Áudio WAV: {0}"
+  },
+  {
+    "source": "Start    : {0}",
+    "en": "Start    : {0}",
+    "pt": "Início   : {0}"
+  },
+  {
+    "source": "End      : {0}",
+    "en": "End      : {0}",
+    "pt": "Fim      : {0}"
+  },
+  {
+    "source": "Duration : {0}",
+    "en": "Duration : {0}",
+    "pt": "Duração  : {0}"
+  },
+  {
+    "source": "Não foi possível abrir a pré-visualização: ",
+    "en": "Unable to open preview: ",
+    "pt": "Não foi possível abrir a pré-visualização: "
+  },
+  {
+    "source": "Unable to open preview: ",
+    "en": "Unable to open preview: ",
+    "pt": "Não foi possível abrir a pré-visualização: "
+  },
+  {
+    "source": "Não foi possível fechar a pré-visualização: ",
+    "en": "Unable to close preview: ",
+    "pt": "Não foi possível fechar a pré-visualização: "
+  },
+  {
+    "source": "Unable to close preview: ",
+    "en": "Unable to close preview: ",
+    "pt": "Não foi possível fechar a pré-visualização: "
+  },
+  {
+    "source": "Erro: ",
+    "en": "Error: ",
+    "pt": "Erro: "
+  },
+  {
+    "source": "Error: ",
+    "en": "Error: ",
+    "pt": "Erro: "
+  },
+  {
+    "source": "Emissão de áudio indisponível. Volte à lista e reveja a configuração da emissão.",
+    "en": "Audio broadcast unavailable. Return to the list and review the broadcast settings.",
+    "pt": "Emissão de áudio indisponível. Volte à lista e reveja a configuração da emissão."
+  },
+  {
+    "source": "Audio broadcast unavailable. Return to the list and review the broadcast settings.",
+    "en": "Audio broadcast unavailable. Return to the list and review the broadcast settings.",
+    "pt": "Emissão de áudio indisponível. Volte à lista e reveja a configuração da emissão."
+  },
+  {
+    "source": "Select an IPv4 address on this computer.",
+    "en": "Select an IPv4 address on this computer.",
+    "pt": "Selecione um endereco IPv4 do PC."
+  },
+  {
+    "source": "Selecione um endereco IPv4 do PC.",
+    "en": "Select an IPv4 address on this computer.",
+    "pt": "Selecione um endereco IPv4 do PC."
+  },
+  {
+    "source": "IP address {0} is unavailable on this computer. Refresh networks and select another IP address.",
+    "en": "IP address {0} is unavailable on this computer. Refresh networks and select another IP address.",
+    "pt": "O IP {0} nao esta disponivel neste PC. Atualize as redes e selecione outro IP."
+  },
+  {
+    "source": "O IP {0} nao esta disponivel neste PC. Atualize as redes e selecione outro IP.",
+    "en": "IP address {0} is unavailable on this computer. Refresh networks and select another IP address.",
+    "pt": "O IP {0} nao esta disponivel neste PC. Atualize as redes e selecione outro IP."
+  },
+  {
+    "source": "The port must be between 1024 and 65535.",
+    "en": "The port must be between 1024 and 65535.",
+    "pt": "A porta deve estar entre 1024 e 65535."
+  },
+  {
+    "source": "A porta deve estar entre 1024 e 65535.",
+    "en": "The port must be between 1024 and 65535.",
+    "pt": "A porta deve estar entre 1024 e 65535."
+  },
+  {
+    "source": "Invalid audio format.",
+    "en": "Invalid audio format.",
+    "pt": "Formato de audio invalido."
+  },
+  {
+    "source": "Formato de audio invalido.",
+    "en": "Invalid audio format.",
+    "pt": "Formato de audio invalido."
+  },
+  {
+    "source": "Select an audio input.",
+    "en": "Select an audio input.",
+    "pt": "Selecione uma entrada de audio."
+  },
+  {
+    "source": "Selecione uma entrada de audio.",
+    "en": "Select an audio input.",
+    "pt": "Selecione uma entrada de audio."
+  },
+  {
+    "source": "Missing ..\\bin\\{0}. Place bin beside the AudioRTSP folder.",
+    "en": "Missing ..\\bin\\{0}. Place bin beside the AudioRTSP folder.",
+    "pt": "Falta ..\\bin\\{0}. Coloque bin ao lado da pasta AudioRTSP."
+  },
+  {
+    "source": "Falta ..\\bin\\{0}. Coloque bin ao lado da pasta AudioRTSP.",
+    "en": "Missing ..\\bin\\{0}. Place bin beside the AudioRTSP folder.",
+    "pt": "Falta ..\\bin\\{0}. Coloque bin ao lado da pasta AudioRTSP."
+  },
+  {
+    "source": "Port {0} is already in use on this IP address. Choose another port.",
+    "en": "Port {0} is already in use on this IP address. Choose another port.",
+    "pt": "A porta {0} esta ocupada neste IP. Escolha outra porta."
+  },
+  {
+    "source": "A porta {0} esta ocupada neste IP. Escolha outra porta.",
+    "en": "Port {0} is already in use on this IP address. Choose another port.",
+    "pt": "A porta {0} esta ocupada neste IP. Escolha outra porta."
+  },
+  {
+    "source": "Port {0} is already in use. Choose another port.",
+    "en": "Port {0} is already in use. Choose another port.",
+    "pt": "A porta {0} esta ocupada. Escolha outra porta."
+  },
+  {
+    "source": "A porta {0} esta ocupada. Escolha outra porta.",
+    "en": "Port {0} is already in use. Choose another port.",
+    "pt": "A porta {0} esta ocupada. Escolha outra porta."
+  },
+  {
+    "source": "Invalid temporary access configuration.",
+    "en": "Invalid temporary access configuration.",
+    "pt": "Configuração de acesso temporário inválida."
+  },
+  {
+    "source": "Configuração de acesso temporário inválida.",
+    "en": "Invalid temporary access configuration.",
+    "pt": "Configuração de acesso temporário inválida."
+  },
+  {
+    "source": "The RTSP server did not start. Check the port and access settings.",
+    "en": "The RTSP server did not start. Check the port and access settings.",
+    "pt": "O servidor RTSP não arrancou. Verifique a porta e a configuração de acesso."
+  },
+  {
+    "source": "O servidor RTSP não arrancou. Verifique a porta e a configuração de acesso.",
+    "en": "The RTSP server did not start. Check the port and access settings.",
+    "pt": "O servidor RTSP não arrancou. Verifique a porta e a configuração de acesso."
+  },
+  {
+    "source": "The RTSP server took too long to start.",
+    "en": "The RTSP server took too long to start.",
+    "pt": "O servidor RTSP demorou demasiado a arrancar."
+  },
+  {
+    "source": "O servidor RTSP demorou demasiado a arrancar.",
+    "en": "The RTSP server took too long to start.",
+    "pt": "O servidor RTSP demorou demasiado a arrancar."
+  },
+  {
+    "source": "Delete events",
+    "en": "Delete events",
+    "pt": "Eliminar eventos"
+  },
+  {
+    "source": "Eliminar eventos",
+    "en": "Delete events",
+    "pt": "Eliminar eventos"
+  },
+  {
+    "source": "Delete contexts",
+    "en": "Delete contexts",
+    "pt": "Eliminar contextos"
+  },
+  {
+    "source": "Eliminar contextos",
+    "en": "Delete contexts",
+    "pt": "Eliminar contextos"
+  },
+  {
+    "source": "Delete recording",
+    "en": "Delete recording",
+    "pt": "Eliminar gravação"
+  },
+  {
+    "source": "Eliminar gravação",
+    "en": "Delete recording",
+    "pt": "Eliminar gravação"
+  },
+  {
+    "source": "Delete recordings",
+    "en": "Delete recordings",
+    "pt": "Eliminar gravações"
+  },
+  {
+    "source": "Eliminar gravações",
+    "en": "Delete recordings",
+    "pt": "Eliminar gravações"
+  },
+  {
+    "source": "Delete extracted folders",
+    "en": "Delete extracted folders",
+    "pt": "Eliminar pastas extraídas"
+  },
+  {
+    "source": "Eliminar pastas extraídas",
+    "en": "Delete extracted folders",
+    "pt": "Eliminar pastas extraídas"
+  },
+  {
+    "source": "Remove entries from the extraction list",
+    "en": "Remove entries from the extraction list",
+    "pt": "Remover entradas da lista de extrações"
+  },
+  {
+    "source": "Remover entradas da lista de extrações",
+    "en": "Remove entries from the extraction list",
+    "pt": "Remover entradas da lista de extrações"
+  },
+  {
+    "source": "Invalid order",
+    "en": "Invalid order",
+    "pt": "Ordem inválida"
+  },
+  {
+    "source": "Ordem inválida",
+    "en": "Invalid order",
+    "pt": "Ordem inválida"
+  },
+  {
+    "source": "Must be zero",
+    "en": "Must be zero",
+    "pt": "Deve ser zero"
+  },
+  {
+    "source": "Deve ser zero",
+    "en": "Must be zero",
+    "pt": "Deve ser zero"
+  },
+  {
+    "source": "Save video settings?",
+    "en": "Save video settings?",
+    "pt": "Guardar a configuração do vídeo?"
+  },
+  {
+    "source": "Save audio settings?",
+    "en": "Save audio settings?",
+    "pt": "Guardar a configuração do áudio?"
+  },
+  {
+    "source": "Recording interrupted or not started.",
+    "en": "Recording interrupted or not started.",
+    "pt": "Gravação interrompida ou não iniciada."
+  },
+  {
+    "source": "Gravação interrompida ou não iniciada.",
+    "en": "Recording interrupted or not started.",
+    "pt": "Gravação interrompida ou não iniciada."
+  },
+  {
+    "source": "FFmpeg failed to prepare the recording (code {0}).",
+    "en": "FFmpeg failed to prepare the recording (code {0}).",
+    "pt": "O FFmpeg falhou ao preparar a gravação (código {0})."
+  },
+  {
+    "source": "O FFmpeg falhou ao preparar a gravação (código {0}).",
+    "en": "FFmpeg failed to prepare the recording (code {0}).",
+    "pt": "O FFmpeg falhou ao preparar a gravação (código {0})."
+  },
+  {
+    "source": "Unsupported WAV: {0}",
+    "en": "Unsupported WAV: {0}",
+    "pt": "WAV não suportado: {0}"
+  },
+  {
+    "source": "WAV não suportado: {0}",
+    "en": "Unsupported WAV: {0}",
+    "pt": "WAV não suportado: {0}"
+  },
+  {
+    "source": "Invalid WAV layout: {0}",
+    "en": "Invalid WAV layout: {0}",
+    "pt": "Estrutura WAV inválida: {0}"
+  },
+  {
+    "source": "Estrutura WAV inválida: {0}",
+    "en": "Invalid WAV layout: {0}",
+    "pt": "Estrutura WAV inválida: {0}"
+  },
+  {
+    "source": "Unsupported WAV sample format: {0}",
+    "en": "Unsupported WAV sample format: {0}",
+    "pt": "Formato de amostra WAV não suportado: {0}"
+  },
+  {
+    "source": "Formato de amostra WAV não suportado: {0}",
+    "en": "Unsupported WAV sample format: {0}",
+    "pt": "Formato de amostra WAV não suportado: {0}"
+  },
+  {
+    "source": "Incomplete alignment table",
+    "en": "Incomplete alignment table",
+    "pt": "Tabela de alinhamento incompleta"
+  },
+  {
+    "source": "Tabela de alinhamento incompleta",
+    "en": "Incomplete alignment table",
+    "pt": "Tabela de alinhamento incompleta"
+  },
+  {
+    "source": "WAV formats differ between blocks",
+    "en": "WAV formats differ between blocks",
+    "pt": "Os formatos WAV diferem entre blocos"
+  },
+  {
+    "source": "Os formatos WAV diferem entre blocos",
+    "en": "WAV formats differ between blocks",
+    "pt": "Os formatos WAV diferem entre blocos"
+  },
+  {
+    "source": "Non-contiguous alignment table",
+    "en": "Non-contiguous alignment table",
+    "pt": "Tabela de alinhamento descontínua"
+  },
+  {
+    "source": "Tabela de alinhamento descontínua",
+    "en": "Non-contiguous alignment table",
+    "pt": "Tabela de alinhamento descontínua"
+  },
+  {
+    "source": "Invalid configured access.",
+    "en": "Invalid configured access.",
+    "pt": "Acesso configurado inválido."
+  },
+  {
+    "source": "Acesso configurado inválido.",
+    "en": "Invalid configured access.",
+    "pt": "Acesso configurado inválido."
+  },
+  {
+    "source": "Invalid password hash.",
+    "en": "Invalid password hash.",
+    "pt": "Hash da palavra-passe inválido."
+  },
+  {
+    "source": "Hash da palavra-passe inválido.",
+    "en": "Invalid password hash.",
+    "pt": "Hash da palavra-passe inválido."
+  },
+  {
+    "source": "Invalid token or expiry.",
+    "en": "Invalid token or expiry.",
+    "pt": "Token ou validade inválidos."
+  },
+  {
+    "source": "Token ou validade inválidos.",
+    "en": "Invalid token or expiry.",
+    "pt": "Token ou validade inválidos."
+  },
+  {
+    "source": "Invalid renewal credential.",
+    "en": "Invalid renewal credential.",
+    "pt": "Credencial de renovação inválida."
+  },
+  {
+    "source": "Credencial de renovação inválida.",
+    "en": "Invalid renewal credential.",
+    "pt": "Credencial de renovação inválida."
+  },
+  {
+    "source": "Header too large.",
+    "en": "Header too large.",
+    "pt": "Cabeçalho demasiado grande."
+  },
+  {
+    "source": "Cabeçalho demasiado grande.",
+    "en": "Header too large.",
+    "pt": "Cabeçalho demasiado grande."
+  }
+]

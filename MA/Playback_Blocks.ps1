@@ -8,7 +8,12 @@ Comments describe the current behavior.
 #>
 #Requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory = $true)][string]$RecordingPath, [switch]$SemGraficos, [switch]$ApenasFuncoes, [switch]$ShowPlaybackErrors, $TransitionNotice)
+param([Parameter(Mandatory = $true)][string]$RecordingPath, [switch]$SemGraficos, [switch]$ApenasFuncoes, [switch]$ShowPlaybackErrors, $TransitionNotice,[string]$OpeningEvent)
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+
 # Dot-source shared helpers into this scope so their functions and script state are available to the caller.
 . (Join-Path $PSScriptRoot 'Language.ps1')
 # Dot-source shared helpers into this scope so their functions and script state are available to the caller.
@@ -31,6 +36,11 @@ param([Parameter(Mandatory = $true)][string]$RecordingPath, [switch]$SemGraficos
 $ErrorActionPreference = 'Stop'
 
 # Pretty-print playback preference JSON without changing quoted values.
+
+<#
+.SYNOPSIS
+Formats playback json for the v366 recording compatibility workflow.
+#>
 function Format-PlaybackJson {
     param (
         [Parameter(Mandatory = $true)]
@@ -140,6 +150,11 @@ function Format-PlaybackJson {
 }
 
 # Load playback preferences from a JSON file.
+
+<#
+.SYNOPSIS
+Reads playback settings for the v366 recording compatibility workflow.
+#>
 function Read-PlaybackSettings {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return [pscustomobject]@{} }
@@ -152,6 +167,11 @@ function Read-PlaybackSettings {
 }
 
 # Read a numeric audio/video offset setting.
+
+<#
+.SYNOPSIS
+Returns offset value for the v366 recording compatibility workflow.
+#>
 function Get-OffsetValue {
     param($Settings, [string]$Name)
     $property = $Settings.PSObject.Properties[$Name]
@@ -166,6 +186,11 @@ function Get-OffsetValue {
 }
 
 # Resolve the recording-specific offset before falling back to the global preference.
+
+<#
+.SYNOPSIS
+Returns default offset for the v366 recording compatibility workflow.
+#>
 function Get-DefaultOffset {
     param([string]$OffsetPath, [string]$ConfigPath)
     $value = Get-OffsetValue (Read-PlaybackSettings $OffsetPath) 'AudioOffsetMs'
@@ -181,6 +206,11 @@ function Get-DefaultOffset {
 }
 
 # Persist the selected synchronization offset for subsequent playback.
+
+<#
+.SYNOPSIS
+Persists playback offset for the v366 recording compatibility workflow.
+#>
 function Save-PlaybackOffset {
     param([string]$OffsetPath, [string]$ConfigPath, [int]$OffsetMs)
     # Preserve existing configuration fields when updating the last used offset.
@@ -194,9 +224,19 @@ function Save-PlaybackOffset {
 }
 
 # Read a synchronization-offset editor keystroke.
+
+<#
+.SYNOPSIS
+Reads offset key for the v366 recording compatibility workflow.
+#>
 function Read-OffsetKey { return [Console]::ReadKey($true) }
 
 # Read an editable offset value using the current value as the default.
+
+<#
+.SYNOPSIS
+Reads offset input for the v366 recording compatibility workflow.
+#>
 function Read-OffsetInput {
     param([int]$Default)
     $prompt = 'Video alignment relative to audio in ms (positive advances video; negative delays video)'
@@ -214,7 +254,7 @@ function Read-OffsetInput {
         $key = Read-OffsetKey
         if ($key.Key -eq [ConsoleKey]::Enter) { Write-Host ''; return $text }
         if ($key.Key -eq [ConsoleKey]::Escape) {
-            Write-Host ''; throw [OperationCanceledException]::new('Reprodução cancelada.')
+            Write-Host ''; throw [OperationCanceledException]::new((Get-LocalizedUiText 'Reprodução cancelada.'))
         }
         $previous = $text
         $previousCursor = $cursor
@@ -241,18 +281,28 @@ function Read-OffsetInput {
 }
 
 # Request and validate the audio/video synchronization offset.
+
+<#
+.SYNOPSIS
+Reads playback offset for the v366 recording compatibility workflow.
+#>
 function Read-PlaybackOffset {
     param([int]$Default)
     do {
         $text = Read-OffsetInput $Default
         $value = 0
         $valid = [int]::TryParse($text, [ref]$value) -and $value -ge -3600000 -and $value -le 3600000
-        if (-not $valid) { Write-Host 'Introduza um valor inteiro em milissegundos.' }
+        if (-not $valid) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Introduza um valor inteiro em milissegundos.') }
     } while (-not $valid)
     return $value
 }
 
 # Build the FFmpeg audio filter corresponding to the requested offset.
+
+<#
+.SYNOPSIS
+Returns offset filter for the v366 recording compatibility workflow.
+#>
 function Get-OffsetFilter {
     param([int]$OffsetMs)
     if ($OffsetMs -ge 0) { return "asetpts=PTS-STARTPTS,adelay=${OffsetMs}:all=1" }
@@ -261,6 +311,11 @@ function Get-OffsetFilter {
 }
 
 # Build media input and mapping arguments for the selected source and synchronization offset.
+
+<#
+.SYNOPSIS
+Returns playback media arguments for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackMediaArguments {
     param([string]$Source, [string]$VideoList, [string]$AudioList, [int]$OffsetMs, [string[]]$CameraLists=@(), [switch]$ForVisualization, [ValidateSet('Horizontal','Vertical')][string]$CameraLayout='Horizontal', [ValidateRange(-60,60)][int]$MixCameraGainDb=0, [ValidateRange(-60,60)][int]$MixSensorGainDb=40)
     $items = @('-nostdin', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', $VideoList)
@@ -293,12 +348,22 @@ function Get-PlaybackMediaArguments {
 }
 
 # Audio-only playback without plots still observes the external-audio audition gain.
+
+<#
+.SYNOPSIS
+Returns external playback arguments for the v366 recording compatibility workflow.
+#>
 function Get-ExternalPlaybackArguments {
     param([string]$AudioList,[ValidateRange(-60,60)][int]$GainDb=40)
     $graph="[0:a:0]asetpts=PTS-STARTPTS[ext];[ext]volume=${GainDb}dB,alimiter=limit=0.95:level=0:latency=1[aout]"
     return @('-nostdin','-loglevel','error','-f','concat','-safe','0','-i',$AudioList,'-filter_complex',$graph,'-map','[aout]','-c:a','pcm_s16le','-f','matroska','pipe:1')
 }
 # Per-recording audition gains. They never change source files or analysis amplitudes.
+
+<#
+.SYNOPSIS
+Reads mixed audio gains for the v366 recording compatibility workflow.
+#>
 function Read-MixedAudioGains {
     param([string]$Path)
     $data=Read-PlaybackSettings $Path
@@ -307,6 +372,11 @@ function Read-MixedAudioGains {
     if ($null -ne $data.MixSensorGainDb) { $sensor=[Math]::Max(-60,[Math]::Min(60,[int]$data.MixSensorGainDb)) }
     return @{Camera=$camera;Sensor=$sensor}
 }
+
+<#
+.SYNOPSIS
+Persists mixed audio gains for the v366 recording compatibility workflow.
+#>
 function Save-MixedAudioGains {
     param([string]$Path,[int]$Camera,[int]$Sensor)
     $data=Read-PlaybackSettings $Path
@@ -315,12 +385,17 @@ function Save-MixedAudioGains {
     [IO.File]::WriteAllText($Path,(Format-PlaybackJson ($data | ConvertTo-Json -Depth 20 -Compress))+[Environment]::NewLine,(New-Object Text.UTF8Encoding($false)))
 }
 # Read the operator's playback audio-source choice.
+
+<#
+.SYNOPSIS
+Reads playback audio source for the v366 recording compatibility workflow.
+#>
 function Read-PlaybackAudioSource {
     param([ValidateSet('C','S','T')][string]$Default)
     $prompt = "Choose C, S or T [$Default] (Enter accepts)"
     if ([Console]::IsInputRedirected) {
         $text = (Read-Host $prompt).Trim().ToUpperInvariant()
-        if ($text.Contains([string][char]27)) { throw [OperationCanceledException]::new('Reprodução cancelada.') }
+        if ($text.Contains([string][char]27)) { throw [OperationCanceledException]::new((Get-LocalizedUiText 'Reprodução cancelada.')) }
         if ([string]::IsNullOrWhiteSpace($text)) { return $Default }
         return $text
     }
@@ -329,7 +404,7 @@ function Read-PlaybackAudioSource {
     while ($true) {
         $key = Read-OffsetKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
-            Write-Host ''; throw [OperationCanceledException]::new('Reprodução cancelada.')
+            Write-Host ''; throw [OperationCanceledException]::new((Get-LocalizedUiText 'Reprodução cancelada.'))
         }
         if ($key.Key -eq [ConsoleKey]::Enter) {
             Write-Host ''
@@ -348,6 +423,11 @@ function Read-PlaybackAudioSource {
 }
 
 # Resolve the saved audio-source preference against the sources actually available.
+
+<#
+.SYNOPSIS
+Returns default playback audio source for the v366 recording compatibility workflow.
+#>
 function Get-DefaultPlaybackAudioSource {
     param([string]$ConfigPath, [bool]$HasExternalAudio)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -359,6 +439,11 @@ function Get-DefaultPlaybackAudioSource {
 }
 
 # Save the selected playback audio source in the shared configuration.
+
+<#
+.SYNOPSIS
+Persists playback audio source for the v366 recording compatibility workflow.
+#>
 function Save-PlaybackAudioSource {
     param([string]$ConfigPath, [ValidateSet('C','S','T')][string]$Source)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -367,6 +452,11 @@ function Save-PlaybackAudioSource {
 }
 
 # Read the preferred channel used for the spectrum display.
+
+<#
+.SYNOPSIS
+Returns default spectrum channel for the v366 recording compatibility workflow.
+#>
 function Get-DefaultSpectrumChannel {
     param([string]$ConfigPath)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -376,6 +466,11 @@ function Get-DefaultSpectrumChannel {
 }
 
 # Persist the spectrum-channel preference.
+
+<#
+.SYNOPSIS
+Persists spectrum channel for the v366 recording compatibility workflow.
+#>
 function Save-SpectrumChannel {
     param([string]$ConfigPath, [ValidateSet('L','R')][string]$Channel)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -384,12 +479,17 @@ function Save-SpectrumChannel {
 }
 
 # Read a constrained chart input while allowing the operator to cancel.
+
+<#
+.SYNOPSIS
+Reads cancellable chart input for the v366 recording compatibility workflow.
+#>
 function Read-CancellableChartInput {
     param([string]$Prompt, [string]$AllowedPattern, [int]$MaxLength)
     $promptWithEscape = $Prompt
     if ([Console]::IsInputRedirected) {
         $text = Read-Host $promptWithEscape
-        if ($text.Contains([string][char]27)) { throw [OperationCanceledException]::new('Reprodução cancelada.') }
+        if ($text.Contains([string][char]27)) { throw [OperationCanceledException]::new((Get-LocalizedUiText 'Reprodução cancelada.')) }
         return $text.Trim()
     }
     Microsoft.PowerShell.Utility\Write-Host ((Get-UiText $promptWithEscape) + ': ') -NoNewline
@@ -397,7 +497,7 @@ function Read-CancellableChartInput {
     while ($true) {
         $key = Read-OffsetKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
-            Write-Host ''; throw [OperationCanceledException]::new('Reprodução cancelada.')
+            Write-Host ''; throw [OperationCanceledException]::new((Get-LocalizedUiText 'Reprodução cancelada.'))
         }
         if ($key.Key -eq [ConsoleKey]::Enter) { Write-Host ''; return $text }
         if ($key.Key -eq [ConsoleKey]::Backspace -and $text.Length -gt 0) {
@@ -413,18 +513,28 @@ function Read-CancellableChartInput {
 }
 
 # Request the channel to use for the spectrum display.
+
+<#
+.SYNOPSIS
+Reads spectrum channel for the v366 recording compatibility workflow.
+#>
 function Read-SpectrumChannel {
     param([ValidateSet('L','R')][string]$Default)
-    Write-Host 'Spectrogram: L - Left / Ambient sound; R - Right / Spindle vibration'
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Spectrogram: L - Left / Ambient sound; R - Right / Spindle vibration')
     do {
         $value = (Read-CancellableChartInput "Spectrogram channel [$Default] (Enter accepts)" '[lLrR]' 1).ToUpperInvariant()
         if ([string]::IsNullOrWhiteSpace($value)) { return $Default }
-        if ($value -notin @('L','R')) { Write-Host 'Choose L or R.' }
+        if ($value -notin @('L','R')) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Choose L or R.') }
     } while ($value -notin @('L','R'))
     return $value
 }
 
 # Read the saved visual gain used to draw the waveform.
+
+<#
+.SYNOPSIS
+Returns default waveform gain for the v366 recording compatibility workflow.
+#>
 function Get-DefaultWaveformGain {
     param([string]$ConfigPath)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -435,6 +545,11 @@ function Get-DefaultWaveformGain {
 }
 
 # Request and validate waveform display gain.
+
+<#
+.SYNOPSIS
+Reads waveform gain for the v366 recording compatibility workflow.
+#>
 function Read-WaveformGain {
     param([ValidateRange(1,20)][int]$Default)
     do {
@@ -442,12 +557,17 @@ function Read-WaveformGain {
         if ([string]::IsNullOrWhiteSpace($text)) { return $Default }
         $gain = 0
         $valid = [int]::TryParse($text, [ref]$gain) -and $gain -ge 1 -and $gain -le 20
-        if (-not $valid) { Write-Host 'Enter an integer between 1 and 20.' }
+        if (-not $valid) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Enter an integer between 1 and 20.') }
     } while (-not $valid)
     return $gain
 }
 
 # Persist waveform display gain without changing the recorded media.
+
+<#
+.SYNOPSIS
+Persists waveform gain for the v366 recording compatibility workflow.
+#>
 function Save-WaveformGain {
     param([string]$ConfigPath, [ValidateRange(1,20)][int]$Gain)
     $settings = Read-PlaybackSettings $ConfigPath
@@ -455,6 +575,11 @@ function Save-WaveformGain {
     [IO.File]::WriteAllText($ConfigPath, (Format-PlaybackJson ($settings | ConvertTo-Json -Depth 20 -Compress)) + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
 }
 # Build the time expression used to identify media blocks during playback.
+
+<#
+.SYNOPSIS
+Returns playback block expression for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackBlockExpression {
     param([object[]]$Files,[string]$CsvPath,[string]$Folder)
     $number=0
@@ -487,6 +612,11 @@ function Get-PlaybackBlockExpression {
     return ([string]$number+'+floor(t/'+$seconds.ToString('0.########',[Globalization.CultureInfo]::InvariantCulture)+')')
 }
 # Build the spectrogram filter for the requested drawing dimensions.
+
+<#
+.SYNOPSIS
+Returns playback spectrogram filter for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackSpectrogramFilter {
     param([int]$Width,[int]$Height=112)
     # At the original 900 px width, each row consumes 1800 samples at 48 kHz
@@ -509,6 +639,11 @@ function Get-PlaybackSpectrogramFilter {
     return $filter
 }
 # Combine source media, charts, timing overlays and dimensions into FFmpeg arguments.
+
+<#
+.SYNOPSIS
+Returns visualization arguments for the v366 recording compatibility workflow.
+#>
 function Get-VisualizationArguments {
     param([string]$Source, [string]$VideoList, [string]$AudioList, [int]$OffsetMs, [ValidateSet('L','R')][string]$SpectrumChannel = 'R', [ValidateRange(1,20)][int]$WaveformGain = 1, [switch]$RecordingTimer, [ValidateRange(0.000001,86400)][double]$RecordingBlockSeconds = 600, [string]$PlaybackBlockExpression, [int]$CanvasWidth=960, [int]$CanvasHeight=0, [bool]$ShowVideo=$true, [bool]$ShowCharts=$true, [int]$VideoPanelHeight=0, [int]$FrequencyPanelHeight=0, [int]$HistoryPanelHeight=0, [string[]]$CameraLists=@(), [ValidateSet('Horizontal','Vertical')][string]$CameraLayout='Horizontal', [ValidateRange(-60,60)][int]$MixCameraGainDb=0, [ValidateRange(-60,60)][int]$MixSensorGainDb=40, [hashtable]$VideoZoom=@{})
     $CanvasWidth=[Math]::Max(320,2*[int][Math]::Floor($CanvasWidth/2))
@@ -670,6 +805,11 @@ function Get-VisualizationArguments {
         '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', '-shortest', '-f', 'matroska', 'pipe:1')
 }
 # Calculate player window arguments for video and/or charts.
+
+<#
+.SYNOPSIS
+Returns playback window arguments for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackWindowArguments {
     param([bool]$WithVideo = $true, [bool]$WithGraphs = $true)
     $panelHeight = 416
@@ -687,10 +827,15 @@ function Get-PlaybackWindowArguments {
         $width = [int][Math]::Floor([Math]::Min(960, [Math]::Min($area.Width * 0.85, $area.Height * 0.80 * 960 / $widthReferenceHeight)))
         $height = [int][Math]::Floor($width * $panelHeight / 960)
         $position = @('-left', [string]($area.Left + [int](($area.Width - $width)/2)), '-top', [string]($area.Top + [int](($area.Height - $height)/2)))
-    } catch { Write-Warning 'Could not measure the screen; using a 720 pixel window.' }
+    } catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Could not measure the screen; using a 720 pixel window.') }
     return @('-x', [string]$width, '-y', [string]$height, '-window_title', (Get-UiText 'Machining Monitor - Playback')) + $position
 }
 # Locate a required playback executable using the portable path resolver.
+
+<#
+.SYNOPSIS
+Finds playback executable for the v366 recording compatibility workflow.
+#>
 function Find-PlaybackExecutable {
     param([string]$Name)
     # Support the simple folder layout and common nested/portable extractions.
@@ -717,6 +862,11 @@ function Find-PlaybackExecutable {
 }
 
 # Quote argument values for the external process command line.
+
+<#
+.SYNOPSIS
+Joins playback arguments for the v366 recording compatibility workflow.
+#>
 function Join-PlaybackArguments {
     param([string[]]$Items)
     $quoted = foreach ($item in $Items) {
@@ -726,6 +876,11 @@ function Join-PlaybackArguments {
 }
 
 # Find and order the recording's audio or video segment files.
+
+<#
+.SYNOPSIS
+Returns recording files for the v366 recording compatibility workflow.
+#>
 function Get-RecordingFiles {
     param([string]$Folder, [string]$Kind, [string]$Extension)
     $pattern = '^' + $Kind + '_[0-9]+\.' + $Extension + '$'
@@ -739,6 +894,11 @@ function Get-RecordingFiles {
 }
 
 # Write an ffconcat playlist from segment files and recorded timing information.
+
+<#
+.SYNOPSIS
+Writes playback list for the v366 recording compatibility workflow.
+#>
 function Write-PlaybackList {
     param([object[]]$Files, [string]$CsvPath, [string]$ListPath)
     $timings = @{}
@@ -757,7 +917,7 @@ function Write-PlaybackList {
                 if ($end -gt $start) { $timings[[IO.Path]::GetFileName($row.File)] = $end - $start }
             }
         }
-        catch { Write-Warning 'Lista de tempos incompleta; serão usadas as durações dos ficheiros.' }
+        catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Lista de tempos incompleta; serão usadas as durações dos ficheiros.') }
     }
     $lines = New-Object 'System.Collections.Generic.List[string]'
     $lines.Add('ffconcat version 1.0')
@@ -781,6 +941,11 @@ function Write-PlaybackList {
 }
 
 # Launch a media process with the required redirected streams and optional playback clock.
+
+<#
+.SYNOPSIS
+Starts playback process for the v366 recording compatibility workflow.
+#>
 function Start-PlaybackProcess {
     param([string]$Executable, [string[]]$Items, [switch]$PipeInput, [switch]$PipeOutput, [switch]$QualityClock)
     $info = New-Object Diagnostics.ProcessStartInfo
@@ -808,16 +973,26 @@ function Start-PlaybackProcess {
 }
 
 # Terminate a remaining playback process with a bounded wait.
+
+<#
+.SYNOPSIS
+Stops playback process for the v366 recording compatibility workflow.
+#>
 function Stop-PlaybackProcess {
     param($Process)
     if ($null -eq $Process) { return }
     if (-not $Process.HasExited) {
         $Process.Kill()
-        if (-not $Process.WaitForExit(2000)) { Write-Warning 'O processo de reprodução demorou a terminar.' }
+        if (-not $Process.WaitForExit(2000)) { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'O processo de reprodução demorou a terminar.') }
     }
 }
 
 # Keep the interface responsive while producer output is copied to the player; stop leftovers on exit.
+
+<#
+.SYNOPSIS
+Waits for playback pipeline for the v366 recording compatibility workflow.
+#>
 function Wait-PlaybackPipeline {
     param($Player, $Producer, $CopyTask)
     while (-not $CopyTask.IsCompleted -and -not $Player.HasExited) {
@@ -856,7 +1031,7 @@ function Wait-PlaybackPipeline {
 # stream-copy work, UI resources and the temporary playlists even after cancellation/errors.
 if ($ApenasFuncoes) { return }
 $ownsBroadcastApplication=$null -eq (Get-ApplicationBroadcast)
-if($ownsBroadcastApplication){Start-ApplicationBroadcast}
+if($ownsBroadcastApplication){Start-ApplicationBroadcast -DeferStartup}
 $tempDirectory = $null
 $player = $null
 $producer = $null
@@ -866,8 +1041,7 @@ $session = $null
 # Run the guarded application workflow. Catch reports failures; finally releases the resources allocated by this workflow.
 try {
     $folder = (Resolve-Path -LiteralPath $RecordingPath).Path
-    # Validate existing annotations before starting media processes.
-    $null = @(Read-QualityAnnotations (Join-Path $folder 'events.json'))
+    # New-QualityPanel validates annotations once, before any media process starts.
     $videos = @(Get-RecordingFiles $folder 'video' 'mp4')
     $audios = @(Get-RecordingFiles $folder 'audio' 'wav')
     if ($videos.Count -eq 0 -and $audios.Count -eq 0) { throw (Get-UiText 'Não foram encontrados ficheiros de áudio ou vídeo.') }
@@ -897,7 +1071,7 @@ try {
         $waveformGain = Get-DefaultWaveformGain $configPath
     }
     $videoWindowArguments = @(Get-PlaybackWindowArguments -WithVideo ($source -ne 'A') -WithGraphs (-not $SemGraficos))
-    Write-Host 'Reprodução contínua dos blocos. Escape fecha o leitor.'
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Reprodução contínua dos blocos. Escape fecha o leitor.')
     if ($SemGraficos -and -not $cameraLists.Count -and ($source -eq 'A' -or ($source -eq 'C' -and $offsetMs -eq 0))) {
         $list = $audioList
         if ($source -eq 'C') { $list = $videoList }
@@ -912,7 +1086,7 @@ try {
         if ($SemGraficos) {
             $items = @(Get-PlaybackMediaArguments $source $videoList $audioList $offsetMs -CameraLists $cameraLists -MixCameraGainDb $mix.Camera -MixSensorGainDb $mix.Sensor)
         } else {
-            Write-Host 'Spectrum: L blue; R orange, fixed axes and averaging. Spectrogram: low to high frequencies left to right; history moves down. Space: pause; Escape: close.'
+            Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Spectrum: L blue; R orange, fixed axes and averaging. Spectrogram: low to high frequencies left to right; history moves down. Space: pause; Escape: close.')
             $blockFiles=$videos; $blockCsv=Join-Path $folder 'video_segments.csv'
             if ($source -eq 'A') { $blockFiles=$audios; $blockCsv=Join-Path $folder 'audio_segments.csv' }
             $blockExpression=Get-PlaybackBlockExpression $blockFiles $blockCsv $folder
@@ -925,8 +1099,18 @@ try {
     $durationFiles=$videos; $durationCsv=Join-Path $folder 'video_segments.csv'
     if ($source -eq 'A') { $durationFiles=$audios; $durationCsv=Join-Path $folder 'audio_segments.csv' }
     $duration=Get-ContinuousDuration $durationFiles $durationCsv (Find-PlaybackExecutable 'ffmpeg.exe')
+    $serviceDuration=Get-ServiceRecordingDurationSeconds $folder
+    if($null -ne $serviceDuration){$duration=[Math]::Min($duration,[double]$serviceDuration)}
     $qualityPanel=New-QualityPanel $null $folder -DurationSeconds $duration -DeferShow
     Set-VisualizationCameraCount $qualityPanel.Tag.Viewport $cameraTracks.Count
+    # Show the playback window before building the optional controls and filters.
+    # This avoids leaving the user with only the opening notice while the remaining
+    # recording setup runs. The surface stays disabled until the player is attached.
+    $qualityPanel.Tag.Label.Text=Get-QualityText 'Preparing playback...' 'A preparar reprodução...'
+    $qualityPanel.Show()
+    $qualityPanel.Refresh()
+    [Windows.Forms.Application]::DoEvents()
+    if($qualityPanel.IsDisposed){throw (New-Object OperationCanceledException)}
     # Always use a producer so original/filtered comparison also works without plots.
     if ($context.Direct) {
         $list=$audioList; if ($source -eq 'C') { $list=$videoList }
@@ -960,12 +1144,22 @@ try {
         Update-PlaybackViewChoices $qualityPanel.Tag;Fit-VisualizationToWindow $qualityPanel.Tag.Viewport
     }
     Initialize-PlaybackStartupLayout $qualityPanel
-    $qualityPanel.Show()
+    $runtime=Get-ApplicationBroadcast
+    # Initialize the media engine before opening optional broadcast connections.
+    # Network and audio server startup must not hold the playback window hostage.
     if($context.AdaptivePlots){Set-NativePlotRendering $context $qualityPanel.Tag.VideoHost.ClientSize}
     $context.Engine='mpv'; $context.WindowHandle=$qualityPanel.Tag.VideoHost.Handle; $context.Duration=$duration
     $qualityPanel.Tag.Context=$context
     $session=Start-QualityPlayback $context
     Attach-MpvPlayback $qualityPanel.Tag $session $true
+    $qualityPanel.Tag.Label.Text=Get-QualityText 'Playback ready' 'Reprodução pronta'
+    $qualityPanel.Tag.Label.Visible=$true
+    if($runtime){
+        Complete-ApplicationBroadcastStartup
+        try{[void](Get-PlaybackAnalysisMachine $qualityPanel.Tag -LocalOnly)}catch{$runtime.AnalysisIdentityError=$_.Exception.GetBaseException().Message}
+        Prepare-PlaybackAnalyzer $qualityPanel.Tag
+    }
+    Complete-RecordingOpeningNotice $OpeningEvent
     if ($null -ne $TransitionNotice) {
         $qualityPanel.Tag.TransitionNotice=$TransitionNotice
         $qualityPanel.Tag.OpeningNoticePending=$true
@@ -977,13 +1171,14 @@ try {
     }
     Wait-QualityPlayback $qualityPanel
 }
-catch [OperationCanceledException] { Write-Host 'Reprodução cancelada.' }
+catch [OperationCanceledException] { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Reprodução cancelada.') }
 catch {
+    Complete-RecordingOpeningNotice $OpeningEvent
     if ($null -ne $TransitionNotice) { $TransitionNotice.Hide() }
     if ($ShowPlaybackErrors) {
         Add-Type -AssemblyName System.Windows.Forms
-        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Machining Monitor',[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Error)
-    } else { Write-Host ('Erro: ' + $_.Exception.Message) -ForegroundColor Red }
+        [void][Windows.Forms.MessageBox]::Show((Get-LocalizedUiMessage $_.Exception.Message),'Machining Monitor',[Windows.Forms.MessageBoxButtons]::OK,[Windows.Forms.MessageBoxIcon]::Error)
+    } else { Microsoft.PowerShell.Utility\Write-Host ((Get-LocalizedUiText 'Erro: ') + (Get-LocalizedUiMessage $_.Exception.Message)) -ForegroundColor Red }
     exit 1
 }
 finally {

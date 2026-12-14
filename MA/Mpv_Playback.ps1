@@ -1,4 +1,5 @@
-﻿<#
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+<#
 Mpv_Playback.ps1 - documented version 123.
 Native mpv playback integration. An embedded C# controller uses named-pipe JSON IPC to observe playback time, pause and readiness and to control rendering.
 
@@ -12,9 +13,14 @@ Comments describe the existing behavior; executable statements are unchanged.
 # Its reader observes mpv properties asynchronously; the UI reads snapshots of time/readiness.
 # Request identifiers match synchronous replies to commands. Dispose ends the IPC session.
 # ResizeEmbedded only moves child windows owned by the expected player process.
+
+<#
+.SYNOPSIS
+Initializes mpv controller for the v366 recording compatibility workflow.
+#>
 function Initialize-MpvController {
     if ('MachiningMonitor.AdaptiveMpvController' -as [type]) { return }
-    Add-Type -ReferencedAssemblies System.Web.Extensions -TypeDefinition @'
+    Import-PlaybackType -TypeName 'MachiningMonitor.AdaptiveMpvController' -ReferencedAssemblies System.Web.Extensions -TypeDefinition @'
 using System;
 using System.IO;
 using System.IO.Pipes;
@@ -25,7 +31,11 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the playback matroska pipe used by the machining monitor workflow.</summary>
  public static class PlaybackMatroskaPipe {
+
+  /// <summary>Performs copy async for this workflow.</summary>
   public static async Task CopyAsync(Stream input, Stream output) {
    byte[] header=new byte[4];int count=0;
    while(count<header.Length) { int read=await input.ReadAsync(header,count,header.Length-count).ConfigureAwait(false);if(read==0)break;count+=read; }
@@ -35,12 +45,26 @@ namespace MachiningMonitor {
    await input.CopyToAsync(output).ConfigureAwait(false);
   }
  }
+
+ /// <summary>Represents the adaptive mpv controller used by the machining monitor workflow.</summary>
  public sealed class AdaptiveMpvController : IDisposable {
+
+  /// <summary>Represents the enum window proc used by the machining monitor workflow.</summary>
   private delegate bool EnumWindowProc(IntPtr window, IntPtr data);
+
+  /// <summary>Performs enum child windows for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumWindowProc callback, IntPtr data);
+
+  /// <summary>Gets parent for this workflow.</summary>
   [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr window);
+
+  /// <summary>Gets window thread process id for this workflow.</summary>
   [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+  /// <summary>Performs move window for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
+
+  /// <summary>Performs resize embedded for this workflow.</summary>
   public static void ResizeEmbedded(IntPtr parent, int process, int width, int height) {
    if(width <= 0 || height <= 0) return;
    EnumChildWindows(parent, (window, data) => { uint id; GetWindowThreadProcessId(window,out id);
@@ -48,20 +72,68 @@ namespace MachiningMonitor {
     return true;
    }, IntPtr.Zero);
   }
-  private readonly object gate = new object(); private readonly object output = new object();
-  private NamedPipeClientStream pipe; private StreamWriter writer;
-  private double seconds, initialSeconds; private bool haveOrigin; private bool loaded, haveTime, paused = true, eof, disposed, connected;
-  private string failure; private long samples;
-  private int requestId; private readonly Dictionary<int,string> replies = new Dictionary<int,string>();
+
+  /// <summary>Stores the gate used by this component.</summary>
+  private readonly object gate = new object(); 
+
+  /// <summary>Stores the output used by this component.</summary>
+  private readonly object output = new object();
+
+  /// <summary>Stores the pipe used by this component.</summary>
+  private NamedPipeClientStream pipe; 
+
+  /// <summary>Stores the writer used by this component.</summary>
+  private StreamWriter writer;
+
+  /// <summary>Stores the seconds and initial seconds used by this component.</summary>
+  private double seconds, initialSeconds; 
+
+  /// <summary>Stores the have origin used by this component.</summary>
+  private bool haveOrigin; 
+
+  /// <summary>Stores the loaded and have time and paused and eof and disposed and connected used by this component.</summary>
+  private bool loaded, haveTime, paused = true, eof, disposed, connected;
+
+  /// <summary>Stores the failure used by this component.</summary>
+  private string failure; 
+
+  /// <summary>Stores the samples used by this component.</summary>
+  private long samples;
+
+  /// <summary>Stores the request id used by this component.</summary>
+  private int requestId; 
+
+  /// <summary>Stores the replies used by this component.</summary>
+  private readonly Dictionary<int,string> replies = new Dictionary<int,string>();
+
+  /// <summary>Stores the reader used by this component.</summary>
   public Task Reader;
+
+  /// <summary>Gets the seconds.</summary>
   public double Seconds { get { lock(gate) return Math.Max(0,seconds-initialSeconds); } }
+
+  /// <summary>Gets the initial seconds.</summary>
   public double InitialSeconds { get { lock(gate) return initialSeconds; } }
+
+  /// <summary>Gets the ready.</summary>
   public bool Ready { get { lock(gate) return loaded && haveTime && haveOrigin; } }
+
+  /// <summary>Gets the connected.</summary>
   public bool Connected { get { lock(gate) return connected && !disposed; } }
+
+  /// <summary>Gets the paused.</summary>
   public bool Paused { get { lock(gate) return paused; } }
+
+  /// <summary>Gets the eof.</summary>
   public bool Eof { get { lock(gate) return eof; } }
+
+  /// <summary>Gets the samples.</summary>
   public long Samples { get { lock(gate) return samples; } }
+
+  /// <summary>Gets the failure.</summary>
   public string Failure { get { lock(gate) return failure; } }
+
+  /// <summary>Starts the operation for this workflow.</summary>
   public void Start(string name) {
    Reader = Task.Run(() => {
     try {
@@ -107,12 +179,16 @@ namespace MachiningMonitor {
     } catch(Exception error) { lock(gate) { if(!disposed) failure=error.Message; } }
    });
   }
+
+  /// <summary>Performs command for this workflow.</summary>
   public void Command(params object[] args) {
    lock(output) {
     if(writer == null) throw new InvalidOperationException("Player control is not connected.");
     writer.WriteLine(new JavaScriptSerializer().Serialize(new { command=args }));
    }
   }
+
+  /// <summary>Sets paused for this workflow.</summary>
   public bool SetPaused(bool value, int timeoutMs) {
    int id=Interlocked.Increment(ref requestId);
    lock(output) {
@@ -134,6 +210,8 @@ namespace MachiningMonitor {
     Thread.Sleep(10);
    } return false;
   }
+
+  /// <summary>Sets video filter for this workflow.</summary>
   public bool SetVideoFilter(string value, int timeoutMs) {
    int id=Interlocked.Increment(ref requestId);
    lock(output) {
@@ -149,12 +227,19 @@ namespace MachiningMonitor {
     Thread.Sleep(10);
    } return false;
   }
+
+  /// <summary>Releases resources owned by this instance.</summary>
   public void Dispose() { lock(gate) disposed=true; if(pipe != null) pipe.Dispose(); }
  }
 }
 '@
 }
 # Adjust native mpv graph rendering to the current playback surface dimensions.
+
+<#
+.SYNOPSIS
+Sets native plot rendering for the v366 recording compatibility workflow.
+#>
 function Set-NativePlotRendering {
     param($Context,$Size)
     $parameters=@{}; foreach ($key in $Context.Visualization.Keys) { $parameters[$key]=$Context.Visualization[$key] }
@@ -164,6 +249,11 @@ function Set-NativePlotRendering {
     $Context.NativePlotKey=Get-VisualizationRenderKey $Size $Context.Visualization
 }
 # Apply graph layout changes when the playback surface has been resized.
+
+<#
+.SYNOPSIS
+Updates adaptive plot layout for the v366 recording compatibility workflow.
+#>
 function Update-AdaptivePlotLayout {
     param($State)
     $window=$State.VideoHost.FindForm()
@@ -180,6 +270,11 @@ function Update-AdaptivePlotLayout {
     Request-QualitySeek $State ([Math]::Min((Get-QualityPosition $State),[Math]::Max(0,$State.Duration-0.101)))
 }
 # Start mpv with IPC control at the requested playback position and pause state.
+
+<#
+.SYNOPSIS
+Starts mpv playback for the v366 recording compatibility workflow.
+#>
 function Start-MpvPlayback {
     param($Context,[double]$Seconds,[bool]$Paused)
     Initialize-MpvController
@@ -222,6 +317,11 @@ function Start-MpvPlayback {
     } catch { Stop-QualityPlayback $session; throw }
 }
 # Attach the mpv process, controller and initial pause state to the playback UI state.
+
+<#
+.SYNOPSIS
+Handles mpv playback for the v366 recording compatibility workflow.
+#>
 function Attach-MpvPlayback {
     param($State,$Session,[bool]$Paused)
     Set-ApplicationBroadcastPlayer $State $Session

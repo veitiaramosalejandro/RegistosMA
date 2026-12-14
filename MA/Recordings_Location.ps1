@@ -1,4 +1,9 @@
-﻿<#
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+<#
 Recordings_Location.ps1 - documented version 123.
 Recording and extraction folder preferences. Use an existing folder or show the Windows picker, then optionally save the choice as a default.
 
@@ -10,6 +15,11 @@ Comments describe the existing behavior; executable statements are unchanged.
 # Dot-source shared helpers into this scope so their functions and script state are available to the caller.
 . (Join-Path $PSScriptRoot 'Portable_Paths.ps1')
 # Show a folder picker initialized to the current recording location.
+
+<#
+.SYNOPSIS
+Selects recordings folder for the v366 recording compatibility workflow.
+#>
 function Select-RecordingsFolder {
     param([string]$InitialPath,$Owner)
     Add-Type -AssemblyName System.Windows.Forms
@@ -29,6 +39,11 @@ function Select-RecordingsFolder {
     } finally { $dialog.Dispose() }
 }
 # Compile the Windows folder-picker integration once per process.
+
+<#
+.SYNOPSIS
+Initializes recordings folder picker for the v366 recording compatibility workflow.
+#>
 function Initialize-RecordingsFolderPicker {
     if('MachiningMonitor.VisibleFolderPicker' -as [type]){return}
     Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @'
@@ -37,12 +52,26 @@ using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the visible folder picker used by the machining monitor workflow.</summary>
  public static class VisibleFolderPicker {
+
+  /// <summary>Gets active window for this workflow.</summary>
   [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
+
+  /// <summary>Gets class name for this workflow.</summary>
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder name, int count);
+
+  /// <summary>Performs enum child windows for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr h, EnumProc callback, IntPtr data);
+
+  /// <summary>Represents the enum proc used by the machining monitor workflow.</summary>
   private delegate bool EnumProc(IntPtr h, IntPtr data);
+
+  /// <summary>Sends message for this workflow.</summary>
   [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
+
+  /// <summary>Performs reveal selection for this workflow.</summary>
   public static bool RevealSelection() {
    IntPtr dialog=GetActiveWindow(), tree=IntPtr.Zero;
    if(dialog==IntPtr.Zero) return false;
@@ -61,6 +90,8 @@ namespace MachiningMonitor {
    SendMessage(tree,0x1114,IntPtr.Zero,item); // TVM_ENSUREVISIBLE
    return true;
   }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public static DialogResult Show(FolderBrowserDialog dialog,IWin32Window owner) {
    using(var timer=new Timer()) {
     int attempts=0;
@@ -76,6 +107,11 @@ namespace MachiningMonitor {
 '@
 }
 # Ask whether the chosen folder should become the default recording or extraction location.
+
+<#
+.SYNOPSIS
+Confirms default recordings folder for the v366 recording compatibility workflow.
+#>
 function Confirm-DefaultRecordingsFolder {
     param([string]$Path,[switch]$Graphical,$Owner,[switch]$ForExtraction)
     $question=if($script:UiLanguage -eq 'pt'){'Pretende usar esta localização como predefinida?'}else{'Use this location as the default?'}
@@ -92,10 +128,15 @@ function Confirm-DefaultRecordingsFolder {
         }
         return $result -eq [Windows.Forms.DialogResult]::Yes
     }
-    do{$answer=Read-Host ($question+' (S/Y/N)')}while($answer -notmatch '^(s|sim|y|yes|n|no|não|nao)$')
+    do{$answer=Microsoft.PowerShell.Utility\Read-Host ($question+(Get-LocalizedUiText ' (S/Y/N)'))}while($answer -notmatch '^(s|sim|y|yes|n|no|não|nao)$')
     return $answer -match '^(s|sim|y|yes)$'
 }
 # Resolve or request an existing recording/extraction folder and optionally save the preference.
+
+<#
+.SYNOPSIS
+Returns recordings directory for the v366 recording compatibility workflow.
+#>
 function Get-RecordingsDirectory {
     param([switch]$Graphical, [switch]$Choose, $Owner,[string]$CurrentPath,[switch]$ForExtraction)
     # A temporary selection belongs to this window, not to config.json.
@@ -106,7 +147,7 @@ function Get-RecordingsDirectory {
     $config = [pscustomobject]@{}
     if (Test-Path -LiteralPath $configPath) {
         $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw 'Invalid config.json' }
+        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw (Get-LocalizedUiText 'Invalid config.json') }
     }
     $configKey=if($ForExtraction){'ExtractedRecordingsPath'}else{'RecordingsPath'}
     $property = $config.PSObject.Properties[$configKey]
@@ -139,7 +180,7 @@ function Get-RecordingsDirectory {
         # Re-read after the dialogs to preserve other settings changed meanwhile.
         if(Test-Path -LiteralPath $configPath){
             $config=Get-Content -LiteralPath $configPath -Raw -Encoding UTF8|ConvertFrom-Json -ErrorAction Stop
-            if($null -eq $config -or $config -isnot [pscustomobject]){throw 'Invalid config.json'}
+            if($null -eq $config -or $config -isnot [pscustomobject]){throw (Get-LocalizedUiText 'Invalid config.json')}
         }
         $config | Add-Member NoteProperty $configKey $storedValue -Force
         $json = Format-UiJson ($config | ConvertTo-Json -Depth 20 -Compress)

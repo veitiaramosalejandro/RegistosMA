@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Recording_AudioListening.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Recording_AudioListening.ps1')
 . (Join-Path $PSScriptRoot 'Visualization_ResizeForm.ps1')
 . (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 . (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
@@ -22,18 +27,39 @@ if(-not ('MachiningMonitor.RecordingWindow' -as [type])) {
 using System;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the recording window used by the machining monitor workflow.</summary>
  public static class RecordingWindow {
+
+  /// <summary>Gets window long for this workflow.</summary>
   [DllImport("user32.dll", EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr window,int index);
+
+  /// <summary>Sets window long for this workflow.</summary>
   [DllImport("user32.dll", EntryPoint="SetWindowLongW")] static extern int SetWindowLong(IntPtr window,int index,int value);
+
+  /// <summary>Sets window pos for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int width,int height,uint flags);
+
+  /// <summary>Shows window async for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr window,int command);
+
+  /// <summary>Performs hide child taskbar entry for this workflow.</summary>
   public static void HideChildTaskbarEntry(IntPtr child) {
    // Only the containing recording form should have a taskbar entry.
    int style=GetWindowLong(child,-20);
    SetWindowLong(child,-20,(style & ~0x00040000) | 0x00000080);
   }
-  [StructLayout(LayoutKind.Sequential)] struct ClientRect { public int Left,Top,Right,Bottom; }
+
+  /// <summary>Represents the client rect used by the machining monitor workflow.</summary>
+  [StructLayout(LayoutKind.Sequential)] struct ClientRect { 
+
+  /// <summary>Stores the left and top and right and bottom used by this component.</summary>
+  public int Left,Top,Right,Bottom; }
+
+  /// <summary>Gets client rect for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window,out ClientRect rect);
+
+  /// <summary>Performs resize async for this workflow.</summary>
   public static void ResizeAsync(IntPtr child,int width,int height,bool restore) {
    if(child==IntPtr.Zero || width<=0 || height<=0) return;
    // Never wait for SDL's event thread while Windows minimizes/restores the form.
@@ -48,15 +74,26 @@ namespace MachiningMonitor {
 }
 
 # Resize the embedded native visualization to fit the recording host panel.
+
+<#
+.SYNOPSIS
+Updates recording visualization layout for the v366 recording compatibility workflow.
+#>
 function Update-RecordingVisualizationLayout {
     param([switch]$Restore)
     $u=$script:RecordingUi
+    if($u.LanguageLabel){$u.LanguageLabel.Text=Get-LocalizedUiText 'Idioma / Language'}
     if(-not $u -or $u.Form.IsDisposed -or $u.Form.WindowState -eq 'Minimized' -or $u.VideoHandle -eq [IntPtr]::Zero){return}
     if($u.Mode.DroppedDown){return}
     [MachiningMonitor.RecordingWindow]::ResizeAsync($u.VideoHandle,$u.VideoHost.ClientSize.Width,$u.VideoHost.ClientSize.Height,($Restore.IsPresent -and -not $u.ResizeNoticeActive))
 }
 
 # Reparent the external player window into the recording form's video panel.
+
+<#
+.SYNOPSIS
+Handles recording visualization for the v366 recording compatibility workflow.
+#>
 function Embed-RecordingVisualization {
     param([IntPtr]$Child)
     $u=$script:RecordingUi
@@ -68,6 +105,11 @@ function Embed-RecordingVisualization {
 }
 
 # Warn the operator before closing a window that is still recording.
+
+<#
+.SYNOPSIS
+Displays recording close warning for the v366 recording compatibility workflow.
+#>
 function Show-RecordingCloseWarning {
     param($Owner)
     [void][Windows.Forms.MessageBox]::Show($Owner,
@@ -76,6 +118,11 @@ function Show-RecordingCloseWarning {
 }
 
 # Refresh the recording form's labels and controls after a language change.
+
+<#
+.SYNOPSIS
+Updates recording form language for the v366 recording compatibility workflow.
+#>
 function Update-RecordingFormLanguage {
     $u=$script:RecordingUi
     $u.Form.Text=Get-QualityText 'Machining Monitor - Session recording' 'Machining Monitor - Gravação de sessões'
@@ -104,10 +151,16 @@ function Update-RecordingFormLanguage {
     [void]$u.Mode.Items.Add((Get-QualityText 'Camera only' 'Apenas câmara'))
     $u.Mode.SelectedIndex=[Math]::Max(0,$index)
     if($u.ActiveView.Parent.Tag){Set-RecordingControlsLayout $u.ActiveView.Parent}
+    Update-FormActionTooltipLanguage $u.Form
 }
 
 # Re-enumerate DirectShow audio capture devices and preserve the selected hardware identifier when possible.
 # Detection failure leaves the existing list intact; an empty initial list can still be rescanned from the dialog.
+
+<#
+.SYNOPSIS
+Updates recording audio devices for the v366 recording compatibility workflow.
+#>
 function Update-RecordingAudioDevices {
     param($Dialog)
     $state=$Dialog.Tag
@@ -135,6 +188,11 @@ function Update-RecordingAudioDevices {
     finally{$state.Detect.Enabled=$true;$Dialog.UseWaitCursor=$false}
 }
 # Match playback settings: TopLeft labels begin four pixels below their field top, aligning the visible text.
+
+<#
+.SYNOPSIS
+Sets recording settings text layout for the v366 recording compatibility workflow.
+#>
 function Set-RecordingSettingsTextLayout {
     param($Dialog)
     $state=$Dialog.Tag
@@ -152,6 +210,11 @@ function Set-RecordingSettingsTextLayout {
 . (Join-Path $PSScriptRoot 'Recording_AudioSettings.ps1')
 
 # Build the recording window, event list, visualization host and interaction handlers.
+
+<#
+.SYNOPSIS
+Creates recording form for the v366 recording compatibility workflow.
+#>
 function New-RecordingForm {
     param([string]$FFmpeg,[switch]$NoWait)
     Initialize-QualityClock
@@ -208,6 +271,7 @@ function New-RecordingForm {
     $bottom.Tag=@{ShowVideo=$showVideo;ShowCharts=$showCharts;Viewport=$viewport;ContextButton=$contextButton;TimerButton=$timerButton;SchedulesButton=$schedulesButton;Mode=$mode;Settings=$settings;ActiveView=$activeView;ViewStatus=$viewStatus;Start=$start;Stop=$stop;Event=$event;Status=$status;List=$list;ResizeStatus=$resizeStatus}
     $bottom.Add_ClientSizeChanged({Set-RecordingControlsLayout $this})
     Set-RecordingControlsLayout $bottom
+    $script:RecordingUi.LanguageLabel=$header.LanguageLabel
     $script:RecordingUi.PathLabel=$header.PathLabel
     $script:RecordingUi.ChooseFolder=$header.ChooseFolder
     $header.ChooseFolder.Add_Click({
@@ -235,6 +299,7 @@ function New-RecordingForm {
     })
     $applyLanguage.Add_Click({
         $script:UiLanguage=$(if($script:RecordingUi.Language.SelectedIndex -eq 0){'pt'}else{'en'})
+        Set-UiCulture
         Save-ConfigValues $script:UiConfigPath @{Language=$script:UiLanguage}
         Update-RecordingFormLanguage
         if($script:RecordingUi.Running){ $script:RecordingUi.LanguageChanged=$true }
@@ -297,15 +362,25 @@ function New-RecordingForm {
 }
 
 # Wait for a start request while allowing the recording form to process UI events.
+
+<#
+.SYNOPSIS
+Waits for recording form start for the v366 recording compatibility workflow.
+#>
 function Wait-RecordingFormStart {
     $u=$script:RecordingUi; $f=$u.Form
     while(-not $u.Ready -and -not $f.IsDisposed) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 40 }
-    if($f.IsDisposed) { throw [OperationCanceledException]::new('Recording cancelled.') }
+    if($f.IsDisposed) { throw [OperationCanceledException]::new((Get-LocalizedUiText 'Recording cancelled.')) }
     $u.List.Items.Clear()
     $u.Start.Enabled=$false; $u.Mode.Enabled=$false; $u.Settings.Enabled=$false; $u.ContextButton.Enabled=$false
 }
 
 # Return controls to their ready state after a recording finishes or a start is cancelled.
+
+<#
+.SYNOPSIS
+Resets recording form for the v366 recording compatibility workflow.
+#>
 function Reset-RecordingForm {
     $script:captureSyncPlan=$null
     $u=$script:RecordingUi
@@ -324,6 +399,11 @@ function Reset-RecordingForm {
 }
 
 # Ask the operator to confirm stopping the current recording.
+
+<#
+.SYNOPSIS
+Confirms stop recording for the v366 recording compatibility workflow.
+#>
 function Confirm-StopRecording {
     param($Owner)
     return ([Windows.Forms.MessageBox]::Show($Owner,
@@ -331,6 +411,11 @@ function Confirm-StopRecording {
         (Get-QualityText 'Stop recording' 'Parar gravação'),'YesNo','Question','Button2') -eq 'Yes')
 }
 # Convert a confirmed UI stop request into the capture controller's stop signal.
+
+<#
+.SYNOPSIS
+Requests form recording stop for the v366 recording compatibility workflow.
+#>
 function Request-FormRecordingStop {
     param($Owner)
     $u=$script:RecordingUi
@@ -343,6 +428,11 @@ function Request-FormRecordingStop {
 }
 
 # Persist the current recording metadata, including elapsed time and completed context.
+
+<#
+.SYNOPSIS
+Persists base recording metadata for the v366 recording compatibility workflow.
+#>
 function Save-BaseRecordingMetadata {
     if(-not $outputPath -or -not $metadata) { return }
     $actualDuration=Get-RecordedSessionSeconds $outputPath
@@ -381,6 +471,11 @@ function Save-BaseRecordingMetadata {
 }
 
 # Offer audio-only recording through the graphical interface if camera validation fails.
+
+<#
+.SYNOPSIS
+Confirms recording audio fallback for the v366 recording compatibility workflow.
+#>
 function Confirm-RecordingAudioFallback {
     return ([Windows.Forms.MessageBox]::Show($script:RecordingUi.Form,
         (Get-QualityText 'Camera unavailable. Record audio only?' 'Câmara indisponível. Gravar apenas áudio?'),

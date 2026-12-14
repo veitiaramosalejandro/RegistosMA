@@ -1,17 +1,36 @@
-﻿# Read the actual video track duration, rather than container/audio length or
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+# Read the actual video track duration, rather than container/audio length or
 # elapsed startup/finalization time. Only headers are read; large mdat/data blocks
 # are skipped. Existing recording metadata is never rewritten by the browser.
 if(-not ('MachiningMonitor.MediaDuration161' -as [type])){
-Add-Type -TypeDefinition @'
+Import-PlaybackType -TypeName 'MachiningMonitor.MediaDuration161' -TypeDefinition @'
 using System;
 using System.IO;
 using System.Text;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the media duration161 used by the machining monitor workflow.</summary>
  public static class MediaDuration161 {
-  struct Box {public string Type;public long Data,End;}
+
+  /// <summary>Represents the box used by the machining monitor workflow.</summary>
+  struct Box {
+
+  /// <summary>Stores the type used by this component.</summary>
+  public string Type;
+
+  /// <summary>Stores the data and end used by this component.</summary>
+  public long Data,End;}
+
+  /// <summary>Performs u32 for this workflow.</summary>
   static uint U32(BinaryReader r) {byte[] b=r.ReadBytes(4);if(b.Length!=4)throw new EndOfStreamException();return ((uint)b[0]<<24)|((uint)b[1]<<16)|((uint)b[2]<<8)|b[3];}
+
+  /// <summary>Performs u64 for this workflow.</summary>
   static ulong U64(BinaryReader r) {return ((ulong)U32(r)<<32)|U32(r);}
+
+  /// <summary>Performs text for this workflow.</summary>
   static string Text(BinaryReader r,int n) {byte[] b=r.ReadBytes(n);if(b.Length!=n)throw new EndOfStreamException();return Encoding.ASCII.GetString(b);}
+
+  /// <summary>Performs next for this workflow.</summary>
   static bool Next(BinaryReader r,long limit,out Box box) {
    box=new Box();long start=r.BaseStream.Position;if(limit-start<8)return false;
    ulong size=U32(r);string type=Text(r,4);if(size==1)size=U64(r);
@@ -19,6 +38,8 @@ namespace MachiningMonitor {
    if(size>(ulong)(limit-start) || size<(ulong)(r.BaseStream.Position-start))return false;
    box.Type=type;box.Data=r.BaseStream.Position;box.End=start+(long)size;return box.End>start;
   }
+
+  /// <summary>Performs media for this workflow.</summary>
   static double Media(BinaryReader r,long end,bool video) {
    string handler=null;double seconds=-1;Box box;
    while(Next(r,end,out box)) {
@@ -34,18 +55,24 @@ namespace MachiningMonitor {
    }
    return handler==(video?"vide":"soun")?seconds:-1;
   }
+
+  /// <summary>Performs track for this workflow.</summary>
   static double Track(BinaryReader r,long end,bool video) {
    Box box;while(Next(r,end,out box)){
     if(box.Type=="mdia"){double seconds=Media(r,box.End,video);if(seconds>=0)return seconds;}
     r.BaseStream.Position=box.End;
    }return -1;
   }
+
+  /// <summary>Performs movie for this workflow.</summary>
   static double Movie(BinaryReader r,long end,bool video) {
    Box box;while(Next(r,end,out box)){
     if(box.Type=="trak"){double seconds=Track(r,box.End,video);if(seconds>=0)return seconds;}
     r.BaseStream.Position=box.End;
    }return -1;
   }
+
+  /// <summary>Performs wav for this workflow.</summary>
   static double Wav(BinaryReader r) {
    string riff=Text(r,4);if(riff!="RIFF" && riff!="RF64")return -1;
    r.ReadUInt32();if(Text(r,4)!="WAVE")return -1;
@@ -62,6 +89,8 @@ namespace MachiningMonitor {
     long next=start+size+(size%2);if(next<=start || next>r.BaseStream.Length)break;r.BaseStream.Position=next;
    }return found && rate>0?(double)data/rate:-1;
   }
+
+  /// <summary>Reads the operation for this workflow.</summary>
   public static double Read(string path,bool video) {
    try {
     using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
@@ -80,6 +109,11 @@ namespace MachiningMonitor {
 '@
 }
 if(-not $script:RecordedDurationCache){$script:RecordedDurationCache=@{}}
+
+<#
+.SYNOPSIS
+Returns recorded file seconds for the v366 recording compatibility workflow.
+#>
 function Get-RecordedFileSeconds {
     param($File,[bool]$Video=$true)
     try {
@@ -94,6 +128,11 @@ function Get-RecordedFileSeconds {
         return $seconds
     }catch{return $null}
 }
+
+<#
+.SYNOPSIS
+Returns recorded files seconds for the v366 recording compatibility workflow.
+#>
 function Get-RecordedFilesSeconds {
     param([object[]]$Files,[bool]$Video=$true)
     if(-not $Files.Count){return $null}
@@ -101,6 +140,11 @@ function Get-RecordedFilesSeconds {
     foreach($file in $Files){$seconds=Get-RecordedFileSeconds $file $Video;if($null -eq $seconds){return $null};$total+=$seconds}
     return $total
 }
+
+<#
+.SYNOPSIS
+Returns recorded session seconds for the v366 recording compatibility workflow.
+#>
 function Get-RecordedSessionSeconds {
     param([string]$Folder)
     try{
@@ -110,4 +154,25 @@ function Get-RecordedSessionSeconds {
         $audio=@($files|Where-Object {$_.Name -match '^audio(?:_\d+)?\.wav$'})
         return Get-RecordedFilesSeconds $audio $false
     }catch{return $null}
+}
+
+# Service recordings from version 57 have an execution-end playback boundary.
+# The original media remains intact for diagnostics; the player uses this limit.
+
+<#
+.SYNOPSIS
+Returns service recording duration seconds for the v366 recording compatibility workflow.
+#>
+function Get-ServiceRecordingDurationSeconds {
+    param([string]$Folder)
+    try {
+        $path=Join-Path $Folder 'metadata.json'
+        if(-not (Test-Path -LiteralPath $path -PathType Leaf)){return $null}
+        $metadata=Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        if([int]$metadata.RecordingServiceVersion -lt 57 -or $metadata.RecordingState -notin @('completed','aborted') -or -not $metadata.DriverEndedAtUtc){return $null}
+        $seconds=0.0
+        if(-not [double]::TryParse([string]$metadata.DurationSeconds,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$seconds)){return $null}
+        if($seconds -lt 0 -or [double]::IsNaN($seconds) -or [double]::IsInfinity($seconds)){return $null}
+        return $seconds
+    } catch { return $null }
 }

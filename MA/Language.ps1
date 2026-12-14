@@ -9,6 +9,11 @@ Comments describe the existing behavior; executable statements are unchanged.
 #Requires -Version 5.1
 param([switch]$ChooseLanguage, [switch]$ChooseRecording, [switch]$StopMessage,
     [switch]$RecordingFinished, [switch]$RecordingAlreadyRunning, [switch]$ContinueOnly)
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+
 
 $script:UiConfigPath = Join-Path $PSScriptRoot 'config.json'
 $script:UiLanguage = 'pt'
@@ -137,7 +142,7 @@ $script:UiTranslations = [ordered]@{
     'Machine' = 'Máquina'
     'Operator' = 'Operador'
     'Mould' = 'Molde'
-    'Work' = 'Programa'
+    'Work' = 'Trabalho'
     'Program' = 'Programa'
     'Usage time at program start [hh:mm:ss]' = 'Tempo de uso no início do programa [hh:mm:ss]'
     'Operation' = 'Operação'
@@ -223,10 +228,18 @@ $script:UiTranslations = [ordered]@{
 }
 
 # Translate known interface strings using the selected language dictionary.
+
+<#
+.SYNOPSIS
+Returns ui text for the v366 recording compatibility workflow.
+#>
 function Get-UiText {
     param([AllowEmptyString()][string]$Text)
-    # Normalize existing Portuguese messages before choosing the output language.
-    $keys = @($script:UiTranslations.Keys | Sort-Object Length -Descending)
+    $exact = Get-LocalizedUiText $Text
+    if ($script:UiTextCatalog.ContainsKey($Text)) { return $exact }
+    # Compatibility for older dynamically assembled console messages.
+    if (-not $script:UiTranslationKeys) { $script:UiTranslationKeys = @($script:UiTranslations.Keys | Sort-Object Length -Descending) }
+    $keys = $script:UiTranslationKeys
     foreach ($key in $keys) { $Text = $Text.Replace($script:UiTranslations[$key], $key) }
     if ($script:UiLanguage -eq 'pt') {
         foreach ($key in $keys) { $Text = $Text.Replace($key, $script:UiTranslations[$key]) }
@@ -235,14 +248,25 @@ function Get-UiText {
 }
 
 # Apply the selected language's formatting culture to the current execution context.
+
+<#
+.SYNOPSIS
+Sets ui culture for the v366 recording compatibility workflow.
+#>
 function Set-UiCulture {
     $name = 'pt-PT'
     if ($script:UiLanguage -eq 'en') { $name = 'en-GB' }
     [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo($name)
+    [Threading.Thread]::CurrentThread.CurrentUICulture = [Globalization.CultureInfo]::GetCultureInfo($name)
 }
 Set-UiCulture
 
 # Translate console output before forwarding it to PowerShell's original Write-Host command.
+
+<#
+.SYNOPSIS
+Writes host for the v366 recording compatibility workflow.
+#>
 function Write-Host {
     param([Parameter(Position=0)][object]$Object, [switch]$NoNewline,
         [ConsoleColor]$ForegroundColor, [ConsoleColor]$BackgroundColor)
@@ -250,17 +274,32 @@ function Write-Host {
     Microsoft.PowerShell.Utility\Write-Host @PSBoundParameters
 }
 # Translate warning text before forwarding it to PowerShell's warning stream.
+
+<#
+.SYNOPSIS
+Writes warning for the v366 recording compatibility workflow.
+#>
 function Write-Warning {
     param([Parameter(Position=0)][string]$Message)
     Microsoft.PowerShell.Utility\Write-Warning (Get-UiText $Message)
 }
 # Translate the input prompt before calling PowerShell's original Read-Host command.
+
+<#
+.SYNOPSIS
+Reads host for the v366 recording compatibility workflow.
+#>
 function Read-Host {
     param([Parameter(Position=0)][string]$Prompt)
     Microsoft.PowerShell.Utility\Read-Host -Prompt (Get-UiText $Prompt)
 }
 
 # Format UI preference JSON for readable storage.
+
+<#
+.SYNOPSIS
+Formats ui json for the v366 recording compatibility workflow.
+#>
 function Format-UiJson {
     param (
         [Parameter(Mandatory = $true)]
@@ -370,11 +409,16 @@ function Format-UiJson {
 }
 
 # Load or request the preferred interface language and apply it.
+
+<#
+.SYNOPSIS
+Selects ui language for the v366 recording compatibility workflow.
+#>
 function Select-UiLanguage {
     $default = '2'
     if ($script:UiLanguage -eq 'en') { $default = '1' }
     do {
-        $choice = Microsoft.PowerShell.Utility\Read-Host "Language / Idioma: 1 - English; 2 - Português [Enter = $default]"
+        $choice = Microsoft.PowerShell.Utility\Read-Host (Get-LocalizedUiText 'Language / Idioma: 1 - English; 2 - Português [Enter = {0}]' -Values @(($default)))
         if ([string]::IsNullOrWhiteSpace($choice)) { $choice = $default }
     } while ($choice -notin @('1','2'))
     $script:UiLanguage = 'pt'
@@ -383,7 +427,7 @@ function Select-UiLanguage {
     $config = [pscustomobject]@{}
     if (Test-Path -LiteralPath $script:UiConfigPath) {
         $config = Get-Content -LiteralPath $script:UiConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw 'Invalid config.json / config.json inválido.' }
+        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw (Get-LocalizedUiText 'Invalid config.json / config.json inválido.') }
     }
     $config | Add-Member NoteProperty Language $script:UiLanguage -Force
     [IO.File]::WriteAllText($script:UiConfigPath, (Format-UiJson ($config | ConvertTo-Json -Depth 20 -Compress)) + [Environment]::NewLine,
@@ -392,6 +436,11 @@ function Select-UiLanguage {
 }
 
 # Adjust console dimensions for the interactive workflow.
+
+<#
+.SYNOPSIS
+Sets console height for the v366 recording compatibility workflow.
+#>
 function Set-ConsoleHeight {
     $consoleUi = $Host.UI.RawUI
     $window = $consoleUi.WindowSize
@@ -415,6 +464,11 @@ if ($ChooseLanguage) {
     if ($script:UiLanguage -eq 'en') { exit 1 }; exit 2
 }
 # Read a recording-selection choice from the console.
+
+<#
+.SYNOPSIS
+Reads recording choice for the v366 recording compatibility workflow.
+#>
 function Read-RecordingChoice {
     $max = [int]$env:COUNT
     while ($true) {
@@ -449,16 +503,21 @@ if ($StopMessage) {
 }
 if ($RecordingFinished -or $RecordingAlreadyRunning -or $ContinueOnly) {
     if ($RecordingAlreadyRunning) {
-        Write-Host 'A recording is already running, or an old state file remains.'
-        Write-Host 'If you are sure no recording is running, delete recording.pid.'
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'A recording is already running, or an old state file remains.')
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'If you are sure no recording is running, delete recording.pid.')
     }
-    elseif ($RecordingFinished) { Write-Host 'Recording finished.' }
-    Write-Host 'Press any key to continue...' -NoNewline
+    elseif ($RecordingFinished) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Recording finished.') }
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Press any key to continue...') -NoNewline
     [void][Console]::ReadKey($true)
     Write-Host ''
 }
 
 # Position the console window near the center of the screen.
+
+<#
+.SYNOPSIS
+Handles console window for the v366 recording compatibility workflow.
+#>
 function Center-ConsoleWindow {
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
@@ -467,12 +526,27 @@ function Center-ConsoleWindow {
 using System;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+    /// <summary>Represents the console position used by the machining monitor workflow.</summary>
     public static class ConsolePosition {
+
+        /// <summary>Represents the rect used by the machining monitor workflow.</summary>
         [StructLayout(LayoutKind.Sequential)]
-        public struct Rect { public int Left, Top, Right, Bottom; }
+        public struct Rect { 
+
+        /// <summary>Stores the left and top and right and bottom used by this component.</summary>
+        public int Left, Top, Right, Bottom; }
+
+        /// <summary>Gets console window for this workflow.</summary>
         [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+
+        /// <summary>Checks whether window visible for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+
+        /// <summary>Gets window rect for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+
+        /// <summary>Sets window pos for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
     }
 }
@@ -493,6 +567,11 @@ namespace MachiningMonitor {
 }
 
 # Apply the console font size used by the application.
+
+<#
+.SYNOPSIS
+Sets console font size for the v366 recording compatibility workflow.
+#>
 function Set-ConsoleFontSize {
     if (-not ('MachiningMonitor.ConsoleFont' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -500,15 +579,42 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+    /// <summary>Represents the console font used by the machining monitor workflow.</summary>
     public static class ConsoleFont {
-        [StructLayout(LayoutKind.Sequential)] public struct Coord { public short X, Y; }
+
+        /// <summary>Represents the coord used by the machining monitor workflow.</summary>
+        [StructLayout(LayoutKind.Sequential)] public struct Coord { 
+
+        /// <summary>Stores the x and y used by this component.</summary>
+        public short X, Y; }
+
+        /// <summary>Represents the font info used by the machining monitor workflow.</summary>
         [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct FontInfo {
-            public uint Size, Index; public Coord Cell; public uint Family, Weight;
+
+            /// <summary>Stores the size and index used by this component.</summary>
+            public uint Size, Index; 
+
+            /// <summary>Stores the cell used by this component.</summary>
+            public Coord Cell; 
+
+            /// <summary>Stores the family and weight used by this component.</summary>
+            public uint Family, Weight;
+
+            /// <summary>Stores the face used by this component.</summary>
             [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string Face;
         }
+
+        /// <summary>Gets std handle for this workflow.</summary>
         [DllImport("kernel32.dll", SetLastError=true)] private static extern IntPtr GetStdHandle(int handle);
+
+        /// <summary>Gets current console font ex for this workflow.</summary>
         [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] private static extern bool GetCurrentConsoleFontEx(IntPtr output, bool maximum, ref FontInfo font);
+
+        /// <summary>Sets current console font ex for this workflow.</summary>
         [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] private static extern bool SetCurrentConsoleFontEx(IntPtr output, bool maximum, ref FontInfo font);
+
+        /// <summary>Sets height for this workflow.</summary>
         public static void SetHeight(short height) {
             IntPtr output = GetStdHandle(-11);
             FontInfo font = new FontInfo(); font.Size = (uint)Marshal.SizeOf(typeof(FontInfo));

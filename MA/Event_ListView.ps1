@@ -1,19 +1,43 @@
-﻿# Reconcile native event-list scroll ranges after Windows finishes a resize.
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+# Reconcile native event-list scroll ranges after Windows finishes a resize.
+
+<#
+.SYNOPSIS
+Initializes event list scroll helper for the v366 recording compatibility workflow.
+#>
 function Initialize-EventListScrollHelper {
     if('MachiningMonitor.EventListScroll' -as [type]){return}
-    Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
+    Import-PlaybackType -TypeName 'MachiningMonitor.EventListScroll' -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the stable event list view used by the machining monitor workflow.</summary>
  public sealed class StableEventListView : ListView {
+
+  /// <summary>Stores the queued used by this component.</summary>
   private bool queued;
+
+  /// <summary>Stores the repairing used by this component.</summary>
   private bool repairing;
+
+  /// <summary>Stores the reveal selection after resize used by this component.</summary>
   private bool revealSelectionAfterResize;
+
+  /// <summary>Stores the recreating for scroll used by this component.</summary>
   private bool recreatingForScroll;
+
+  /// <summary>Stores the previously scrollable used by this component.</summary>
   private bool previouslyScrollable;
+
+  /// <summary>Gets style for this workflow.</summary>
   [DllImport("user32.dll",EntryPoint="GetWindowLongW")] private static extern int GetStyle(IntPtr h,int index);
+
+  /// <summary>Gets the has vertical scroll.</summary>
   private bool HasVerticalScroll {get{return IsHandleCreated && (GetStyle(Handle,-16)&0x200000)!=0;}}
+
+  /// <summary>Performs reset vanished vertical scroll for this workflow.</summary>
   private void ResetVanishedVerticalScroll() {
    bool current=HasVerticalScroll;
    if(previouslyScrollable && !current && Items.Count>0) {
@@ -32,7 +56,11 @@ namespace MachiningMonitor {
    }
    previouslyScrollable=current;
   }
+
+  /// <summary>Stores the settle timer used by this component.</summary>
   private readonly Timer settleTimer;
+
+  /// <summary>Initializes the stable event list view instance.</summary>
   public StableEventListView() {
    DoubleBuffered=true;
    SetStyle(ControlStyles.ResizeRedraw,true);
@@ -47,6 +75,8 @@ namespace MachiningMonitor {
     }
    };
   }
+
+  /// <summary>Performs queue row refresh for this workflow.</summary>
   public void QueueRowRefresh() {
    if(IsDisposed || Disposing || !IsHandleCreated || recreatingForScroll) return;
    if(settleTimer!=null){settleTimer.Stop();settleTimer.Start();}
@@ -57,6 +87,8 @@ namespace MachiningMonitor {
     if(!IsDisposed && !Disposing && IsHandleCreated) RepairVisibleRows();
    }));
   }
+
+  /// <summary>Performs repair visible rows for this workflow.</summary>
   public void RepairVisibleRows() {
    if(repairing || IsDisposed || Disposing || !IsHandleCreated || !Visible) return;
    repairing=true;
@@ -68,22 +100,45 @@ namespace MachiningMonitor {
     Update();
    } finally {repairing=false;}
   }
+
+  /// <summary>Performs on client size changed for this workflow.</summary>
   protected override void OnClientSizeChanged(EventArgs e) {revealSelectionAfterResize=true;if(HasVerticalScroll)previouslyScrollable=true;base.OnClientSizeChanged(e);QueueRowRefresh();}
+
+  /// <summary>Performs on visible changed for this workflow.</summary>
   protected override void OnVisibleChanged(EventArgs e) {base.OnVisibleChanged(e);if(Visible)QueueRowRefresh();}
+
+  /// <summary>Performs on handle created for this workflow.</summary>
   protected override void OnHandleCreated(EventArgs e) {base.OnHandleCreated(e);QueueRowRefresh();}
+
+  /// <summary>Releases resources owned by this instance.</summary>
   protected override void Dispose(bool disposing) {
    if(disposing && settleTimer!=null){settleTimer.Stop();settleTimer.Dispose();}
    base.Dispose(disposing);
   }
  }
 
+ /// <summary>Represents the event list scroll used by the machining monitor workflow.</summary>
  public static class EventListScroll {
+
+  /// <summary>Sends message for this workflow.</summary>
   [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,IntPtr l);
+
+  /// <summary>Gets scroll pos for this workflow.</summary>
   [DllImport("user32.dll")] static extern int GetScrollPos(IntPtr h,int bar);
+
+  /// <summary>Shows scroll bar for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool ShowScrollBar(IntPtr h,int bar,bool show);
+
+  /// <summary>Gets window long for this workflow.</summary>
   [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr h,int index);
+
+  /// <summary>Performs redraw window for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h,IntPtr rect,IntPtr region,uint flags);
+
+  /// <summary>Performs horizontal visible for this workflow.</summary>
   public static bool HorizontalVisible(ListView list) {return (GetWindowLong(list.Handle,-16)&0x100000)!=0;}
+
+  /// <summary>Performs refresh for this workflow.</summary>
   public static void Refresh(ListView list,int width) {
    if(list.IsDisposed || !list.IsHandleCreated || list.Columns.Count==0) return;
    int last=list.Columns.Count-1;
@@ -115,6 +170,11 @@ namespace MachiningMonitor {
 '@
 }
 # Version 204. Coalesce redraws until the layout/scroll ranges have settled.
+
+<#
+.SYNOPSIS
+Requests event column fit for the v366 recording compatibility workflow.
+#>
 function Request-EventColumnFit {
     param($List)
     if(-not $List -or $List.IsDisposed -or -not $List.IsHandleCreated){return}

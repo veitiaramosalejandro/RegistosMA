@@ -1,7 +1,17 @@
-﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 #Requires -Version 5.1
 # Per-block offsets are applied to a bounded PCM stream of the original WAVs.
 # Only the table and small temporary analysis windows are written to disk.
+
+<#
+.SYNOPSIS
+Returns alignment signature for the v366 recording compatibility workflow.
+#>
 function Get-AlignmentSignature {
     param([string]$Folder)
     $files=@(Get-RecordingFiles $Folder 'video' 'mp4')+@(Get-RecordingFiles $Folder 'audio' 'wav')
@@ -10,6 +20,11 @@ function Get-AlignmentSignature {
     $sha=[Security.Cryptography.SHA256]::Create()
     try{return ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($text)))).Replace('-','')}finally{$sha.Dispose()}
 }
+
+<#
+.SYNOPSIS
+Displays alignment analysis for the v366 recording compatibility workflow.
+#>
 function Show-AlignmentAnalysis {
     param($Owner,$Settings,[int]$SeedMs=0,[double]$ReferenceSeconds=0)
     $job=Join-Path ([IO.Path]::GetTempPath()) ('ma-align-'+[guid]::NewGuid().ToString('N'))
@@ -51,7 +66,7 @@ function Show-AlignmentAnalysis {
         $timer.Start();[void]$form.ShowDialog($Owner)
         if(-not $form.Tag.Success){[void][Windows.Forms.MessageBox]::Show($Owner,$form.Tag.Message,$form.Text);return $false}
         $m=Read-AlignmentManifest $request.Folder
-        if($null -eq $m){throw 'O resultado da análise não pôde ser validado. / Analysis result could not be validated.'}
+        if($null -eq $m){throw (Get-LocalizedUiText 'O resultado da análise não pôde ser validado. / Analysis result could not be validated.')}
         Show-AlignmentReport $Owner $m
         return $true
     }finally{
@@ -62,6 +77,11 @@ function Show-AlignmentAnalysis {
         [IO.Directory]::Delete($job)
     }
 }
+
+<#
+.SYNOPSIS
+Displays alignment report for the v366 recording compatibility workflow.
+#>
 function Show-AlignmentReport {
     param($Owner,$Manifest)
     $d=New-Object Windows.Forms.Form
@@ -88,6 +108,11 @@ function Show-AlignmentReport {
         $d.Controls.AddRange(@($note,$text,$close));$d.AcceptButton=$close;$d.ActiveControl=$close;[void]$d.ShowDialog($Owner)
     }finally{$d.Dispose()}
 }
+
+<#
+.SYNOPSIS
+Reads alignment manifest for the v366 recording compatibility workflow.
+#>
 function Read-AlignmentManifest {
     param([string]$Folder)
     $path=Join-Path $Folder 'audio_alignment.json'
@@ -105,6 +130,11 @@ function Read-AlignmentManifest {
         return $m
     }catch{return $null}
 }
+
+<#
+.SYNOPSIS
+Sets alignment playback list for the v366 recording compatibility workflow.
+#>
 function Set-AlignmentPlaybackList {
     param([string]$Folder,[string]$RawList,[string]$EffectiveList,[bool]$Enabled)
     $m=$null;if($Enabled){$m=Read-AlignmentManifest $Folder;if($null -eq $m){throw (Get-QualityText 'Alignment is missing or outdated. Analyse again.' 'O alinhamento não existe ou está desatualizado. Analise novamente.')}}
@@ -112,16 +142,26 @@ function Set-AlignmentPlaybackList {
     $sidecar=$EffectiveList+'.alignment.json'
     if($null -eq $m){if([IO.File]::Exists($sidecar)){[IO.File]::Delete($sidecar)};return}
     $files=@(Get-RecordingFiles $Folder 'audio' 'wav');$times=@(Get-AlignmentBlocks $RawList)
-    if($files.Count -ne $times.Count){throw 'Lista de blocos de áudio inconsistente. / Audio block list is inconsistent.'}
+    if($files.Count -ne $times.Count){throw (Get-LocalizedUiText 'Lista de blocos de áudio inconsistente. / Audio block list is inconsistent.')}
     $entries=@();for($i=0;$i -lt $files.Count;$i++){$entries+=[pscustomobject]@{Path=$files[$i].FullName;Duration=$times[$i].Duration}}
     Initialize-AlignmentStreamType
     foreach($file in $files){$null=[MachiningMonitor.AlignmentWave235]::Read($file.FullName)}
     $plan=@{Folder=$Folder;Signature=$m.Signature;Files=$entries;Blocks=@($m.Blocks | Select-Object Start,Duration,OffsetMs)}
     [IO.File]::WriteAllText($sidecar,($plan | ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($false)))
 }
+
+<#
+.SYNOPSIS
+Initializes alignment stream type for the v366 recording compatibility workflow.
+#>
 function Initialize-AlignmentStreamType {
     if(-not ('MachiningMonitor.AlignmentAudioStream235' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'Audio_Alignment_Stream.cs')}
 }
+
+<#
+.SYNOPSIS
+Returns alignment input arguments for the v366 recording compatibility workflow.
+#>
 function Get-AlignmentInputArguments {
     param([string]$List)
     $path=$List+'.alignment.json'
@@ -131,6 +171,11 @@ function Get-AlignmentInputArguments {
     $wave=[MachiningMonitor.AlignmentWave235]::Read([string]$plan.Files[0].Path)
     return @('-f',$wave.Format,'-ar',[string]$wave.Rate,'-ac',[string]$wave.Channels,'-i',('ma-alignment:'+$path+'|0'))
 }
+
+<#
+.SYNOPSIS
+Creates alignment process inputs for the v366 recording compatibility workflow.
+#>
 function New-AlignmentProcessInputs {
     param([string[]]$Items)
     $result=@($Items);$streams=@()
@@ -139,9 +184,9 @@ function New-AlignmentProcessInputs {
             if($result[$i-1] -ne '-i' -or -not $result[$i].StartsWith('ma-alignment:')){continue}
             Initialize-AlignmentStreamType
             $parts=$result[$i].Substring(13).Split('|')
-            if($parts.Count -ne 2){throw 'Invalid alignment stream reference'}
+            if($parts.Count -ne 2){throw (Get-LocalizedUiText 'Invalid alignment stream reference')}
             $plan=ConvertFrom-Json ([IO.File]::ReadAllText($parts[0]))
-            if($plan.Signature -ne (Get-AlignmentSignature $plan.Folder)){throw 'O alinhamento está desatualizado. / Alignment is outdated.'}
+            if($plan.Signature -ne (Get-AlignmentSignature $plan.Folder)){throw (Get-LocalizedUiText 'O alinhamento está desatualizado. / Alignment is outdated.')}
             $start=[double]::Parse($parts[1],[Globalization.CultureInfo]::InvariantCulture)
             $stream=[MachiningMonitor.AlignmentAudioStream235]::Create([string[]]@($plan.Files | ForEach-Object {$_.Path}),[double[]]@($plan.Files | ForEach-Object {$_.Duration}),[double[]]@($plan.Blocks | ForEach-Object {$_.Start}),[double[]]@($plan.Blocks | ForEach-Object {$_.Duration}),[int[]]@($plan.Blocks | ForEach-Object {$_.OffsetMs}),$start)
             $streams+=,$stream;$result[$i]=$stream.PipePath
@@ -149,10 +194,20 @@ function New-AlignmentProcessInputs {
         return @{Items=$result;Streams=$streams}
     }catch{foreach($stream in $streams){$stream.Dispose()};throw}
 }
+
+<#
+.SYNOPSIS
+Closes alignment process inputs for the v366 recording compatibility workflow.
+#>
 function Close-AlignmentProcessInputs {
     param($Process)
     foreach($stream in @($Process.AlignmentStreams)){if($null -ne $stream){$stream.Dispose()}}
 }
+
+<#
+.SYNOPSIS
+Returns alignment blocks for the v366 recording compatibility workflow.
+#>
 function Get-AlignmentBlocks {
     param([string]$List)
     $start=0.0;$index=0
@@ -164,10 +219,20 @@ function Get-AlignmentBlocks {
         }
     }
 }
+
+<#
+.SYNOPSIS
+Validates alignment cancellation for the v366 recording compatibility workflow.
+#>
 function Test-AlignmentCancellation {
-    if($script:AlignmentCancelPath -and [IO.File]::Exists($script:AlignmentCancelPath)){throw 'Análise cancelada. / Analysis cancelled.'}
-    if($script:AlignmentParent -and $script:AlignmentParent.HasExited){throw 'A janela de origem foi fechada. / Parent window closed.'}
+    if($script:AlignmentCancelPath -and [IO.File]::Exists($script:AlignmentCancelPath)){throw (Get-LocalizedUiText 'Análise cancelada. / Analysis cancelled.')}
+    if($script:AlignmentParent -and $script:AlignmentParent.HasExited){throw (Get-LocalizedUiText 'A janela de origem foi fechada. / Parent window closed.')}
 }
+
+<#
+.SYNOPSIS
+Runs alignment encoder for the v366 recording compatibility workflow.
+#>
 function Invoke-AlignmentEncoder {
     param([string]$Executable,[string[]]$Items)
     Test-AlignmentCancellation
@@ -176,12 +241,17 @@ function Invoke-AlignmentEncoder {
         $errorTask=$p.StandardError.ReadToEndAsync();$clock=[Diagnostics.Stopwatch]::StartNew()
         while(-not $p.WaitForExit(100)){
             Test-AlignmentCancellation
-            if($clock.Elapsed.TotalMinutes -gt 15){throw 'O processamento de um bloco excedeu 15 minutos. / Block processing timed out.'}
+            if($clock.Elapsed.TotalMinutes -gt 15){throw (Get-LocalizedUiText 'O processamento de um bloco excedeu 15 minutos. / Block processing timed out.')}
         }
         $message=$errorTask.GetAwaiter().GetResult()
         if($p.ExitCode -ne 0){throw ('FFmpeg: '+$message)}
     }finally{if(-not $p.HasExited){$p.Kill();$p.WaitForExit()};Close-AlignmentProcessInputs $p;$p.Dispose()}
 }
+
+<#
+.SYNOPSIS
+Returns alignment input plan for the v366 recording compatibility workflow.
+#>
 function Get-AlignmentInputPlan {
     param([string]$List,[double]$Start)
     if([IO.File]::Exists($List+'.alignment.json')){
@@ -194,6 +264,11 @@ function Get-AlignmentInputPlan {
     $local=Get-LocalSeekInput $List $Start
     return @{Items=@('-f','concat','-safe','0','-i',$local.Path);Trim=$local.Seconds;Temp=$(if($local.Path -ne $List){$local.Path}else{$null})}
 }
+
+<#
+.SYNOPSIS
+Exports alignment audio for the v366 recording compatibility workflow.
+#>
 function Export-AlignmentAudio {
     param([string]$Executable,[string]$List,[double]$Start,[double]$Duration,[string]$Output,[int]$DelayMs=0,[switch]$Analysis,[switch]$ExternalReference,[ValidateSet('L','R')][string]$ReferenceChannel='L')
     $readStart=$Start-$DelayMs/1000.0
@@ -214,6 +289,11 @@ function Export-AlignmentAudio {
         Invoke-AlignmentEncoder $Executable (@('-nostdin','-v','error','-n')+$plan.Items+@('-map','0:a:0','-vn','-af',$filter,'-t',$length)+$codec+@($Output))
     }finally{if($plan.Temp -and [IO.File]::Exists($plan.Temp)){[IO.File]::Delete($plan.Temp)}}
 }
+
+<#
+.SYNOPSIS
+Publishes alignment status for the v366 recording compatibility workflow.
+#>
 function Publish-AlignmentStatus {
     param([string]$Text,[double]$Percent,[bool]$Done=$false,[bool]$Success=$false)
     if(-not $script:AlignmentStatusPath){return}
@@ -230,6 +310,11 @@ function Publish-AlignmentStatus {
         }
     }
 }
+
+<#
+.SYNOPSIS
+Measures alignment window for the v366 recording compatibility workflow.
+#>
 function Measure-AlignmentWindow {
     param([string]$Executable,[string]$VideoList,[string]$AudioList,[double]$At,[double]$Duration,[int]$SeedMs,[string]$Directory,[string[]]$Channels)
     $camera=Join-Path $Directory 'camera.f32';$external=Join-Path $Directory 'external.f32'
@@ -249,6 +334,11 @@ function Measure-AlignmentWindow {
     $conflict=($good.Count -gt 1 -and [Math]::Abs($good[0].OffsetMs-$good[1].OffsetMs) -gt 120)
     return [pscustomobject]@{At=$At;Duration=$Duration;Channel=$best.Channel;OffsetMs=$best.OffsetMs;Score=$best.Score;Margin=$best.Margin;Reliable=($best.Reliable -and -not $conflict);ChannelConflict=$conflict;Candidates=$candidates}
 }
+
+<#
+.SYNOPSIS
+Returns alignment scan windows for the v366 recording compatibility workflow.
+#>
 function Get-AlignmentScanWindows {
     param($Block)
     $duration=[Math]::Min(90.0,[double]$Block.Duration)
@@ -261,6 +351,11 @@ function Get-AlignmentScanWindows {
         $at=[Math]::Min($at+$step,$last)
     }
 }
+
+<#
+.SYNOPSIS
+Searches alignment block for the v366 recording compatibility workflow.
+#>
 function Search-AlignmentBlock {
     param([string]$Executable,[string]$VideoList,[string]$AudioList,$Block,[int]$SeedMs,[string]$Directory,[string[]]$Channels,[Nullable[double]]$PreferredPosition=$null,[double]$ProgressStart=0,[double]$ProgressSpan=0)
     $queue=New-Object 'System.Collections.Generic.List[object]'
@@ -314,18 +409,28 @@ function Search-AlignmentBlock {
     }
     return [pscustomobject]@{Status=$status;MeasuredMs=$measured;Reason=$reason;Samples=$samples.ToArray();ScannedFully=($covered -ge $Block.Start+$Block.Duration-0.001);CoverageEnd=$covered;FoundAt=$(if($found){$found.At}else{$null});FoundDuration=$(if($found){$found.Duration}else{$null})}
 }
+
+<#
+.SYNOPSIS
+Measures alignment reference for the v366 recording compatibility workflow.
+#>
 function Measure-AlignmentReference {
     param([string]$Executable,[string]$VideoList,[string]$AudioList,[double]$Position,$Block,[int]$SeedMs,[string]$Directory,[string[]]$Channels)
     $scan=Search-AlignmentBlock $Executable $VideoList $AudioList $Block $SeedMs $Directory $Channels -PreferredPosition $Position -ProgressStart 0 -ProgressSpan 10
     return [pscustomobject]@{Position=$Position;Status=$scan.Status;MeasuredMs=$scan.MeasuredMs;Reason=$scan.Reason;Samples=$scan.Samples;ScannedFully=$scan.ScannedFully;CoverageEnd=$scan.CoverageEnd;FoundAt=$scan.FoundAt;FoundDuration=$scan.FoundDuration}
 }
+
+<#
+.SYNOPSIS
+Runs recording alignment for the v366 recording compatibility workflow.
+#>
 function Invoke-RecordingAlignment {
     param([string]$Folder,[string]$VideoList,[string]$AudioList,[int]$SeedMs=0,[double]$ReferenceSeconds=0,[string]$Executable)
     if(-not ('MachiningMonitor.AudioAlignment234' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'Audio_Alignment.cs')}
 
     $signature=Get-AlignmentSignature $Folder
     $blocks=@(Get-AlignmentBlocks $VideoList)
-    if(-not $blocks.Count){throw 'Não existem blocos de vídeo com durações. / Video block durations missing.'}
+    if(-not $blocks.Count){throw (Get-LocalizedUiText 'Não existem blocos de vídeo com durações. / Video block durations missing.')}
     $directory=Join-Path ([IO.Path]::GetTempPath()) ('ma-analysis-'+[guid]::NewGuid().ToString('N'));[void][IO.Directory]::CreateDirectory($directory)
     $results=@();$published=$false
     try{
@@ -347,13 +452,13 @@ function Invoke-RecordingAlignment {
             $reviewPath=Join-Path $Folder 'audio_alignment_review.json'
             $diagnostic=[ordered]@{Version=238;ReferenceMode='Automatic';SearchMinMs=-10000;SearchMaxMs=10000;Reason='NoConfirmedReference';Blocks=$results}
             $diagnostic | ConvertTo-Json -Depth 14 | Set-Content -LiteralPath $reviewPath -Encoding UTF8
-            throw ('Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida. / No confirmed automatic reference was found in any block. Previous table retained.'+[Environment]::NewLine+'Diagnóstico / Diagnostic: '+$reviewPath)
+            throw ((Get-LocalizedUiText 'Não foi encontrada uma referência automática confirmada em nenhum bloco. A tabela anterior foi mantida. / No confirmed automatic reference was found in any block. Previous table retained.')+[Environment]::NewLine+(Get-LocalizedUiText 'Diagnóstico / Diagnostic: ')+$reviewPath)
         }
         $reference=$confirmed[0];$reference.Status='AutomaticReference'
         $referenceIndex=$reference.Block-1;$refScan=$scans[$referenceIndex]
         $calibration=[pscustomobject]@{Position=($refScan.FoundAt+$refScan.FoundDuration/2);Status='AutomaticReference';MeasuredMs=$reference.MeasuredMs;Reason='Confirmed';Samples=$refScan.Samples;ScannedFully=$refScan.ScannedFully;FoundAt=$refScan.FoundAt;FoundDuration=$refScan.FoundDuration}
         Test-AlignmentCancellation
-        if($signature -ne (Get-AlignmentSignature $Folder)){throw 'A gravação mudou durante a análise. / Recording changed during analysis.'}
+        if($signature -ne (Get-AlignmentSignature $Folder)){throw (Get-LocalizedUiText 'A gravação mudou durante a análise. / Recording changed during analysis.')}
         $manifest=[ordered]@{Version=2;AlgorithmVersion=238;CreatedUtc=[DateTime]::UtcNow.ToString('o');Signature=$signature;ReferenceMode='Automatic';ReferenceBlock=$reference.Block;ReferenceSeconds=$calibration.Position;ReferenceOffsetMs=$reference.OffsetMs;ReferenceCalibration=$calibration;SearchMinMs=-10000;SearchMaxMs=10000;BiasMs=0;HasUnresolvedBlocks=(@($results | Where-Object {$null -eq $_.MeasuredMs}).Count -gt 0);Timeline='Playback concat durations; camera timestamps retained';Blocks=$results}
         $json=$manifest | ConvertTo-Json -Depth 10
         $temp=Join-Path $directory 'manifest.json';[IO.File]::WriteAllText($temp,$json,(New-Object Text.UTF8Encoding($false)))

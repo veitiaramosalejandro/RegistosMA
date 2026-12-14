@@ -1,6 +1,7 @@
-﻿Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 if(-not ('MachiningMonitor.MediaResizeForm' -as [type])){
-Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
+Import-PlaybackType -TypeName 'MachiningMonitor.MediaResizeForm' -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
 namespace MachiningMonitor {
  public class MediaResizeForm : System.Windows.Forms.Form {
   public System.Windows.Forms.Control ResizeSurface { get; set; }

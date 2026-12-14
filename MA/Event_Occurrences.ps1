@@ -1,16 +1,29 @@
-﻿# Atomic event occurrence options shared by the v315 PowerShell editor and the service contract.
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+# Atomic event occurrence options shared by the v315 PowerShell editor and the service contract.
+
+<#
+.SYNOPSIS
+Returns event occurrence options for the v366 recording compatibility workflow.
+#>
 function Get-EventOccurrenceOptions {
     @(
         [pscustomobject]@{id='ExecutionStarted';label=(Get-QualityText 'Execution started' 'Início da execução');value=1}
+        [pscustomobject]@{id='ExecutionPaused';label=(Get-QualityText 'Execution paused' 'Execução em pausa');value=4}
         [pscustomobject]@{id='ExecutionCompleted';label=(Get-QualityText 'Execution completed' 'Execução concluída');value=2}
-        [pscustomobject]@{id='ExecutionAborted';label=(Get-QualityText 'Execution aborted' 'Execução abortada');value=3}
+        [pscustomobject]@{id='EmergencyStopped';label=(Get-QualityText 'Emergency stop' 'Paragem de emergência');value=3}
         [pscustomobject]@{id='SpindleAdjusted';label=(Get-QualityText 'Spindle adjustment' 'Ajuste de rotação');value=5}
         [pscustomobject]@{id='FeedAdjusted';label=(Get-QualityText 'Feed adjustment' 'Ajuste de avanço');value=6}
         [pscustomobject]@{id='ToolChange';label=(Get-QualityText 'Tool change' 'Troca de ferramenta');value=7}
+        [pscustomobject]@{id='ToolDamaged';label=(Get-QualityText 'Tool damage / lost insert' 'Dano da ferramenta / perda de pastilha');value=21}
         [pscustomobject]@{id='ToolMeasurement';label=(Get-QualityText 'Tool measurement' 'Medição de ferramenta');value=16}
         [pscustomobject]@{id='MachineActivityChanged';label=(Get-QualityText 'Machine activity change' 'Alteração de atividade da máquina');value=17}
         [pscustomobject]@{id='MachineStateChanged';label=(Get-QualityText 'Machine state change' 'Alteração de estado da máquina');value=18}
         [pscustomobject]@{id='ToolUsageTimeChanged';label=(Get-QualityText 'Tool usage time change' 'Alteração do tempo de utilização da ferramenta');value=15}
+        [pscustomobject]@{id='ToolRemainingUsePercentChanged';label=(Get-QualityText 'Remaining tool life change' 'Alteração da vida restante da ferramenta');value=22}
         [pscustomobject]@{id='AlarmRaised';label=(Get-QualityText 'Alarm raised' 'Alarme ativado');value=8}
         [pscustomobject]@{id='AlarmCleared';label=(Get-QualityText 'Alarm cleared' 'Alarme limpo');value=9}
         [pscustomobject]@{id='QualityClassificationChanged';label=(Get-QualityText 'Quality classification' 'Classificação de qualidade');value=10}
@@ -18,16 +31,29 @@ function Get-EventOccurrenceOptions {
         [pscustomobject]@{id='ActualFeedRateChanged';label=(Get-QualityText 'Read feed rate' 'Avanço lido');value=12}
         [pscustomobject]@{id='SPowerChanged';label=(Get-QualityText 'Read S power' 'Potência S lida');value=13}
         [pscustomobject]@{id='WPowerChanged';label=(Get-QualityText 'Read W power' 'Potência W lida');value=14}
+        [pscustomobject]@{id='ContextChanged';label=(Get-QualityText 'Context changed' 'Alteração do contexto');value=19}
+        [pscustomobject]@{id='InitialContextProvided';label=(Get-QualityText 'Initial context' 'Contexto inicial');value=20}
     )
 }
 
+
+<#
+.SYNOPSIS
+Returns occurrence value kind for the v366 recording compatibility workflow.
+#>
 function Get-OccurrenceValueKind {
     param([string]$Occurrence)
-    if($Occurrence -in @('ExecutionStarted','ExecutionCompleted','ExecutionAborted','ToolChange','ToolMeasurement','AlarmRaised','AlarmCleared')){return 'None'}
+    if($Occurrence -in @('ContextChanged','InitialContextProvided')){return 'Object'}
+    if($Occurrence -in @('ExecutionStarted','ExecutionPaused','ExecutionCompleted','EmergencyStopped','ToolChange','ToolMeasurement','ToolDamaged','AlarmRaised','AlarmCleared')){return 'None'}
     if($Occurrence -in @('QualityClassificationChanged','MachineStateChanged','MachineActivityChanged')){return 'Enum'}
     return 'Number'
 }
 
+
+<#
+.SYNOPSIS
+Returns occurrence enum options for the v366 recording compatibility workflow.
+#>
 function Get-OccurrenceEnumOptions {
     param([string]$Occurrence)
     if($Occurrence -eq 'QualityClassificationChanged'){@(0..5|ForEach-Object{[pscustomobject]@{id=[string]$_;label=(Get-QualityDisplay $_)}});return}
@@ -36,13 +62,23 @@ function Get-OccurrenceEnumOptions {
     @()
 }
 
+
+<#
+.SYNOPSIS
+Validates event occurrences for the v366 recording compatibility workflow.
+#>
 function Test-EventOccurrences {
     param($Item)
     if($null -eq $Item.PSObject.Properties['occurrence']){return}
-    if($Item.occurrence -isnot [string] -or [string]::IsNullOrWhiteSpace($Item.occurrence)){throw 'Invalid occurrence / Ocorrência inválida.'}
-    if(@(Get-EventOccurrenceOptions | Where-Object id -eq ([string]$Item.occurrence)).Count -ne 1){throw 'Invalid occurrence / Ocorrência inválida.'}
+    if($Item.occurrence -isnot [string] -or [string]::IsNullOrWhiteSpace($Item.occurrence)){throw (Get-LocalizedUiText 'Invalid occurrence / Ocorrência inválida.')}
+    if(@(Get-EventOccurrenceOptions | Where-Object id -eq ([string]$Item.occurrence)).Count -ne 1){throw (Get-LocalizedUiText 'Invalid occurrence / Ocorrência inválida.')}
 }
 
+
+<#
+.SYNOPSIS
+Adds event occurrences editor for the v366 recording compatibility workflow.
+#>
 function Add-EventOccurrencesEditor {
     param($Dialog,$Old=$null)
     $label=New-Object Windows.Forms.Label;$label.Text=Get-QualityText 'Occurrence' 'Ocorrência';$label.SetBounds(12,133,468,20);$Dialog.Controls.Add($label)
@@ -55,14 +91,17 @@ function Add-EventOccurrencesEditor {
     $Dialog.Tag.Occurrence=$list
     $Dialog.Tag.OccurrenceLabel=$label
     $valueLabel=New-Object Windows.Forms.Label;$valueLabel.Text=Get-QualityText 'Value' 'Valor';$valueLabel.SetBounds(12,187,468,20);$Dialog.Controls.Add($valueLabel)
-    $value=New-Object Windows.Forms.TextBox;$value.SetBounds(12,209,468,25);$value.Text=[string]$Old.value;$Dialog.Controls.Add($value)
+    $value=New-Object Windows.Forms.TextBox;$value.SetBounds(12,209,468,25)
+    $value.Text=if((Get-OccurrenceValueKind $selected) -eq 'Object' -and $null -ne $Old.value){ConvertTo-Json -InputObject $Old.value -Depth 20 -Compress}else{[string]$Old.value}
+    $Dialog.Controls.Add($value)
     $valueCombo=New-Object Windows.Forms.ComboBox;$valueCombo.DropDownStyle='DropDownList';$valueCombo.DisplayMember='label';$valueCombo.SetBounds(12,209,468,25);$Dialog.Controls.Add($valueCombo)
     $Dialog.Tag.Value=$value;$Dialog.Tag.ValueCombo=$valueCombo;$Dialog.Tag.ValueLabel=$valueLabel
-    $refreshValue={param($sender,$eventArgs) $kind=Get-OccurrenceValueKind ([string]$sender.SelectedItem.id);$d=$sender.FindForm();$d.Tag.Value.Visible=$kind -eq 'Number';$d.Tag.Value.Enabled=$kind -eq 'Number';$d.Tag.ValueCombo.Visible=$kind -eq 'Enum';$d.Tag.ValueCombo.Enabled=$kind -eq 'Enum';$d.Tag.ValueLabel.Visible=$kind -ne 'None';$d.Tag.ValueCombo.Items.Clear();if($kind -eq 'Enum'){foreach($option in Get-OccurrenceEnumOptions ([string]$sender.SelectedItem.id)){[void]$d.Tag.ValueCombo.Items.Add($option)};$oldValue=[string]$d.Tag.Old.value;for($j=0;$j -lt $d.Tag.ValueCombo.Items.Count;$j++){if([string]$d.Tag.ValueCombo.Items[$j].id -eq $oldValue){$d.Tag.ValueCombo.SelectedIndex=$j;break}};if($d.Tag.ValueCombo.SelectedIndex -lt 0 -and $d.Tag.ValueCombo.Items.Count){$d.Tag.ValueCombo.SelectedIndex=0}}}
+    $refreshValue={param($sender,$eventArgs) $kind=Get-OccurrenceValueKind ([string]$sender.SelectedItem.id);$d=$sender.FindForm();$d.Tag.Value.Visible=$kind -in @('Number','Object');$d.Tag.Value.Enabled=$kind -in @('Number','Object');$d.Tag.ValueCombo.Visible=$kind -eq 'Enum';$d.Tag.ValueCombo.Enabled=$kind -eq 'Enum';$d.Tag.ValueLabel.Visible=$kind -ne 'None';$d.Tag.ValueCombo.Items.Clear();if($kind -eq 'Enum'){foreach($option in Get-OccurrenceEnumOptions ([string]$sender.SelectedItem.id)){[void]$d.Tag.ValueCombo.Items.Add($option)};$oldValue=[string]$d.Tag.Old.value;for($j=0;$j -lt $d.Tag.ValueCombo.Items.Count;$j++){if([string]$d.Tag.ValueCombo.Items[$j].id -eq $oldValue){$d.Tag.ValueCombo.SelectedIndex=$j;break}};if($d.Tag.ValueCombo.SelectedIndex -lt 0 -and $d.Tag.ValueCombo.Items.Count){$d.Tag.ValueCombo.SelectedIndex=0}}}
     $list.Add_SelectedIndexChanged($refreshValue)
     # Display the override unit explicitly for commanded spindle/feed adjustments.
     $updateUnit={param($sender,$eventArgs) $d=$sender.FindForm();$d.Tag.ValueLabel.Text=if([string]$sender.SelectedItem.id -in @('SpindleAdjusted','FeedAdjusted')){Get-QualityText 'Value (%)' 'Valor (%)'}else{Get-QualityText 'Value' 'Valor'}}
     $list.Add_SelectedIndexChanged($updateUnit)
+    $list.Add_SelectedIndexChanged({param($sender,$eventArgs) Set-CompactAtomicEventLayout $sender.FindForm()})
     $Dialog.Tag.Old=$Old
     if($list.SelectedIndex -ge 0){& $refreshValue $list $null}
     if($list.SelectedIndex -ge 0){& $updateUnit $list $null}
@@ -70,19 +109,32 @@ function Add-EventOccurrencesEditor {
     $Dialog.Tag.Quality.Tag.SetToolTip($list,$help);$Dialog.Tag.Quality.Tag.SetToolTip($label,$help)
 }
 
+
+<#
+.SYNOPSIS
+Returns edited event occurrences for the v366 recording compatibility workflow.
+#>
 function Get-EditedEventOccurrences {
     param($Context)
-    if($null -eq $Context.Occurrence.SelectedItem){throw 'Select an occurrence / Selecione uma ocorrência.'}
+    if($null -eq $Context.Occurrence.SelectedItem){throw (Get-LocalizedUiText 'Select an occurrence / Selecione uma ocorrência.')}
     return [string]$Context.Occurrence.SelectedItem.id
 }
 
 # Format the atomic occurrence and its value using localized names and units.
+
+<#
+.SYNOPSIS
+Formats event occurrence value for the v366 recording compatibility workflow.
+#>
 function Format-EventOccurrenceValue {
     param($Item)
     $option=@(Get-EventOccurrenceOptions|Where-Object id -eq ([string]$Item.occurrence))
     $label=if($option.Count){[string]$option[0].label}else{[string]$Item.occurrence}
     if($null -eq $Item.value -or (Get-OccurrenceValueKind $Item.occurrence) -eq 'None'){return $label}
     $value=$Item.value
+    if((Get-OccurrenceValueKind $Item.occurrence) -eq 'Object'){
+        return $label+': '+(ConvertTo-Json -InputObject $value -Depth 20 -Compress)
+    }
     if((Get-OccurrenceValueKind $Item.occurrence) -eq 'Enum'){
         $match=@(Get-OccurrenceEnumOptions $Item.occurrence|Where-Object id -eq ([string]$value))
         if($match.Count){return $label+': '+$match[0].label}
@@ -96,20 +148,32 @@ function Format-EventOccurrenceValue {
         'ActualSpindleSpeedChanged' {' rpm'}
         'ActualFeedRateChanged' {' mm/min'}
         'ToolUsageTimeChanged' {' min'}
+        'ToolRemainingUsePercentChanged' {' %'}
         default {''}
     }
     return $label+': '+$text+$unit
 }
 
+
+<#
+.SYNOPSIS
+Returns edited event value for the v366 recording compatibility workflow.
+#>
 function Get-EditedEventValue {
     param($Context)
     $kind=Get-OccurrenceValueKind ([string]$Context.Occurrence.SelectedItem.id)
     if($kind -eq 'None'){return $null}
-    if($kind -eq 'Enum'){if($null -eq $Context.ValueCombo.SelectedItem){throw 'Select a value / Selecione um valor.'};return [string]$Context.ValueCombo.SelectedItem.id}
-    if([string]::IsNullOrWhiteSpace($Context.Value.Text)){throw 'Enter a numeric value / Introduza um valor numérico.'}
+    # Keep context patches as JSON objects instead of coercing them into numeric values.
+    if($kind -eq 'Object'){
+        try{$patch=ConvertFrom-Json -InputObject $Context.Value.Text -ErrorAction Stop}catch{throw (Get-LocalizedUiText 'Invalid context JSON / JSON de contexto inválido.')}
+        if($patch -isnot [pscustomobject]){throw (Get-LocalizedUiText 'A context change requires a JSON object / Uma alteração de contexto requer um objeto JSON.')}
+        return $patch
+    }
+    if($kind -eq 'Enum'){if($null -eq $Context.ValueCombo.SelectedItem){throw (Get-LocalizedUiText 'Select a value / Selecione um valor.')};return [string]$Context.ValueCombo.SelectedItem.id}
+    if([string]::IsNullOrWhiteSpace($Context.Value.Text)){throw (Get-LocalizedUiText 'Enter a numeric value / Introduza um valor numérico.')}
     $number=0.0
-    if(-not [double]::TryParse($Context.Value.Text,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::CurrentCulture,[ref]$number)){throw 'Invalid numeric value / Valor numérico inválido.'}
-    if([double]::IsNaN($number) -or [double]::IsInfinity($number)){throw 'Invalid numeric value / Valor numérico inválido.'}
-    if([string]$Context.Occurrence.SelectedItem.id -in @('SpindleAdjusted','FeedAdjusted') -and ($number -lt 0 -or $number -gt 150)){throw 'Adjustment must be between 0 and 150 percent / O ajuste deve estar entre 0 e 150 por cento.'}
+    if(-not [double]::TryParse($Context.Value.Text,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::CurrentCulture,[ref]$number)){throw (Get-LocalizedUiText 'Invalid numeric value / Valor numérico inválido.')}
+    if([double]::IsNaN($number) -or [double]::IsInfinity($number)){throw (Get-LocalizedUiText 'Invalid numeric value / Valor numérico inválido.')}
+    if([string]$Context.Occurrence.SelectedItem.id -in @('SpindleAdjusted','FeedAdjusted') -and ($number -lt 0 -or $number -gt 150)){throw (Get-LocalizedUiText 'Adjustment must be between 0 and 150 percent / O ajuste deve estar entre 0 e 150 por cento.')}
     return $number
 }

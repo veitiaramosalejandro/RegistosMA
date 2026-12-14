@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 <#
 Recording_Metadata.ps1 - version 243.
 Recording-context editing and persistence. Dialogs manage machine, operator, workpiece, tool and machining parameters, including reuse of previous/default context.
@@ -9,6 +14,11 @@ Comments describe the current behavior.
 #>
 #Requires -Version 5.1
 # Fill missing context fields from defaults while preserving values already present.
+
+<#
+.SYNOPSIS
+Completes metadata context for the v366 recording compatibility workflow.
+#>
 function Complete-MetadataContext {
     param($Object,$Defaults)
     foreach ($property in $Defaults.PSObject.Properties) {
@@ -16,12 +26,17 @@ function Complete-MetadataContext {
         if ($null -eq $current) { $Object | Add-Member NoteProperty $property.Name (Copy-SplitObject $property.Value) }
         elseif ($property.Value -is [pscustomobject]) {
             if ($null -eq $current.Value) { $current.Value=Copy-SplitObject $property.Value }
-            elseif ($current.Value -isnot [pscustomobject]) { throw ('Invalid metadata: '+$property.Name) }
+            elseif ($current.Value -isnot [pscustomobject]) { throw ((Get-LocalizedUiText 'Invalid metadata: ')+$property.Name) }
             else { Complete-MetadataContext $current.Value $property.Value }
         }
     }
 }
 # Collect, validate and save the recording-context dialog values.
+
+<#
+.SYNOPSIS
+Persists recording metadata dialog for the v366 recording compatibility workflow.
+#>
 function Save-RecordingMetadataDialog {
     param($Dialog)
     $c=$Dialog.Tag
@@ -30,8 +45,8 @@ function Save-RecordingMetadataDialog {
         if (-not $rate.Valid) { throw $rate.Error }
     }
     foreach ($field in $c.Fields) {
-        $value=$field.Input.Text
-        if($field.Name -eq 'UsageTimeAtProgramStartMinutes'){$value=Convert-ToolUsageTime $value}
+        $value=Get-ContextEditorFieldValue $field
+        if($field.Name -in @('UsageTimeAtProgramStartMinutes','UsageTimeMinutes')){$value=Convert-ToolUsageTime $value}
         elseif ($field.Numeric) {
             if ([string]::IsNullOrWhiteSpace($value)) { $value=$null }
             else {
@@ -85,6 +100,11 @@ function Save-RecordingMetadataDialog {
     }
 }
 # Build the editor for machine, operator, workpiece, tool and machining context.
+
+<#
+.SYNOPSIS
+Creates recording metadata dialog for the v366 recording compatibility workflow.
+#>
 function New-RecordingMetadataDialog {
     param($State,$InitialContext)
     $path=Join-Path $State.Split.Folder 'metadata.json'
@@ -94,7 +114,7 @@ function New-RecordingMetadataDialog {
         $hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
         if(-not $State.IsDefaultContext){
         $metadata=Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-        if ($null -eq $metadata -or $metadata -isnot [pscustomobject]) { throw 'Invalid metadata.json' }
+        if ($null -eq $metadata -or $metadata -isnot [pscustomobject]) { throw (Get-LocalizedUiText 'Invalid metadata.json') }
         }
     }
     if($null -eq $InitialContext -and -not $State.IsDefaultContext -and (Test-Path -LiteralPath (Join-Path $State.Split.Folder 'contexts.json'))){
@@ -106,7 +126,7 @@ function New-RecordingMetadataDialog {
     Complete-MetadataContext $metadata.Context $defaults
     $d=New-Object Windows.Forms.Form
     $d.Text=Get-QualityText 'Recording context/program' 'Contexto/programa da gravação'
-    $d.ClientSize=New-Object Drawing.Size(960,710); $d.MinimumSize=New-Object Drawing.Size(976,500); $d.StartPosition='CenterParent'
+    $d.ClientSize=New-Object Drawing.Size(960,756); $d.MinimumSize=New-Object Drawing.Size(976,500); $d.StartPosition='CenterParent'
     $panel=New-Object Windows.Forms.Panel; $panel.Dock='Fill'; $panel.AutoScroll=$true; $d.Controls.Add($panel)
     $bottom=New-Object Windows.Forms.Panel; $bottom.Dock='Bottom'; $bottom.Height=76; $d.Controls.Add($bottom)
     $name=New-Object Windows.Forms.Label
@@ -116,13 +136,12 @@ function New-RecordingMetadataDialog {
     $fields=New-Object 'System.Collections.Generic.List[object]'
     $context=$metadata.Context
     $general=New-SplitEditorSection $panel (Get-UiText 'General data') 12 42 936 168
-    $rows=@(@('Machine','Machine'),@('Operator','Operator'),@('Work','Program'),@('Part','Part'),@('PartMaterial','Part material'),@('Operation','Operation'))
+    $rows=@(@('Machine','Machine'),@('Operator','Operator'),@('Work','Work'),@('Part','Part'),@('PartMaterial','Part material'),@('Operation','Operation'),@('ProgramName','Program'),@('Strategy','Strategy'))
     for ($i=0;$i -lt $rows.Count;$i++) {
         $null=Add-SplitEditorField $context $rows[$i][0] (Get-UiText $rows[$i][1]) $general $fields (12+($i%3)*312) (18+[int][Math]::Floor($i/3)*46) 288
     }
-    $null=Add-SplitEditorField $context 'Strategy' (Get-UiText 'Strategy') $general $fields 12 110 912
-    $tool=New-SplitEditorSection $panel (Get-QualityText 'Tool data' 'Dados da ferramenta') 12 218 412 258
-    $rows=@(@('Tool','Name',12,18,188),@('Type','Type',212,18,188),@('Material','Material',12,64,388),@('HeightMm','Height (TH) [mm]',12,110,110),@('DiameterMm','Diameter (TD) [mm]',132,110,120),@('CornerRadiusMm','Corner radius (TR) [mm]',262,110,138),@('Flutes','Teeth/inserts (TZ)',12,156,388),@('UsageTimeAtProgramStartMinutes','Usage time at program start [hh:mm:ss]',12,202,388))
+    $tool=New-SplitEditorSection $panel (Get-QualityText 'Tool data' 'Dados da ferramenta') 12 218 412 350
+    $rows=@(@('Tool','Name',12,18,188),@('Type','Type',212,18,188),@('Material','Material',12,64,388),@('HeightMm','Height (TH) [mm]',12,110,110),@('DiameterMm','Diameter (TD) [mm]',132,110,120),@('CornerRadiusMm','Corner radius (TR) [mm]',262,110,138),@('Flutes','Teeth/inserts (TZ)',12,156,388),@('UsageTimeAtProgramStartMinutes','Usage time at program start [min]',12,202,388),@('UsageTimeMinutes','Total usage time [min]',12,248,388),@('RemainingUsePercent','Remaining tool life [%]',12,294,388))
     for ($i=0;$i -lt $rows.Count;$i++) {
         $row=$rows[$i]
         $caption=switch($row[0]){
@@ -131,15 +150,18 @@ function New-RecordingMetadataDialog {
             'DiameterMm' {Get-QualityText 'Diameter (TD) [mm]' 'Diâmetro (TD) [mm]'}
             'CornerRadiusMm' {Get-QualityText 'Corner radius (TR) [mm]' 'Raio de canto (TR) [mm]'}
             'Flutes' {Get-QualityText 'Teeth/inserts (TZ)' 'Dentes/navalhas (TZ)'}
+            'RemainingUsePercent' {Get-QualityText 'Remaining tool life [%]' 'Vida restante da ferramenta [%]'}
+            'UsageTimeAtProgramStartMinutes' {Get-QualityText 'Usage time at program start [min]' 'Tempo de uso no início do programa [min]'}
+            'UsageTimeMinutes' {Get-QualityText 'Total usage time [min]' 'Tempo total de utilização [min]'}
             default {Get-UiText $row[1]}
         }
         $null=Add-SplitEditorField $context.Tool $row[0] $caption $tool $fields $row[2] $row[3] $row[4] -Numeric:($i -ge 3)
     }
     $parameters=New-SplitEditorSection $panel (Get-UiText 'Machining parameters') 436 218 512 304
     $rates=@()
-    $rates+=Add-SplitRateRow $context.Parameters.SpindleSpeed 'ProgrammedRpm' 'AdjustedRpm' (Get-QualityText 'Spindle speed (S)' 'Velocidade de rotação do fuso (S)') $parameters $fields 18
-    $rates+=Add-SplitRateRow $context.Parameters.FeedRate 'ProgrammedMmPerMin' 'AdjustedMmPerMin' (Get-QualityText 'Feed rate (F)' 'Avanço (F)') $parameters $fields 112
-    foreach($spec in @(@('Stock',12),@((Get-QualityText 'Increment' 'Incremento'),260))){
+    $rates+=Add-SplitRateRow $context.Parameters.SpindleSpeed 'ProgrammedRpm' 'AdjustedRpm' (Get-QualityText 'Spindle speed (S)' 'Velocidade de rotação do fuso (S)') $parameters $fields 18 -OmitAdjusted
+    $rates+=Add-SplitRateRow $context.Parameters.FeedRate 'ProgrammedMmPerMin' 'AdjustedMmPerMin' (Get-QualityText 'Feed rate (F)' 'Avanço (F)') $parameters $fields 112 -OmitAdjusted
+    foreach($spec in @(@((Get-QualityText 'Stock' 'Sobremetal'),12),@((Get-QualityText 'Increment' 'Incremento'),260))){
         $caption=New-Object Windows.Forms.Label
         $caption.Text=$spec[0]; $caption.SetBounds($spec[1],202,236,20); $parameters.Controls.Add($caption)
         $helpName=if($spec[1] -eq 12){'Stock'}else{'Increment'}
@@ -149,7 +171,7 @@ function New-RecordingMetadataDialog {
     foreach($field in $stockFields){
         $null=Add-SplitEditorField $context.Parameters $field[0] $field[1] $parameters $fields $field[2] 222 110 -Numeric
     }
-    $notes=Add-SplitEditorField $context 'Notes' (Get-UiText 'Notes') $panel $fields 12 534 936
+    $notes=Add-SplitEditorField $context 'Notes' (Get-UiText 'Notes') $panel $fields 12 580 936
     $notes.Multiline=$true; $notes.Height=64; $notes.ScrollBars='Vertical'
     $save=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $save; $save.Text=Get-QualityText 'Save' 'Guardar'; $save.SetBounds(12,38,100,30); $bottom.Controls.Add($save)
     $cancel=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $cancel; $cancel.Text=Get-QualityText 'Cancel' 'Cancelar'; $cancel.SetBounds(120,38,100,30); $cancel.DialogResult='Cancel'; $bottom.Controls.Add($cancel); $d.CancelButton=$cancel
@@ -173,11 +195,16 @@ function New-RecordingMetadataDialog {
         param($sender,$eventArgs)
         $d=$sender.FindForm()
         try { Save-RecordingMetadataDialog $d; $d.DialogResult='OK'; $d.Close() }
-        catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
     })
     return $d
 }
 # Check whether the current context editor requires a discard confirmation.
+
+<#
+.SYNOPSIS
+Validates recording context discard confirmation for the v366 recording compatibility workflow.
+#>
 function Test-RecordingContextDiscardConfirmation {
     param($Dialog)
     if($Dialog.Tag.State.IsRecordingContext){
@@ -190,6 +217,11 @@ function Test-RecordingContextDiscardConfirmation {
     return Test-RecordingContextChanged $Dialog
 }
 # Compare current context fields with their original values.
+
+<#
+.SYNOPSIS
+Validates recording context changed for the v366 recording compatibility workflow.
+#>
 function Test-RecordingContextChanged {
     param($Dialog)
     if($Dialog.Tag.ContextEntry -and [double]$Dialog.Tag.ContextStart.Value -ne [double]$Dialog.Tag.ContextEntry.timestamp_seconds){return $true}
@@ -207,6 +239,11 @@ function Test-RecordingContextChanged {
     return $false
 }
 # Build the localized message for discarding unsaved context edits.
+
+<#
+.SYNOPSIS
+Returns discard recording context message for the v366 recording compatibility workflow.
+#>
 function Get-DiscardRecordingContextMessage {
     param($Owner)
     if($Owner -and $Owner.Tag.ContextEntry){return Get-QualityText 'Discard these context/program changes?' 'Quer cancelar estas alterações ao contexto/programa?'}
@@ -217,12 +254,22 @@ function Get-DiscardRecordingContextMessage {
     return Get-QualityText 'Discard this context/program? The context/program for this recording will remain unchanged.' 'Quer cancelar este contexto/programa? O contexto/programa desta gravação permanecerá inalterado.'
 }
 # Ask the operator before discarding edited recording context.
+
+<#
+.SYNOPSIS
+Confirms discard recording context for the v366 recording compatibility workflow.
+#>
 function Confirm-DiscardRecordingContext {
     param($Owner)
     return ([Windows.Forms.MessageBox]::Show($Owner,(Get-DiscardRecordingContextMessage $Owner),
         (Get-QualityText 'Discard context/program' 'Cancelar contexto/programa'),'YesNo','Warning','Button2') -eq 'Yes')
 }
 # Retrieve reusable context from saved defaults or previous recordings.
+
+<#
+.SYNOPSIS
+Returns last recording context for the v366 recording compatibility workflow.
+#>
 function Get-LastRecordingContext {
     param([string]$DefaultsFolder=$PSScriptRoot,[string]$RecordingsFolder)
     # Migration from the console recorder's last entered values.
@@ -253,6 +300,11 @@ function Get-LastRecordingContext {
 }
 
 # Ask whether to reuse the previous recording's context.
+
+<#
+.SYNOPSIS
+Confirms last recording context for the v366 recording compatibility workflow.
+#>
 function Confirm-LastRecordingContext {
     param($Owner)
     return ([Windows.Forms.MessageBox]::Show($Owner,
@@ -261,6 +313,11 @@ function Confirm-LastRecordingContext {
 }
 
 # Offer the context editor after capture has ended and persist the resulting metadata.
+
+<#
+.SYNOPSIS
+Completes finished recording context for the v366 recording compatibility workflow.
+#>
 function Complete-FinishedRecordingContext {
     param([string]$Folder,[string]$RecordingsFolder)
     $u=$script:RecordingUi
@@ -276,6 +333,11 @@ function Complete-FinishedRecordingContext {
     } finally {if($dialog){$dialog.Dispose()}}
 }
 # Add the recording-information action to the playback window.
+
+<#
+.SYNOPSIS
+Adds recording metadata controls for the v366 recording compatibility workflow.
+#>
 function Add-RecordingMetadataControls {
     param($Panel)
     $state=$Panel.Tag
@@ -294,6 +356,11 @@ function Add-RecordingMetadataControls {
 }
 
 # Map context properties to their saved default-setting names.
+
+<#
+.SYNOPSIS
+Returns recording context default mapping for the v366 recording compatibility workflow.
+#>
 function Get-RecordingContextDefaultMapping {
     return @{
                 'Machine'='Machine';'Operator'='Operator';'Work'='Work';'Part'='Part';'Part material'='PartMaterial';'Operation'='Operation';'Strategy'='Strategy';'Notes'='Notes';
@@ -304,6 +371,11 @@ function Get-RecordingContextDefaultMapping {
             }
 }
 # Ask whether the current context should become the default for future recordings.
+
+<#
+.SYNOPSIS
+Confirms update default recording context for the v366 recording compatibility workflow.
+#>
 function Confirm-UpdateDefaultRecordingContext {
     param($Owner)
     return ([Windows.Forms.MessageBox]::Show($Owner,
@@ -311,6 +383,11 @@ function Confirm-UpdateDefaultRecordingContext {
         (Get-QualityText 'Default recording context/program' 'Contexto/programa predefinido da gravação'),'YesNo','Question','Button2') -eq 'Yes')
 }
 # Persist selected context fields as defaults for subsequent recordings.
+
+<#
+.SYNOPSIS
+Persists default recording context for the v366 recording compatibility workflow.
+#>
 function Save-DefaultRecordingContext {
     param($Context,[string]$DefaultsFolder=$PSScriptRoot)
     $path=Join-Path $DefaultsFolder 'context_defaults.json'
@@ -330,6 +407,11 @@ function Save-DefaultRecordingContext {
 }
 
 # Edit defaults before capture, without creating recording metadata.
+
+<#
+.SYNOPSIS
+Displays default recording context for the v366 recording compatibility workflow.
+#>
 function Show-DefaultRecordingContext {
     $u=$script:RecordingUi
     if($u.Running -or $u.Stopping){return}

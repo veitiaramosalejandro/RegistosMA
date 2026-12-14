@@ -1,4 +1,4 @@
-﻿// Capture only audio rendered by the selected player process (Windows build 20348+).
+// Capture only audio rendered by the selected player process (Windows build 20348+).
 // PCM is relayed on a bounded, real-time clock. No recording is opened here.
 using System;
 using System.IO;
@@ -7,46 +7,129 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace MachiningMonitor.Broadcast {
+
+ /// <summary>Exposes the Windows asynchronous audio activation result interface.</summary>
  [ComImport, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  public interface IActivateOperation {
+
+  /// <summary>Retrieves the asynchronously activated Windows audio interface and its result code.</summary>
   [PreserveSig] int GetActivateResult(out int result, [MarshalAs(UnmanagedType.IUnknown)] out object activated);
  }
+
+ /// <summary>Receives completion callbacks for Windows audio interface activation.</summary>
  [Guid("41D949AB-9862-444A-80F6-C261334DA5EB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
- public interface IActivateCompletion { [PreserveSig] int ActivateCompleted(IActivateOperation operation); }
+ public interface IActivateCompletion {
+
+  /// <summary>Completes asynchronous Windows loopback audio interface activation.</summary>
+  [PreserveSig] int ActivateCompleted(IActivateOperation operation);
+ }
+
+ /// <summary>Marks the Windows audio callback object as agile across COM apartments.</summary>
  [Guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  public interface IAgileObject { }
+
+ /// <summary>Exposes the Windows audio client configuration and stream lifecycle interface.</summary>
  [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  interface IAudioClient {
+
+  /// <summary>Initializes the audio client with its negotiated format and capture flags.</summary>
   [PreserveSig] int Initialize(int mode, uint flags, long duration, long periodicity, ref WaveFormat format, IntPtr session);
+
+  /// <summary>Retrieves the negotiated Windows audio buffer capacity.</summary>
   [PreserveSig] int GetBufferSize(out uint frames);
+
+  /// <summary>Retrieves the capture stream latency reported by Windows.</summary>
   [PreserveSig] int GetStreamLatency(out long latency);
+
+  /// <summary>Retrieves the number of frames currently buffered by the audio client.</summary>
   [PreserveSig] int GetCurrentPadding(out uint frames);
+
+  /// <summary>Checks whether the Windows audio endpoint accepts the requested format.</summary>
   [PreserveSig] int IsFormatSupported(int mode, IntPtr format, out IntPtr closest);
+
+  /// <summary>Retrieves the Windows endpoint mixing format.</summary>
   [PreserveSig] int GetMixFormat(out IntPtr format);
+
+  /// <summary>Retrieves the default and minimum audio processing periods.</summary>
   [PreserveSig] int GetDevicePeriod(out long normal, out long minimum);
+
+  /// <summary>Validates and starts the requested operation while preserving its session or work identity.</summary>
   [PreserveSig] int Start();
+
+  /// <summary>Stops the identified analysis session and revokes its manager-owned audio resources.</summary>
   [PreserveSig] int Stop();
+
+  /// <summary>Resets the Windows audio client stream state.</summary>
   [PreserveSig] int Reset();
+
+  /// <summary>Associates a notification event with the Windows audio client.</summary>
   [PreserveSig] int SetEventHandle(IntPtr handle);
+
+  /// <summary>Retrieves the requested Windows audio service interface.</summary>
   [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
  }
+
+ /// <summary>Exposes captured Windows audio packets and their release operation.</summary>
  [ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  interface IAudioCaptureClient {
+
+  /// <summary>Retrieves the next available capture packet and its timing flags.</summary>
   [PreserveSig] int GetBuffer(out IntPtr data, out uint frames, out uint flags, out ulong device, out ulong qpc);
+
+  /// <summary>Releases the consumed Windows audio frames.</summary>
   [PreserveSig] int ReleaseBuffer(uint frames);
+
+  /// <summary>Retrieves the size of the next available audio capture packet.</summary>
   [PreserveSig] int GetNextPacketSize(out uint frames);
  }
- [StructLayout(LayoutKind.Sequential, Pack=2)]
- struct WaveFormat { public ushort tag, channels; public uint rate, bytesPerSecond; public ushort align, bits, extra; }
- [StructLayout(LayoutKind.Sequential)]
- struct Blob { public int size; public IntPtr data; }
- [StructLayout(LayoutKind.Explicit)]
- struct PropVariant { [FieldOffset(0)] public ushort type; [FieldOffset(8)] public Blob blob; }
 
+ /// <summary>Represents the negotiated Windows PCM or extensible audio format.</summary>
+ [StructLayout(LayoutKind.Sequential, Pack=2)]
+ struct WaveFormat { 
+
+ /// <summary>Stores the tag and channels used by this component.</summary>
+ public ushort tag, channels; 
+
+ /// <summary>Stores the rate and bytes per second used by this component.</summary>
+ public uint rate, bytesPerSecond; 
+
+ /// <summary>Stores the align and bits and extra used by this component.</summary>
+ public ushort align, bits, extra; }
+
+ /// <summary>Represents the native binary activation-parameter payload.</summary>
+ [StructLayout(LayoutKind.Sequential)]
+ struct Blob { 
+
+ /// <summary>Stores the size used by this component.</summary>
+ public int size; 
+
+ /// <summary>Stores the data used by this component.</summary>
+ public IntPtr data; }
+
+ /// <summary>Represents the native property variant passed to Windows audio activation.</summary>
+ [StructLayout(LayoutKind.Explicit)]
+ struct PropVariant { 
+
+ /// <summary>Stores the type used by this component.</summary>
+ [FieldOffset(0)] public ushort type; 
+
+ /// <summary>Stores the blob used by this component.</summary>
+ [FieldOffset(8)] public Blob blob; }
+
+ /// <summary>Represents the Windows process loopback capture activation parameters.</summary>
  [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
  public sealed class Activation : IActivateCompletion, IAgileObject {
+
+  /// <summary>Stores the done used by this component.</summary>
   internal readonly ManualResetEvent Done = new ManualResetEvent(false);
-  internal object Client; internal int Result;
+
+  /// <summary>Stores the client used by this component.</summary>
+  internal object Client; 
+
+  /// <summary>Stores the result used by this component.</summary>
+  internal int Result;
+
+  /// <summary>Completes asynchronous Windows loopback audio interface activation.</summary>
   public int ActivateCompleted(IActivateOperation operation) {
    try { int hr; object client; int call=operation.GetActivateResult(out hr,out client);
     Result=call<0?call:hr; Client=client;
@@ -55,21 +138,66 @@ namespace MachiningMonitor.Broadcast {
   }
  }
 
+ /// <summary>Captures one player process audio stream for the legacy PowerShell broadcaster.</summary>
  public sealed class ProcessAudio : IDisposable {
+
+  /// <summary>Begins asynchronous activation of the Windows process loopback audio interface.</summary>
   [DllImport("Mmdevapi.dll", ExactSpelling=true, CharSet=CharSet.Unicode)]
   static extern int ActivateAudioInterfaceAsync(string path, ref Guid iid, ref PropVariant parameters,
    IActivateCompletion completion, out IActivateOperation operation);
+
+  /// <summary>Initializes COM on the capture worker thread.</summary>
   [DllImport("ole32.dll")] static extern int CoInitializeEx(IntPtr reserved, uint model);
+
+  /// <summary>Releases COM initialization on the capture worker thread.</summary>
   [DllImport("ole32.dll")] static extern void CoUninitialize();
-  readonly object gate=new object(); readonly byte[] ring=new byte[17640]; // 100 ms, stereo PCM16/44100
+
+  /// <summary>Stores the gate used by this component.</summary>
+  readonly object gate=new object(); 
+
+  /// <summary>Stores the ring used by this component.</summary>
+  readonly byte[] ring=new byte[17640]; // 100 ms, stereo PCM16/44100
+
+  /// <summary>Stores the stop used by this component.</summary>
   readonly ManualResetEvent stop=new ManualResetEvent(false);
-  readonly Stream destination; Thread capture, sender; int target, read, count;
-  long capturedFrames, sentFrames; volatile string failure; volatile bool disposed; int capturingProcess;
+
+  /// <summary>Stores the destination used by this component.</summary>
+  readonly Stream destination; 
+
+  /// <summary>Stores the capture and sender used by this component.</summary>
+  Thread capture, sender; 
+
+  /// <summary>Stores the target and read and count used by this component.</summary>
+  int target, read, count;
+
+  /// <summary>Stores the captured frames and sent frames used by this component.</summary>
+  long capturedFrames, sentFrames; 
+
+  /// <summary>Stores the failure used by this component.</summary>
+  volatile string failure; 
+
+  /// <summary>Stores the disposed used by this component.</summary>
+  volatile bool disposed; 
+
+  /// <summary>Stores the capturing process used by this component.</summary>
+  int capturingProcess;
+
+  /// <summary>Gets the failure.</summary>
   public string Failure { get { return failure; } }
+
+  /// <summary>Gets the captured frames.</summary>
   public long CapturedFrames { get { return Interlocked.Read(ref capturedFrames); } }
+
+  /// <summary>Gets the sent frames.</summary>
   public long SentFrames { get { return Interlocked.Read(ref sentFrames); } }
+
+  /// <summary>Gets the target process.</summary>
   public int TargetProcess { get { return Volatile.Read(ref target); } }
+
+  /// <summary>Gets the capture ready.</summary>
   public bool CaptureReady { get { return TargetProcess!=0 && Volatile.Read(ref capturingProcess)==TargetProcess; } }
+
+  /// <summary>Captures one player process audio stream for the legacy PowerShell broadcaster.</summary>
   public ProcessAudio(Stream output) {
    destination=output;
    capture=new Thread(Capture); sender=new Thread(Send);
@@ -77,9 +205,13 @@ namespace MachiningMonitor.Broadcast {
    capture.SetApartmentState(ApartmentState.MTA);
    capture.Start(); sender.Start();
   }
+
+  /// <summary>Selects the player process whose audio is captured by the legacy broadcaster.</summary>
   public void SetProcess(int process) {
    lock(gate) { if(target==process)return; Volatile.Write(ref target,process); read=0; count=0; }
   }
+
+  /// <summary>Admits one legacy playback command while preserving bounded queue and retry ordering.</summary>
   void Enqueue(byte[] bytes, int process) {
    lock(gate) {
     if(target!=process)return;
@@ -89,6 +221,8 @@ namespace MachiningMonitor.Broadcast {
     for(int i=start;i<bytes.Length;i++) { ring[(read+count)%ring.Length]=bytes[i]; count++; }
    }
   }
+
+  /// <summary>Sends an ordered analysis command through the Service-owned channel.</summary>
   void Send() {
    try {
     byte[] packet=new byte[1764]; var clock=Stopwatch.StartNew(); long due=10;
@@ -107,6 +241,8 @@ namespace MachiningMonitor.Broadcast {
     }
    } catch(Exception error) { if(!disposed)failure="PCM: "+error.Message; }
   }
+
+  /// <summary>Copies Windows process loopback capture packets to the configured PCM output stream.</summary>
   void Capture() {
    int com=CoInitializeEx(IntPtr.Zero,0);
    try {
@@ -163,6 +299,8 @@ namespace MachiningMonitor.Broadcast {
    } finally { if(com>=0)CoUninitialize(); }
   }
   // Close/kill the encoder first to unblock a potentially blocked pipe write.
+
+  /// <summary>Releases the resources owned by this instance.</summary>
   public void Dispose() {
    if(disposed)return;disposed=true;stop.Set();
    sender.Join(1500);capture.Join(1500);

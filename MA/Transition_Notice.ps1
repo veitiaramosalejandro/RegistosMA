@@ -1,4 +1,5 @@
-﻿<#
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+<#
 Transition_Notice.ps1 - documented version 123.
 Embedded C# wait window. A dedicated STA thread keeps the progress animation responsive while the main thread loads a recording or rebuilds the recording list.
 
@@ -15,21 +16,45 @@ Implementation guide for the embedded C# helper:
 Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::EnableVisualStyles()
 if (-not ('MachiningMonitor.TransitionNotice' -as [type])) {
-Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @"
+Import-PlaybackType -TypeName 'MachiningMonitor.TransitionNotice' -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @"
 using System;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the transition notice used by the machining monitor workflow.</summary>
  public sealed class TransitionNotice : IDisposable {
-  Thread thread; Form form; Label label; ApplicationContext context;
+
+  /// <summary>Stores the thread used by this component.</summary>
+  Thread thread; 
+
+  /// <summary>Stores the form used by this component.</summary>
+  Form form; 
+
+  /// <summary>Stores the label used by this component.</summary>
+  Label label; 
+
+  /// <summary>Stores the context used by this component.</summary>
+  ApplicationContext context;
+
+  /// <summary>Stores the ready used by this component.</summary>
   ManualResetEvent ready=new ManualResetEvent(false);
-  Exception error; bool disposed;
+
+  /// <summary>Stores the error used by this component.</summary>
+  Exception error; 
+
+  /// <summary>Stores the disposed used by this component.</summary>
+  bool disposed;
+
+  /// <summary>Initializes the transition notice instance.</summary>
   public TransitionNotice() {
    thread=new Thread(Run); thread.IsBackground=true; thread.SetApartmentState(ApartmentState.STA); thread.Start();
    ready.WaitOne();
    if(error!=null) throw new InvalidOperationException("Unable to create wait window.",error);
   }
+
+  /// <summary>Performs run for this workflow.</summary>
   void Run() {
    try {
     form=new Form(); form.Text="Machining Monitor"; form.ClientSize=new Size(460,130);
@@ -46,11 +71,17 @@ namespace MachiningMonitor {
    } catch(Exception ex) { error=ex; ready.Set(); }
    finally { if(form!=null) form.Dispose(); }
   }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public void Show(string text) {
    if(disposed) return;
    form.Invoke((MethodInvoker)delegate { label.Text=text; if(!form.Visible) form.Show(); form.BringToFront(); form.Update(); });
   }
+
+  /// <summary>Performs hide for this workflow.</summary>
   public void Hide() { if(!disposed) form.Invoke((MethodInvoker)delegate { form.Hide(); }); }
+
+  /// <summary>Releases the operation for this workflow.</summary>
   public void Dispose() {
    if(disposed) return; disposed=true;
    if(form!=null && !form.IsDisposed) form.Invoke((MethodInvoker)delegate { form.Hide(); context.ExitThread(); });

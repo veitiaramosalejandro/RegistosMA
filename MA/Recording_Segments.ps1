@@ -1,4 +1,9 @@
-﻿<#
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+<#
 Recording_Segments.ps1 - documented version 123.
 FFmpeg segmentation support and diagnostics. Video keyframes are aligned with requested block boundaries; CSV timing is checked after capture for discontinuities.
 
@@ -8,6 +13,11 @@ Comments describe the existing behavior; executable statements are unchanged.
 #>
 #Requires -Version 5.1
 # Verify that FFmpeg supports min_seg_duration before using protected video segmentation.
+
+<#
+.SYNOPSIS
+Checks recording segmentation support for the v366 recording compatibility workflow.
+#>
 function Assert-RecordingSegmentationSupport {
     param([string]$FFmpegPath)
     $help=(& $FFmpegPath -hide_banner -h muxer=segment 2>&1 | Out-String)
@@ -19,6 +29,11 @@ function Assert-RecordingSegmentationSupport {
 # Closed GOPs and forced keyframes align cuts with the requested duration. Reset timestamps
 # makes each output block start locally; the CSV list retains its continuous source timing.
 # InvariantCulture prevents decimal commas from producing invalid FFmpeg arguments.
+
+<#
+.SYNOPSIS
+Returns recording video encoding settings for the v366 recording compatibility workflow.
+#>
 function Get-RecordingVideoEncodingSettings {
     param($Config)
     $crf=18;$preset='ultrafast'
@@ -27,6 +42,11 @@ function Get-RecordingVideoEncodingSettings {
     if($Config -and [string]$Config.VideoPreset -in @('ultrafast','superfast','veryfast','faster','fast','medium')){$preset=[string]$Config.VideoPreset}
     return [pscustomobject]@{Crf=$crf;Preset=$preset}
 }
+
+<#
+.SYNOPSIS
+Returns recording video segment arguments for the v366 recording compatibility workflow.
+#>
 function Get-RecordingVideoSegmentArguments {
     param([ValidateRange(0.000001,86400)][double]$Seconds,[string]$VideoListPath,[string]$VideoPath,[string]$AudioGain='1')
     $culture=[Globalization.CultureInfo]::InvariantCulture
@@ -44,6 +64,11 @@ function Get-RecordingVideoSegmentArguments {
         '-segment_list_type','csv','-segment_list',$VideoListPath,$VideoPath)
 }
 # Inspect segment lists for gaps, long blocks or count differences and write a diagnostic JSON report.
+
+<#
+.SYNOPSIS
+Writes recording segment diagnostic for the v366 recording compatibility workflow.
+#>
 function Write-RecordingSegmentDiagnostic {
     param([string]$Folder,[double]$Seconds,[bool]$WithVideo,[switch]$CameraOnly)
     $issues=@()
@@ -70,5 +95,5 @@ function Write-RecordingSegmentDiagnostic {
     if ($WithVideo -and -not $CameraOnly -and [Math]::Abs($counts.audio-$counts.video) -gt 1) { $issues+='Audio/video segment counts differ by more than one; inspect ffmpeg.log and the segment lists.' }
     $report=[pscustomobject]@{ScriptVersion=52;SegmentSeconds=$Seconds;Counts=$counts;Issues=@($issues);Note='Different counts alone do not prove file corruption. Timestamp gaps and source interruptions cannot be recovered by segmenting.'}
     [IO.File]::WriteAllText((Join-Path $Folder 'segment_diagnostics.json'),($report | ConvertTo-Json -Depth 6),(New-Object Text.UTF8Encoding($false)))
-    if ($issues.Count) { Write-Warning ('Foram detetadas anomalias na segmentação. Consulte '+(Join-Path $Folder 'segment_diagnostics.json')) }
+    if ($issues.Count) { Microsoft.PowerShell.Utility\Write-Warning ((Get-LocalizedUiText 'Foram detetadas anomalias na segmentação. Consulte ')+(Join-Path $Folder 'segment_diagnostics.json')) }
 }

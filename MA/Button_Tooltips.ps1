@@ -1,5 +1,10 @@
 ﻿. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 # Shared action descriptions; existing dynamic details remain visible below them.
+
+<#
+.SYNOPSIS
+Returns button action description for the v366 recording compatibility workflow.
+#>
 function Get-ButtonActionDescription {
     param($Button)
     $text=([string]$Button.Text).Replace('&','').Trim()
@@ -15,6 +20,11 @@ function Get-ButtonActionDescription {
     if($text -eq [string][char]0x25B6){$text='Resume'}
     if($text -eq [string][char]0x23F8 -or $text -eq '||'){$text='Pause'}
     $rules=@(
+        @('Configurar emissão|Configure audio broadcast','Configura a emissão de áudio e a ligação ao serviço de análise.','Configure audio broadcast and the analysis service connection.'),
+        @('Testar ligação|Test connection','Testa a ligação ao serviço com as definições atuais.','Test the service connection with the current settings.'),
+        @('Atualizar redes|Refresh networks','Atualiza a lista de interfaces de rede disponíveis.','Refresh the list of available network interfaces.'),
+        @('Guardar acesso|Save access','Guarda os dados de acesso à emissão de áudio.','Save the audio broadcast access settings.'),
+        @('Copiar endereço|Copy address','Copia o endereço da emissão de áudio.','Copy the audio broadcast address.'),
         @('Pré-visualizar extração|Preview extraction','Reproduz o intervalo entre as marcas de início e fim e pausa no fim, sem criar ficheiros.','Play the interval between the start and end markers and pause at its end, without creating files.'),
         @('Parar pré-visualização|Stop preview','Interrompe a pré-visualização e pausa na posição atual.','Stop the preview and pause at the current position.'),
         @('Pausar pré-visualização|Pause preview','Pausa a pré-visualização na posição atual. Use retomar para continuar até à marca de fim.','Pause the preview at the current position. Resume to continue to the end marker.'),
@@ -76,6 +86,11 @@ function Get-ButtonActionDescription {
     if($pt){return ('Executa a ação indicada neste botão: '+$text+'.')}
     return ('Perform the action indicated by this button: '+$text+'.')
 }
+
+<#
+.SYNOPSIS
+Updates button action tooltip for the v366 recording compatibility workflow.
+#>
 function Update-ButtonActionTooltip {
     param($Button)
     $form=$Button.FindForm();if(-not $form){return}
@@ -101,6 +116,11 @@ function Update-ButtonActionTooltip {
     if($old -ne $description){$tip.SetToolTip($Button,$description)}
     $Button.ActionTooltipText=$description
 }
+
+<#
+.SYNOPSIS
+Registers button action tooltip for the v366 recording compatibility workflow.
+#>
 function Register-ButtonActionTooltip {
     param($Button)
     if($Button.PSObject.Properties['ActionTooltipText']){return}
@@ -109,4 +129,13 @@ function Register-ButtonActionTooltip {
     $Button.Add_ParentChanged({Update-ButtonActionTooltip $this})
     $Button.Add_TextChanged({Update-ButtonActionTooltip $this})
     $Button.Add_MouseEnter({Update-ButtonActionTooltip $this})
+}
+
+# Refresh registered controls only; never translate editable values or user data.
+function Update-FormActionTooltipLanguage {
+    param($Parent)
+    foreach($control in $Parent.Controls){
+        if($control.PSObject.Properties['ActionTooltipText']){Update-ButtonActionTooltip $control}
+        if($control.HasChildren){Update-FormActionTooltipLanguage $control}
+    }
 }

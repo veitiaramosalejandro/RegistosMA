@@ -1,29 +1,49 @@
-﻿<#
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+<#
 Recording_Timing.ps1 - version 168.
 Scheduling/timing behavior introduced after version 123. Shared runtime state lives in $script:RecordingUi.
 Schedule status values are controller data; localization is applied when displaying them.
 Comments describe the current behavior.
 #>
 # Parse integer seconds or hours:minutes:seconds, allowing durations beyond 24 hours. Reject zero, malformed values and values above 999:59:59.
+
+<#
+.SYNOPSIS
+Converts recording duration seconds for the v366 recording compatibility workflow.
+#>
 function ConvertTo-RecordingDurationSeconds {
     param([string]$Text,[switch]$SecondsOnly)
     if($SecondsOnly){
-        if($Text -notmatch '^\d{1,8}$'){throw 'Indique a duração em segundos inteiros.'}
+        if($Text -notmatch '^\d{1,8}$'){throw (Get-LocalizedUiText 'Indique a duração em segundos inteiros.')}
         $value=[double]$Text
     } else {
-        if($Text -notmatch '^(\d{1,3}):([0-5]\d):([0-5]\d)$'){throw 'Indique a duração no formato hh:mm:ss (ex.: 01:30:00).'}
+        if($Text -notmatch '^(\d{1,3}):([0-5]\d):([0-5]\d)$'){throw (Get-LocalizedUiText 'Indique a duração no formato hh:mm:ss (ex.: 01:30:00).')}
         $value=([double]$Matches[1]*3600)+([double]$Matches[2]*60)+[double]$Matches[3]
     }
-    if($value -le 0 -or $value -gt 3599999){throw 'A duração deve estar entre 1 segundo e 999:59:59.'}
+    if($value -le 0 -or $value -gt 3599999){throw (Get-LocalizedUiText 'A duração deve estar entre 1 segundo e 999:59:59.')}
     return $value
 }
 # Format a nonnegative whole-second duration with at least two hour digits; hours grow naturally beyond 99.
+
+<#
+.SYNOPSIS
+Formats recording duration for the v366 recording compatibility workflow.
+#>
 function Format-RecordingDuration {
     param([double]$Seconds)
     $whole=[long][Math]::Max(0,[Math]::Ceiling($Seconds))
     return ('{0:00}:{1:00}:{2:00}' -f [long][Math]::Floor($whole/3600),[long][Math]::Floor(($whole%3600)/60),($whole%60))
 }
 # Show elapsed time with milliseconds and, when configured, the absolute deadline and remaining duration. Do not expose the recording path here.
+
+<#
+.SYNOPSIS
+Returns recording progress text for the v366 recording compatibility workflow.
+#>
 function Get-RecordingProgressText {
     param([datetime]$Start,[datetime]$Now)
     $elapsed=0.0
@@ -40,12 +60,22 @@ function Get-RecordingProgressText {
     }
     return $text
 }
+
+<#
+.SYNOPSIS
+Updates recording clock label for the v366 recording compatibility workflow.
+#>
 function Update-RecordingClockLabel {
     $ui=$script:RecordingUi
     if(-not $ui -or -not $ui.Running -or -not $ui.Status -or $ui.Status.IsDisposed){return}
     $text=Get-RecordingProgressText $script:startTime ([datetime]::Now)
     if($ui.Status.Text -cne $text){$ui.Status.Text=$text}
 }
+
+<#
+.SYNOPSIS
+Updates recording media clock for the v366 recording compatibility workflow.
+#>
 function Update-RecordingMediaClock {
     $u=$script:RecordingUi;$clock=$script:captureLogMonitor
     if(-not $u.State -or -not $clock -or -not $clock.Ready){return}
@@ -63,6 +93,11 @@ function Update-RecordingMediaClock {
     $u.Event.Enabled=-not $u.Stopping
 }
 # Report the final outcome once per timed/scheduled capture and retain the actual end time in the schedule history.
+
+<#
+.SYNOPSIS
+Completes recording plan for the v366 recording compatibility workflow.
+#>
 function Complete-RecordingPlan {
     param([bool]$Success,[datetime]$Ended,[string]$Detail)
     $u=$script:RecordingUi
@@ -82,10 +117,20 @@ function Complete-RecordingPlan {
     Refresh-RecordingScheduleList
 }
 # Return the earliest pending entry; missed, active and completed entries are excluded from the next-recording notice.
+
+<#
+.SYNOPSIS
+Returns next recording schedule for the v366 recording compatibility workflow.
+#>
 function Get-NextRecordingSchedule {
     return $script:RecordingUi.ScheduleQueue | Where-Object {$_.Status -eq 'Pendente'} | Sort-Object Start | Select-Object -First 1
 }
 # Build the idle notice, giving the latest missed recording priority over the last capture result and appending the next pending start.
+
+<#
+.SYNOPSIS
+Returns recording idle text for the v366 recording compatibility workflow.
+#>
 function Get-RecordingIdleText {
     $u=$script:RecordingUi
     $text=[string]$u.LastRecordingResult
@@ -101,6 +146,11 @@ function Get-RecordingIdleText {
     return $text
 }
 # Apply the plan context choice automatically. Mark it as managed so finalization does not reopen the interactive context editor.
+
+<#
+.SYNOPSIS
+Sets recording plan context for the v366 recording compatibility workflow.
+#>
 function Set-RecordingPlanContext {
     param($Plan)
     $u=$script:RecordingUi
@@ -111,6 +161,11 @@ function Set-RecordingPlanContext {
 }
 
 # Select the most recent missed planned start, including legacy status spellings, for the warning text and red schedule button.
+
+<#
+.SYNOPSIS
+Returns last missed recording schedule for the v366 recording compatibility workflow.
+#>
 function Get-LastMissedRecordingSchedule {
     return $script:RecordingUi.ScheduleQueue | Where-Object {$_.Status -in @('Não realizado','Não executada','Not performed')} | Sort-Object Start -Descending | Select-Object -First 1
 }

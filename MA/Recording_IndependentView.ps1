@@ -1,4 +1,9 @@
-﻿# Independent readers and native surfaces: changing one source or the window
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+# Independent readers and native surfaces: changing one source or the window
 # geometry never restarts the other source. Capture itself is not owned here.
 $script:sourceViews=@{}
 $script:independentCapturing=$false
@@ -6,6 +11,11 @@ $script:viewSelectionKey=$null
 $script:viewSelectionPending=$false
 $script:viewSelectionStarted=[DateTime]::MinValue
 $script:viewSuppressedAt=[DateTime]::MinValue
+
+<#
+.SYNOPSIS
+Validates recording geometry suppressed for the v366 recording compatibility workflow.
+#>
 function Test-RecordingGeometrySuppressed {
     $u=$script:RecordingUi
     if($u.Form.WindowState -eq 'Minimized' -or $u.Form.ResizeSuppressed){
@@ -18,6 +28,11 @@ function Test-RecordingGeometrySuppressed {
     }
     return $false
 }
+
+<#
+.SYNOPSIS
+Updates independent selection transition for the v366 recording compatibility workflow.
+#>
 function Update-IndependentSelectionTransition {
     $u=$script:RecordingUi
     $video=$u.ShowVideo.Checked -and $u.Mode.SelectedIndex -ne 1
@@ -30,12 +45,22 @@ function Update-IndependentSelectionTransition {
     }
     if($script:viewSelectionPending){$u.VideoHost.Visible=$false}
 }
+
+<#
+.SYNOPSIS
+Closes source player for the v366 recording compatibility workflow.
+#>
 function Close-SourcePlayer($Player,$Guard,$Clock=$null,$Surface=$null){
     if($Player){Stop-PlaybackProcess $Player;$Player.Dispose()}
     if($Guard){$Guard.Dispose()}
     if($Clock -is [IDisposable]){$Clock.Dispose()}
     if($Surface){$Surface.Dispose()}
 }
+
+<#
+.SYNOPSIS
+Stops source reader for the v366 recording compatibility workflow.
+#>
 function Stop-SourceReader($s){
     if($s.Renderer){Stop-PlaybackProcess $s.Renderer}
     if($s.Monitor){$s.Monitor.Dispose();$s.Monitor=$null}
@@ -44,6 +69,11 @@ function Stop-SourceReader($s){
     if(($s.Player -and $s.Player -ne $s.Display) -or ($s.PlayerSurface -and $s.PlayerSurface -ne $s.DisplaySurface)){Close-SourcePlayer $s.Player $s.Guard $s.PlayerClock $s.PlayerSurface}
     $s.Player=$null;$s.Guard=$null;$s.PlayerClock=$null;$s.PlayerSurface=$null
 }
+
+<#
+.SYNOPSIS
+Stops source view for the v366 recording compatibility workflow.
+#>
 function Stop-SourceView($s){
     Stop-SourceReader $s
     if($s.Kind -eq 'Video'){$script:RecordingUi.Viewport.Tag.RecordingZoomState=$null}
@@ -51,6 +81,11 @@ function Stop-SourceView($s){
     $s.Display=$null;$s.DisplayGuard=$null
     $s.Host.Dispose()
 }
+
+<#
+.SYNOPSIS
+Stops independent recording view for the v366 recording compatibility workflow.
+#>
 function Stop-IndependentRecordingView {
     foreach($s in @($script:sourceViews.Values)){Stop-SourceView $s}
     $script:sourceViews=@{}
@@ -59,6 +94,11 @@ function Stop-IndependentRecordingView {
     $script:activeCopy=$null;$script:activeCamera=$null;$script:activeAudioSource=$null
     if($script:RecordingUi){$script:RecordingUi.VideoHandle=[IntPtr]::Zero}
 }
+
+<#
+.SYNOPSIS
+Returns source render items for the v366 recording compatibility workflow.
+#>
 function Get-SourceRenderItems($s){
     $u=$script:RecordingUi;$c=$u.Viewport.Tag
     $video=$s.Kind -eq 'Video';$urls=@();if($video){$urls=@($s.Cameras)}
@@ -66,6 +106,11 @@ function Get-SourceRenderItems($s){
     # checkboxes, layout preferences and the sibling reader are untouched.
     $size=$s.TargetBounds.Size
     $fake=@{VideoHost=[pscustomobject]@{ClientSize=$size};Viewport=[pscustomobject]@{Tag=@{Video=$video;Charts=(-not $video);Heights=$c.Heights.Clone();CameraLayout=$c.CameraLayout}}}
+    
+    <#
+    .SYNOPSIS
+    Sets visualization camera count for the v366 recording compatibility workflow.
+    #>
     function Set-VisualizationCameraCount {param($Viewport,[int]$Count)}
     $elapsed=0;if($script:independentCapturing){$elapsed=Get-RecordingViewElapsed}
     try{
@@ -91,6 +136,11 @@ function Get-SourceRenderItems($s){
     if($video -or -not $script:independentCapturing){$items=@(Set-RecordingPreviewSync $items $video)}
     return @(Set-RecordingLiveAudioTrace $items)
 }
+
+<#
+.SYNOPSIS
+Starts source reader for the v366 recording compatibility workflow.
+#>
 function Start-SourceReader($s){
     Stop-SourceReader $s
     $s.ReadyHandle=[IntPtr]::Zero
@@ -125,9 +175,19 @@ function Start-SourceReader($s){
     $s.Attempt=[DateTime]::UtcNow
     $s.RenderKey=$s.DesiredRenderKey
 }
+
+<#
+.SYNOPSIS
+Validates recording source geometry pending for the v366 recording compatibility workflow.
+#>
 function Test-RecordingSourceGeometryPending($s){
     return $s.Host.Bounds -ne $s.TargetBounds -or (($s.DisplayRenderKey -split '\|',2)[0] -cne ($s.DesiredRenderKey -split '\|',2)[0])
 }
+
+<#
+.SYNOPSIS
+Sets independent view layout for the v366 recording compatibility workflow.
+#>
 function Set-IndependentViewLayout {
     $u=$script:RecordingUi;if(-not $u -or $u.Form.IsDisposed){return}
     if(Test-RecordingGeometrySuppressed){return}
@@ -151,6 +211,11 @@ function Set-IndependentViewLayout {
     if([bool]$c.SplittersTransition -ne [bool]$pending){$c.SplittersTransition=[bool]$pending;Update-VisualizationGrips $u.Viewport}
     Update-RecordingResizeNotice
 }
+
+<#
+.SYNOPSIS
+Completes independent view layout for the v366 recording compatibility workflow.
+#>
 function Complete-IndependentViewLayout {
     $u=$script:RecordingUi
     if($script:viewSelectionPending -and ([DateTime]::UtcNow-$script:viewSelectionStarted).TotalSeconds -gt 10){throw (New-RecordingViewException)}
@@ -196,6 +261,11 @@ function Complete-IndependentViewLayout {
     foreach($s in $views){if($s.DisplayRenderKey -cne $s.DesiredRenderKey -or $s.Host.Bounds -ne $s.TargetBounds){$pending=$true}}
     if([bool]$u.Viewport.Tag.SplittersTransition -ne $pending){$u.Viewport.Tag.SplittersTransition=$pending;Update-VisualizationGrips $u.Viewport}
 }
+
+<#
+.SYNOPSIS
+Updates independent recording view for the v366 recording compatibility workflow.
+#>
 function Update-IndependentRecordingView {
     param([switch]$Capturing)
     $u=$script:RecordingUi
@@ -273,19 +343,54 @@ function Update-IndependentRecordingView {
     $u.VideoHandle=if($first){$first.Handle}else{[IntPtr]::Zero}
     if($issues.Count){
         foreach($kind in $issues){Stop-SourceView $script:sourceViews[$kind];$script:sourceViews.Remove($kind)}
-        throw (New-RecordingViewException -AudioUnavailable:($issues -contains 'Audio') -VideoUnavailable:($issues -contains 'Video'))
+        throw (New-RecordingViewException -AudioUnavailable:($issues -contains (Get-LocalizedUiText 'Audio')) -VideoUnavailable:($issues -contains (Get-LocalizedUiText 'Video')))
     }
 }
+
+<#
+.SYNOPSIS
+Stops active recording view for the v366 recording compatibility workflow.
+#>
 function Stop-ActiveRecordingView {param([switch]$KeepAudioRecovery,[switch]$PreserveView) Stop-IndependentRecordingView}
+
+<#
+.SYNOPSIS
+Starts active recording view for the v366 recording compatibility workflow.
+#>
 function Start-ActiveRecordingView {param([switch]$ReuseCamera) Update-IndependentRecordingView}
+
+<#
+.SYNOPSIS
+Updates active recording view for the v366 recording compatibility workflow.
+#>
 function Update-ActiveRecordingView {Update-IndependentRecordingView}
+
+<#
+.SYNOPSIS
+Updates adaptive recording visualization for the v366 recording compatibility workflow.
+#>
 function Update-AdaptiveRecordingVisualization {
     if($script:independentCapturing){
         try{Update-IndependentRecordingView -Capturing}catch{Show-RecordingViewFailure $_.Exception}
     }else{Set-IndependentViewLayout}
 }
+
+<#
+.SYNOPSIS
+Updates recording visualization layout for the v366 recording compatibility workflow.
+#>
 function Update-RecordingVisualizationLayout {param([switch]$Restore) Set-IndependentViewLayout}
+
+<#
+.SYNOPSIS
+Starts recording resize notice for the v366 recording compatibility workflow.
+#>
 function Start-RecordingResizeNotice {Set-IndependentViewLayout}
+
+<#
+.SYNOPSIS
+Updates recording resize notice for the v366 recording compatibility workflow.
+#>
 function Update-RecordingResizeNotice {
     $u=$script:RecordingUi
     if(-not $u -or -not $u.ResizeStatus -or $u.Form.IsDisposed){return}
@@ -319,7 +424,17 @@ function Update-RecordingResizeNotice {
         if(-not $script:viewSelectionPending){$u.VideoHost.Visible=$true}
     }
 }
+
+<#
+.SYNOPSIS
+Updates recording source wait for the v366 recording compatibility workflow.
+#>
 function Update-RecordingSourceWait {Hide-RecordingSourceWait}
+
+<#
+.SYNOPSIS
+Returns healthy live camera for the v366 recording compatibility workflow.
+#>
 function Get-HealthyLiveCamera {
     $s=$script:sourceViews.Video
     if($s -and $s.Renderer -and -not $s.Renderer.HasExited -and $s.Monitor -and $s.Monitor.MaxVideoIdleSeconds -lt 1){return $s.Cameras}

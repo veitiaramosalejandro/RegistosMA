@@ -1,4 +1,8 @@
-﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 <#
 Playback_Settings.ps1 - version 182.
 Graphical playback preferences: media source, synchronization offset and chart presentation. Applying changes updates the playback state.
@@ -9,6 +13,11 @@ Comments describe the current behavior.
 #>
 #Requires -Version 5.1
 # Edit playback source, synchronization offset and graph settings in a dialog.
+
+<#
+.SYNOPSIS
+Displays playback settings dialog for the v366 recording compatibility workflow.
+#>
 function Show-PlaybackSettingsDialog {
     param($State)
     if (-not $State.Clock.Ready -or $State.Seeking -or $State.Dragging -or $null -ne $State.PendingSeek) { return }
@@ -117,12 +126,17 @@ function Show-PlaybackSettingsDialog {
                 if ($null -ne $state.Split) { $state.Split.OffsetMs=$offset }
                 Request-QualitySeek $state ([Math]::Min($position,[Math]::Max(0,$state.Duration-0.101)))
                 $d.DialogResult='OK'; $d.Close()
-            } catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+            } catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
         })
         [void]$dialog.ShowDialog($State.VideoHost.FindForm())
     } finally { $dialog.Dispose() }
 }
 # Add the playback-settings action to the management window.
+
+<#
+.SYNOPSIS
+Adds playback settings controls for the v366 recording compatibility workflow.
+#>
 function Add-PlaybackSettingsControls {
     param($Panel)
     $state=$Panel.Tag

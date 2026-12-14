@@ -1,6 +1,11 @@
 ﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 #Requires -Version 5.1
 # Version 200. Playback management only; capture uses its own independent form.
+
+<#
+.SYNOPSIS
+Returns playback data extra height for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackDataExtraHeight {
     param($State)
     $height=0
@@ -9,6 +14,11 @@ function Get-PlaybackDataExtraHeight {
     }
     return $height
 }
+
+<#
+.SYNOPSIS
+Updates playback data layout for the v366 recording compatibility workflow.
+#>
 function Update-PlaybackDataLayout {
     param($State)
     if($State.DataLayoutUpdating -or -not $State.DataResizeLayout){return}
@@ -33,6 +43,11 @@ function Update-PlaybackDataLayout {
     }finally{$layout.ResumeLayout($true);$State.DataLayoutUpdating=$false}
     if($State.List -and -not $State.List.IsDisposed){Request-EventColumnFit $State.List}
 }
+
+<#
+.SYNOPSIS
+Sets playback data window height for the v366 recording compatibility workflow.
+#>
 function Set-PlaybackDataWindowHeight {
     param($Form,$State)
     # Visualization visibility must update even when window geometry cannot be changed.
@@ -52,6 +67,11 @@ function Set-PlaybackDataWindowHeight {
     }
     Update-PlaybackDataLayout $State
 }
+
+<#
+.SYNOPSIS
+Sets playback data height for the v366 recording compatibility workflow.
+#>
 function Set-PlaybackDataHeight {
     param($State,[double]$Height)
     if($State.DataVisualizationHidden){return}
@@ -59,11 +79,19 @@ function Set-PlaybackDataHeight {
     $State.DataPreferredHeight=[Math]::Max(220,[Math]::Min($maximum,$Height))
     Update-PlaybackDataLayout $State
 }
+
+<#
+.SYNOPSIS
+Adds playback data layout for the v366 recording compatibility workflow.
+#>
 function Add-PlaybackDataLayout {
     param($State,$Layout,$MediaPanel)
     $State.DataResizeLayout=$Layout;$State.DataMediaPanel=$MediaPanel
+    $State.PlaybackAIMode=0
+    $runtime=Get-ApplicationBroadcast
+    if($runtime){Close-PlaybackAnalyzer;$runtime.PlaybackAIMode=0}
     $State.DataPreferredHeight=220.0;$State.DataVisualizationHidden=$false
-    $bar=New-Object Windows.Forms.Panel;$bar.Dock='Fill';$bar.Margin=New-Object Windows.Forms.Padding(0);$bar.BackColor=[Drawing.SystemColors]::ControlLight;$bar.Cursor='HSplit'
+    $bar=New-Object Windows.Forms.Panel;$bar.Font=$Layout.Font;$bar.Dock='Fill';$bar.Margin=New-Object Windows.Forms.Padding(0);$bar.BackColor=[Drawing.SystemColors]::ControlLight;$bar.Cursor='HSplit'
     $bar.Size=New-Object Drawing.Size(([Math]::Max(600,$Layout.ClientSize.Width)),28)
     $label=New-Object Windows.Forms.Label;$label.AutoEllipsis=$true;$label.Text=Get-QualityText 'Drag to resize the visualization area' ('Arraste para ajustar a altura da zona de visualiza' + [char]0x00e7 + [char]0x00e3 + 'o')
     $label.SetBounds(12,5,($bar.ClientSize.Width-260),20);$label.Anchor='Top,Left,Right';$label.Cursor='HSplit';$bar.Controls.Add($label)
@@ -72,14 +100,25 @@ function Add-PlaybackDataLayout {
     $totalWidth=0
     # Action controls must not inherit the height-resize cursor from their divider parent.
     $presets.Cursor=[Windows.Forms.Cursors]::Default
+    $modeLabel=New-Object Windows.Forms.Label;$modeLabel.Text=Get-QualityText 'AI mode' 'Modo de IA';$modeLabel.AutoSize=$true;$modeLabel.Margin=New-Object Windows.Forms.Padding(0,6,6,0)
+    $presets.Controls.Add($modeLabel);$State.PlaybackAIModeLabel=$modeLabel
+    $mode=New-Object Windows.Forms.ComboBox;$mode.DropDownStyle='DropDownList';$mode.Width=140;$mode.Height=27;$mode.Margin=New-Object Windows.Forms.Padding(0,1,16,0)
+    $mode.AccessibleName=Get-QualityText 'Playback AI mode' 'Modo de IA da gravação'
+    foreach($text in @((Get-QualityText 'None' 'Nenhum'),(Get-QualityText 'Learn' 'Aprender'),(Get-QualityText 'Automatic' 'Automático'))){[void]$mode.Items.Add($text)}
+    $mode.SelectedIndex=0;$mode.Tag=$State;$State.PlaybackAIModeCombo=$mode
+    $mode.Add_SelectedIndexChanged({param($sender,$eventArgs) Set-RecordingPlaybackAIMode $sender.Tag $sender.SelectedIndex})
+    $presets.Controls.Add($mode);$totalWidth=$modeLabel.PreferredWidth+6+$mode.Width+16
     foreach($spec in @(@(60.0,'1 min','1 min'),@(10.0,'10 s','10 s'),@(1.0,'1 s','1 s'),@(0.1,'100 ms','100 ms'))){
-        $preset=New-Object Windows.Forms.Button;$preset.Text=Get-QualityText $spec[1] $spec[2]
-        $preset.Width=[Windows.Forms.TextRenderer]::MeasureText($preset.Text,$preset.Font).Width+18;$preset.Height=27;$preset.Margin=New-Object Windows.Forms.Padding(0,0,4,0)
+        $preset=New-Object Windows.Forms.Button;$preset.Font=$Layout.Font;$preset.Text=Get-QualityText $spec[1] $spec[2]
+        $preset.AutoSize=$true;$preset.AutoSizeMode='GrowAndShrink';$preset.Padding=New-Object Windows.Forms.Padding(8,0,8,0);$preset.MinimumSize=New-Object Drawing.Size(0,27);$preset.Width=$preset.GetPreferredSize([Drawing.Size]::Empty).Width;$preset.Height=27;$preset.Margin=New-Object Windows.Forms.Padding(0,0,4,0)
         $preset.AccessibleDescription=(Get-QualityText 'Set timeline divisions to ' 'Define divisões da linha temporal de ')+$preset.Text+'.'
         $preset.Tag=@{State=$State;Step=[double]$spec[0]};Register-ButtonActionTooltip $preset
         $preset.Add_Click({param($sender,$eventArgs) Set-TimelineScalePreset $sender.Tag.State $sender.Tag.Step})
         $presets.Controls.Add($preset);$totalWidth+=$preset.Width+4
     }
+    # Measure the complete row, including actual AutoSize label widths and all margins.
+    $presets.PerformLayout()
+    $totalWidth=[Math]::Max($totalWidth,$presets.GetPreferredSize([Drawing.Size]::Empty).Width)
     $presets.Width=$totalWidth;$presets.Left=$button.Left-$totalWidth-8;$presets.Top=0
     $label.Width=[Math]::Max(40,$presets.Left-$label.Left-12)
     $Layout.Controls.Add($bar,0,1);$State.DataDivider=$bar
@@ -105,6 +144,11 @@ function Add-PlaybackDataLayout {
     Update-PlaybackDataLayout $State
 }
 # Select by stable identity after edits, including edits which reorder timestamps.
+
+<#
+.SYNOPSIS
+Selects edited playback event for the v366 recording compatibility workflow.
+#>
 function Select-EditedPlaybackEvent {
     param($State,[string]$Id)
     $State.EventListPinnedId=$Id

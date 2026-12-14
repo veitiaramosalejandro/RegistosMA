@@ -4,3 +4,9 @@ AudioRTSP/dist/
 AudioRTSP/node_modules/
 AudioRTSP/web/
 .audiortsp-runtime-*.yml
+recordings/
+machining-assistant/
+MA.zip
+AudioRTSP.zip
+MA/CompiledHelpers/
+MA/playback_profiles/

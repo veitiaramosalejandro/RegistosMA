@@ -1,0 +1,410 @@
+﻿{
+  "Strategy": [
+    {
+      "Value": "Unknown",
+      "DescriptionEn": "The machining strategy is not known.",
+      "DescriptionPt": "A estratégia de maquinagem não é conhecida."
+    },
+    {
+      "Value": "Roughing",
+      "DescriptionEn": "Bulk material removal before later passes.",
+      "DescriptionPt": "Desbaste para remoção de grandes volumes de material."
+    },
+    {
+      "Value": "SemiFinishing",
+      "DescriptionEn": "Prepare uniform stock for final finishing.",
+      "DescriptionPt": "Semiacabamento para preparar sobremetal uniforme antes do acabamento."
+    },
+    {
+      "Value": "Finishing",
+      "DescriptionEn": "Final passes for dimensions and surface finish.",
+      "DescriptionPt": "Acabamento para obter as dimensões e a superfície pretendidas."
+    },
+    {
+      "Value": "RestMachining",
+      "DescriptionEn": "Remove material left by previous tools or passes.",
+      "DescriptionPt": "Remoção do material restante de ferramentas ou passagens anteriores."
+    },
+    {
+      "Value": "HighFeedMilling",
+      "DescriptionEn": "Shallow axial cuts with high feed rates.",
+      "DescriptionPt": "Fresagem com pequenas profundidades axiais e avanços elevados."
+    },
+    {
+      "Value": "CopyMilling",
+      "DescriptionEn": "Machine shaped surfaces by following their three-dimensional form.",
+      "DescriptionPt": "Fresagem de cópia que acompanha a forma tridimensional de uma superfície."
+    },
+    {
+      "Value": "RasterAreaClearance",
+      "DescriptionEn": "Area roughing using parallel raster passes.",
+      "DescriptionPt": "Desbaste de áreas com passagens paralelas de varrimento."
+    },
+    {
+      "Value": "OffsetAreaClearance",
+      "DescriptionEn": "Area roughing using offset contours.",
+      "DescriptionPt": "Desbaste de áreas com contornos equidistantes."
+    },
+    {
+      "Value": "Vortex",
+      "DescriptionEn": "PowerMill Vortex roughing strategy.",
+      "DescriptionPt": "Estratégia de desbaste Vortex do PowerMill."
+    },
+    {
+      "Value": "IMachining",
+      "DescriptionEn": "SolidCAM iMachining strategy.",
+      "DescriptionPt": "Estratégia iMachining do SolidCAM."
+    },
+    {
+      "Value": "FaceMilling",
+      "DescriptionEn": "Machine a planar face.",
+      "DescriptionPt": "Facejamento de uma superfície plana."
+    },
+    {
+      "Value": "PocketMilling",
+      "DescriptionEn": "Clear material inside a pocket.",
+      "DescriptionPt": "Fresagem do interior de uma caixa."
+    },
+    {
+      "Value": "ProfileMilling",
+      "DescriptionEn": "Mill along a workpiece profile.",
+      "DescriptionPt": "Fresagem ao longo do perfil da peça."
+    },
+    {
+      "Value": "SlotMilling",
+      "DescriptionEn": "Mill slots or channels.",
+      "DescriptionPt": "Fresagem de ranhuras ou canais."
+    },
+    {
+      "Value": "ChamferMachining",
+      "DescriptionEn": "Machine bevels on workpiece edges.",
+      "DescriptionPt": "Maquinagem de chanfros nas arestas da peça."
+    },
+    {
+      "Value": "Pattern",
+      "DescriptionEn": "Machine along a defined curve pattern.",
+      "DescriptionPt": "Maquinagem ao longo de um padrão de curvas definido."
+    },
+    {
+      "Value": "Raster",
+      "DescriptionEn": "Surface finishing using parallel raster passes.",
+      "DescriptionPt": "Acabamento de superfícies com passagens paralelas."
+    },
+    {
+      "Value": "Offset",
+      "DescriptionEn": "Surface finishing using offset passes.",
+      "DescriptionPt": "Acabamento de superfícies com passagens de contornos equidistantes."
+    },
+    {
+      "Value": "RasterFlat",
+      "DescriptionEn": "Finish flat areas using raster passes.",
+      "DescriptionPt": "Acabamento de zonas planas com passagens paralelas."
+    },
+    {
+      "Value": "OffsetFlat",
+      "DescriptionEn": "Finish flat areas using offset passes.",
+      "DescriptionPt": "Acabamento de zonas planas com contornos equidistantes."
+    },
+    {
+      "Value": "ConstantZ",
+      "DescriptionEn": "Finish surfaces using contours at constant Z levels.",
+      "DescriptionPt": "Acabamento de superfícies com contornos a níveis Z constantes."
+    },
+    {
+      "Value": "HybridFinishing",
+      "DescriptionEn": "Combine finishing approaches for steep and shallow areas.",
+      "DescriptionPt": "Acabamento combinado de zonas inclinadas e pouco inclinadas."
+    },
+    {
+      "Value": "ConstantStepover",
+      "DescriptionEn": "Finish surfaces with constant spacing between passes.",
+      "DescriptionPt": "Acabamento de superfícies com espaçamento constante entre passagens."
+    },
+    {
+      "Value": "Radial",
+      "DescriptionEn": "Finish surfaces using radial passes.",
+      "DescriptionPt": "Acabamento com passagens radiais."
+    },
+    {
+      "Value": "Spiral",
+      "DescriptionEn": "Finish surfaces using spiral passes.",
+      "DescriptionPt": "Acabamento com passagens em espiral."
+    },
+    {
+      "Value": "HelicalFinishing",
+      "DescriptionEn": "Finish surfaces using a continuous helical path.",
+      "DescriptionPt": "Acabamento de superfícies com um percurso helicoidal contínuo."
+    },
+    {
+      "Value": "Morphed",
+      "DescriptionEn": "Finish using passes morphed between guiding boundaries.",
+      "DescriptionPt": "Acabamento com passagens deformadas entre limites de referência."
+    },
+    {
+      "Value": "PencilCorner",
+      "DescriptionEn": "Finish internal corners and surface intersections.",
+      "DescriptionPt": "Acabamento de cantos interiores e interseções de superfícies."
+    },
+    {
+      "Value": "ParallelPencil",
+      "DescriptionEn": "Finish with parallel passes around corner intersections.",
+      "DescriptionPt": "Acabamento com passagens paralelas junto das interseções de cantos."
+    },
+    {
+      "Value": "CornerRestFinishing",
+      "DescriptionEn": "Finish residual material in corners.",
+      "DescriptionPt": "Acabamento do material restante nos cantos."
+    },
+    {
+      "Value": "SinglePeck",
+      "DescriptionEn": "Drill a hole in a single axial feed.",
+      "DescriptionPt": "Furação num único avanço axial."
+    },
+    {
+      "Value": "DeepDrill",
+      "DescriptionEn": "Drill in depth increments with full retractions.",
+      "DescriptionPt": "Furação por incrementos de profundidade com retrações completas."
+    },
+    {
+      "Value": "BreakChip",
+      "DescriptionEn": "Drill in increments with short chip-breaking retractions.",
+      "DescriptionPt": "Furação por incrementos com retrações curtas para quebra de apara."
+    },
+    {
+      "Value": "Profile",
+      "DescriptionEn": "Enlarge a hole using circular milling moves.",
+      "DescriptionPt": "Abertura de um furo por movimentos circulares de fresagem."
+    },
+    {
+      "Value": "Helical",
+      "DescriptionEn": "Machine a hole using helical interpolation.",
+      "DescriptionPt": "Maquinagem de um furo por interpolação helicoidal."
+    },
+    {
+      "Value": "Boring",
+      "DescriptionEn": "Enlarge or finish an existing bore with a boring tool.",
+      "DescriptionPt": "Mandrilagem de um furo existente."
+    },
+    {
+      "Value": "Reaming",
+      "DescriptionEn": "Size and finish an existing hole using a reamer.",
+      "DescriptionPt": "Calibragem e acabamento de um furo com um alargador."
+    },
+    {
+      "Value": "RigidTapping",
+      "DescriptionEn": "Produce an internal thread with synchronized rigid tapping.",
+      "DescriptionPt": "Abertura de uma rosca interior por roscagem rígida sincronizada."
+    },
+    {
+      "Value": "ThreadMilling",
+      "DescriptionEn": "Produce threads using a milling toolpath.",
+      "DescriptionPt": "Produção de roscas por fresagem."
+    },
+    {
+      "Value": "Other",
+      "DescriptionEn": "A known strategy outside the listed values.",
+      "DescriptionPt": "Estratégia conhecida que não consta da lista."
+    }
+  ],
+  "PartMaterial": [
+    {
+      "Value": "Unknown",
+      "DescriptionEn": "The workpiece material is not known.",
+      "DescriptionPt": "O material da peça não é conhecido."
+    },
+    {
+      "Value": "Steel",
+      "DescriptionEn": "Steel with no more specific family supplied.",
+      "DescriptionPt": "Aço sem uma família mais específica indicada."
+    },
+    {
+      "Value": "CarbonSteel",
+      "DescriptionEn": "Steel primarily classified by its carbon content.",
+      "DescriptionPt": "Aço classificado principalmente pelo teor de carbono."
+    },
+    {
+      "Value": "AlloySteel",
+      "DescriptionEn": "Steel with alloying elements added for its required properties.",
+      "DescriptionPt": "Aço com elementos de liga para obter as propriedades pretendidas."
+    },
+    {
+      "Value": "ToolSteel",
+      "DescriptionEn": "Steel intended for tools, dies or moulds.",
+      "DescriptionPt": "Aço destinado a ferramentas, matrizes ou moldes."
+    },
+    {
+      "Value": "StainlessSteel",
+      "DescriptionEn": "Corrosion-resistant steel classified as stainless.",
+      "DescriptionPt": "Aço resistente à corrosão classificado como inoxidável."
+    },
+    {
+      "Value": "CastIron",
+      "DescriptionEn": "Cast iron with no more specific family supplied.",
+      "DescriptionPt": "Ferro fundido sem uma família mais específica indicada."
+    },
+    {
+      "Value": "Aluminium",
+      "DescriptionEn": "Aluminium or an aluminium-based alloy.",
+      "DescriptionPt": "Alumínio ou uma liga à base de alumínio."
+    },
+    {
+      "Value": "Copper",
+      "DescriptionEn": "Copper or a copper alloy not classified as brass or bronze.",
+      "DescriptionPt": "Cobre ou uma liga de cobre não classificada como latão ou bronze."
+    },
+    {
+      "Value": "Brass",
+      "DescriptionEn": "A copper-zinc alloy classified as brass.",
+      "DescriptionPt": "Liga de cobre e zinco classificada como latão."
+    },
+    {
+      "Value": "Bronze",
+      "DescriptionEn": "A copper alloy classified as bronze.",
+      "DescriptionPt": "Liga de cobre classificada como bronze."
+    },
+    {
+      "Value": "Graphite",
+      "DescriptionEn": "A graphite workpiece material.",
+      "DescriptionPt": "Material da peça em grafite."
+    },
+    {
+      "Value": "Plastic",
+      "DescriptionEn": "A plastic workpiece material.",
+      "DescriptionPt": "Material da peça em plástico."
+    },
+    {
+      "Value": "Other",
+      "DescriptionEn": "A known material outside this list; store its designation separately.",
+      "DescriptionPt": "Material conhecido fora desta lista; guardar a designação em separado."
+    }
+  ],
+  "Type": [
+    {
+      "Value": "Unknown",
+      "DescriptionEn": "The tool type is not known.",
+      "DescriptionPt": "O tipo de ferramenta não é conhecido."
+    },
+    {
+      "Value": "EndMill",
+      "DescriptionEn": "An end mill not classified as a ball-nose end mill.",
+      "DescriptionPt": "Fresa de topo que não está classificada como fresa de topo esférico."
+    },
+    {
+      "Value": "FaceMill",
+      "DescriptionEn": "A face milling cutter.",
+      "DescriptionPt": "Fresa de facejar."
+    },
+    {
+      "Value": "BallNoseEndMill",
+      "DescriptionEn": "An end mill with a rounded, ball-shaped cutting end.",
+      "DescriptionPt": "Fresa com uma extremidade de corte arredondada, de forma esférica."
+    },
+    {
+      "Value": "Drill",
+      "DescriptionEn": "A drill used to produce holes.",
+      "DescriptionPt": "Broca utilizada para executar furos."
+    },
+    {
+      "Value": "Reamer",
+      "DescriptionEn": "A reamer used to size or finish an existing hole.",
+      "DescriptionPt": "Alargador utilizado para calibrar ou acabar um furo existente."
+    },
+    {
+      "Value": "Tap",
+      "DescriptionEn": "A tap used to produce an internal thread.",
+      "DescriptionPt": "Macho utilizado para executar uma rosca interior."
+    },
+    {
+      "Value": "ThreadMill",
+      "DescriptionEn": "A milling cutter used to produce a thread.",
+      "DescriptionPt": "Fresa utilizada para executar uma rosca."
+    },
+    {
+      "Value": "BoringTool",
+      "DescriptionEn": "A tool used to enlarge or finish an existing bore.",
+      "DescriptionPt": "Ferramenta utilizada para alargar ou acabar um furo por mandrilagem."
+    },
+    {
+      "Value": "TurningTool",
+      "DescriptionEn": "A general turning tool not classified under a more specific listed type.",
+      "DescriptionPt": "Ferramenta de torneamento geral que não pertence a um tipo mais específico da lista."
+    },
+    {
+      "Value": "GroovingTool",
+      "DescriptionEn": "A tool used to machine grooves.",
+      "DescriptionPt": "Ferramenta utilizada para maquinar ranhuras."
+    },
+    {
+      "Value": "PartingTool",
+      "DescriptionEn": "A tool used to cut off a workpiece.",
+      "DescriptionPt": "Ferramenta utilizada para separar uma peça por corte."
+    },
+    {
+      "Value": "ThreadingTool",
+      "DescriptionEn": "A single-point tool used to cut a thread.",
+      "DescriptionPt": "Ferramenta de ponta única utilizada para executar uma rosca."
+    },
+    {
+      "Value": "ChamferMill",
+      "DescriptionEn": "A milling cutter used to produce chamfers.",
+      "DescriptionPt": "Fresa utilizada para executar chanfros."
+    },
+    {
+      "Value": "Countersink",
+      "DescriptionEn": "A tool used to produce a conical recess at a hole entrance.",
+      "DescriptionPt": "Ferramenta utilizada para executar um rebaixo cónico à entrada de um furo."
+    },
+    {
+      "Value": "Saw",
+      "DescriptionEn": "A saw or slitting cutter used to cut material.",
+      "DescriptionPt": "Serra ou fresa de disco utilizada para cortar material."
+    },
+    {
+      "Value": "GrindingWheel",
+      "DescriptionEn": "An abrasive wheel used for grinding.",
+      "DescriptionPt": "Mó abrasiva utilizada para retificação."
+    },
+    {
+      "Value": "Other",
+      "DescriptionEn": "A known type outside the list; provide its description separately.",
+      "DescriptionPt": "Tipo conhecido que não consta da lista; indicar a descrição separadamente."
+    }
+  ],
+  "Material": [
+    {
+      "Value": "Unknown",
+      "DescriptionEn": "The cutting material is not known.",
+      "DescriptionPt": "O material de corte não é conhecido."
+    },
+    {
+      "Value": "HighSpeedSteel",
+      "DescriptionEn": "High-speed steel (HSS) without a separately identified cobalt grade.",
+      "DescriptionPt": "Aço rápido (HSS) sem uma qualidade com cobalto identificada."
+    },
+    {
+      "Value": "CobaltHighSpeedSteel",
+      "DescriptionEn": "High-speed steel alloyed with cobalt (HSS-Co).",
+      "DescriptionPt": "Aço rápido com liga de cobalto (HSS-Co)."
+    },
+    {
+      "Value": "Carbide",
+      "DescriptionEn": "Cemented carbide, including solid tools and cutting inserts.",
+      "DescriptionPt": "Metal duro, incluindo ferramentas inteiriças e pastilhas de corte."
+    },
+    {
+      "Value": "CubicBoronNitride",
+      "DescriptionEn": "Cubic boron nitride (CBN), including polycrystalline CBN.",
+      "DescriptionPt": "Nitreto cúbico de boro (CBN), incluindo CBN policristalino."
+    },
+    {
+      "Value": "PolycrystallineDiamond",
+      "DescriptionEn": "Polycrystalline diamond (PCD).",
+      "DescriptionPt": "Diamante policristalino (PCD)."
+    },
+    {
+      "Value": "Other",
+      "DescriptionEn": "A known cutting material outside this list; store its designation separately.",
+      "DescriptionPt": "Material de corte conhecido fora desta lista; guardar a designação em separado."
+    }
+  ]
+}

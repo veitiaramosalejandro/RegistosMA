@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 . (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 <#
 Recording_Selection.ps1 - version 195.
@@ -15,18 +20,37 @@ Comments describe the current behavior.
 . (Join-Path $PSScriptRoot 'Recording_Contexts.ps1')
 # Compile the native list-scrolling helper once per process.
 . (Join-Path $PSScriptRoot 'Deletion_Authorization.ps1')
+
+<#
+.SYNOPSIS
+Initializes recording list scroll for the v366 recording compatibility workflow.
+#>
 function Initialize-RecordingListScroll {
     if('MachiningMonitor.RecordingListScroll' -as [type]){return}
     Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the recording list scroll used by the machining monitor workflow.</summary>
  public static class RecordingListScroll {
+
+  /// <summary>Gets scroll pos for this workflow.</summary>
   [DllImport("user32.dll")] static extern int GetScrollPos(IntPtr window,int bar);
+
+  /// <summary>Shows scroll bar for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool ShowScrollBar(IntPtr window,int bar,bool show);
+
+  /// <summary>Sends message for this workflow.</summary>
   [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr window,uint message,IntPtr w,IntPtr l);
+
+  /// <summary>Sets window pos for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int w,int h,uint flags);
+
+  /// <summary>Performs redraw window for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr window,IntPtr rect,IntPtr region,uint flags);
+
+  /// <summary>Performs clear unused horizontal bar for this workflow.</summary>
   public static void ClearUnusedHorizontalBar(IntPtr window) {
    int position=GetScrollPos(window,0);
    if(position!=0) SendMessage(window,0x1014,new IntPtr(-position),IntPtr.Zero);
@@ -39,12 +63,17 @@ namespace MachiningMonitor {
 '@
 }
 # Read an optional object property safely for display.
+
+<#
+.SYNOPSIS
+Returns display value for the v366 recording compatibility workflow.
+#>
 function Get-DisplayValue {
     param($Object, [string]$Name)
     if ($null -eq $Object) { return '-' }
     $property = $Object.PSObject.Properties[$Name]
     if ($null -eq $property -or $null -eq $property.Value) { return '-' }
-    if($Name -in @('Notes','Machine','Work','Operation','Type')){
+    if($Name -in @('Notes','Machine','ProgramName','Work','Operation','Type')){
         $value=([string]$property.Value -replace '[\x00-\x09\x0B\x0C\x0E-\x1F\x7F|]',' ').Trim()
         $value=[regex]::Replace($value,'\r\n|\r|\n',[Environment]::NewLine)
     }else{
@@ -55,6 +84,11 @@ function Get-DisplayValue {
 }
 
 # Format a recording's start time using metadata or its folder information.
+
+<#
+.SYNOPSIS
+Returns recording start display for the v366 recording compatibility workflow.
+#>
 function Get-RecordingStartDisplay {
     param($Metadata, [string]$Folder)
     $start = [DateTimeOffset]::MinValue
@@ -72,9 +106,14 @@ function Get-RecordingStartDisplay {
 }
 
 # Format the recorded duration for the selection list.
+
+<#
+.SYNOPSIS
+Returns recording duration display for the v366 recording compatibility workflow.
+#>
 function Get-RecordingDurationDisplay {
     param($Metadata,[string]$Folder)
-    if($Folder){
+    if($Folder -and $null -eq (Get-ServiceRecordingDurationSeconds $Folder)){
         $actual=Get-RecordedSessionSeconds $Folder
         if($null -ne $actual){$Metadata=[pscustomobject]@{DurationSeconds=$actual.ToString('R',[Globalization.CultureInfo]::InvariantCulture)}}
     }
@@ -100,6 +139,11 @@ function Get-RecordingDurationDisplay {
 }
 
 # Read a recording folder and assemble its display row and associated metadata.
+
+<#
+.SYNOPSIS
+Returns recording row for the v366 recording compatibility workflow.
+#>
 function Get-RecordingRow {
     param([int]$Number, [string]$Folder, [string]$Root)
     $metadata = $null
@@ -110,7 +154,7 @@ function Get-RecordingRow {
     if (Test-Path -LiteralPath $metadataPath -PathType Leaf) {
         try {
             $metadata = Get-Content -LiteralPath $metadataPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-            if ($null -eq $metadata -or $metadata -isnot [pscustomobject]) { throw 'Invalid metadata object' }
+            if ($null -eq $metadata -or $metadata -isnot [pscustomobject]) { throw (Get-LocalizedUiText 'Invalid metadata object') }
             $context = $metadata.Context
         } catch { $metadata = $null; $note = ' (invalid metadata)' }
     } else { $note = ' (no metadata)' }
@@ -129,15 +173,18 @@ function Get-RecordingRow {
     catch{$note+=' (contexts.json inválido)'}
     if($contexts.Count){
         $context=Copy-RecordingContextValue $contexts[0]
-        foreach($key in @('Machine','Work','Operation','Notes')){
+        foreach($key in @('Machine','ProgramName','Operation','Notes')){
             $separator=[Environment]::NewLine
-            $context.$key=(@($contexts | ForEach-Object {$value=Get-DisplayValue $_ $key;if($value -ne '-'){$value}} | Select-Object -Unique) -join $separator)
+            $value=(@($contexts | ForEach-Object {$display=Get-DisplayValue $_ $key;if($display -ne '-'){$display}} | Select-Object -Unique) -join $separator)
+            $context | Add-Member NoteProperty $key $value -Force
         }
         $context.Tool.Type=(@($contexts | ForEach-Object {$value=Get-DisplayValue $_.Tool 'Type';if($value -ne '-'){$value}} | Select-Object -Unique) -join [Environment]::NewLine)
     }
     $tool = $null
     if ($null -ne $context) { $tool = $context.Tool }
     $notesDisplay = Get-DisplayValue $context 'Notes'
+    $programDisplay = Get-RecordingProgramName $context $metadata
+    if([string]::IsNullOrWhiteSpace($programDisplay)){$programDisplay='-'}
     $modeDisplay=Get-UiText ($mode+$note)
     $cameraCount=@($metadata.Cameras | Where-Object {$_}).Count
     if($cameraCount -gt 1){$modeDisplay+=' — '+$cameraCount+(Get-SelectionText ' cameras' ' câmaras')}
@@ -147,7 +194,7 @@ function Get-RecordingRow {
             Get-RecordingStartDisplay $metadata $Folder
             Get-RecordingDurationDisplay $metadata $recordingFolder
             Get-DisplayValue $context 'Machine'
-            Get-DisplayValue $context 'Work'
+            $programDisplay
             Get-DisplayValue $context 'Operation'
             Get-DisplayValue $tool 'Type'
             $notesDisplay
@@ -157,12 +204,22 @@ function Get-RecordingRow {
 }
 
 # Choose localized text for the recording-selection interface.
+
+<#
+.SYNOPSIS
+Returns selection text for the v366 recording compatibility workflow.
+#>
 function Get-SelectionText {
     param([string]$English,[string]$Portuguese)
     if ($script:UiLanguage -eq 'pt') { return $Portuguese }
     return $English
 }
 # Refresh the available recordings and their displayed metadata.
+
+<#
+.SYNOPSIS
+Updates recording selection for the v366 recording compatibility workflow.
+#>
 function Update-RecordingSelection {
     param($Form)
     $data=$Form.Tag; $list=$data.List
@@ -194,6 +251,11 @@ function Update-RecordingSelection {
     } finally { $list.EndUpdate() }
 }
 # Build the recording browser with selection, sorting, rename and deletion controls.
+
+<#
+.SYNOPSIS
+Creates recording selection form for the v366 recording compatibility workflow.
+#>
 function New-RecordingSelectionForm {
     param([string]$Root)
     Add-Type -AssemblyName System.Windows.Forms
@@ -231,6 +293,7 @@ function New-RecordingSelectionForm {
     $open.TabIndex=10; $refresh.TabIndex=11; $explore.TabIndex=12; $rename.TabIndex=13; $delete.TabIndex=14; $close.TabIndex=15
     $form.CancelButton=$close; $form.AcceptButton=$open
     $form.Tag=@{Root=$Root;List=$list;Open=$open;Delete=$delete;Rename=$rename;Explore=$explore;Refresh=$refresh;Close=$close;Language=$language;ApplyLanguage=$applyLanguage;Status=$status;SelectedPath=$null;SortColumn=-1;Descending=$false;NotesMinimum=180;Fitting=$false}
+    $form.Tag.LanguageLabel=$header.LanguageLabel
     $form.Tag.PathLabel=$path; $form.Tag.ChooseFolder=$chooseFolder
     if((Get-Command Get-ApplicationBroadcast -ErrorAction SilentlyContinue) -and (Get-ApplicationBroadcast)){Add-ApplicationBroadcastControls $form}
     $chooseFolder.Add_Click({
@@ -240,7 +303,7 @@ function New-RecordingSelectionForm {
             $root=Get-RecordingsDirectory -Graphical -Choose -Owner $d -CurrentPath $d.Tag.Root
             if ([string]::IsNullOrWhiteSpace($root)) { return }
             Set-RecordingSelectionRoot $d $root
-        } catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        } catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
     })
     $list.Add_SelectedIndexChanged({param($sender,$eventArgs) $data=$sender.FindForm().Tag; $enabled=$sender.SelectedItems.Count -eq 1; $data.Open.Enabled=$enabled; $data.Delete.Enabled=$sender.SelectedItems.Count -gt 0; $data.Rename.Enabled=$enabled; $data.Explore.Enabled=$enabled })
     $open.Add_Click({
@@ -252,13 +315,19 @@ function New-RecordingSelectionForm {
             [void][Windows.Forms.MessageBox]::Show($d,(Get-SelectionText 'Recording folder no longer exists. Refresh the list.' 'A pasta da gravação já não existe. Atualize a lista.'),$d.Text)
             return
         }
+        if((Get-Command Get-ApplicationBroadcast -ErrorAction SilentlyContinue) -and (Get-ApplicationBroadcast).ManagementOnly){
+            # A child process isolates process-loopback audio and analysis globals;
+            # the browser's modal loop remains open and accepts another recording.
+            try{Start-IndependentRecording $path $d}catch{[void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text)}
+            return
+        }
         $d.Tag.SelectedPath=$path; $d.DialogResult='OK'
     })
     $list.Add_DoubleClick({param($sender,$eventArgs) if ($sender.SelectedItems.Count -eq 1) { $sender.FindForm().Tag.Open.PerformClick() } })
     $refresh.Add_Click({
         param($sender,$eventArgs)
         try { Update-RecordingSelection $sender.FindForm() }
-        catch { [void][Windows.Forms.MessageBox]::Show($sender.FindForm(),$_.Exception.Message) }
+        catch { [void][Windows.Forms.MessageBox]::Show($sender.FindForm(),(Get-LocalizedUiMessage $_.Exception.Message)) }
     })
     $language.Add_SelectedIndexChanged({
         param($sender,$eventArgs)
@@ -272,7 +341,7 @@ function New-RecordingSelectionForm {
             Save-RecordingSelectionLanguage $language
             Update-RecordingSelectionLanguage $d
             Update-RecordingSelection $d
-        } catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        } catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
     })
     $delete.Add_Click({
         param($sender,$eventArgs)
@@ -281,14 +350,14 @@ function New-RecordingSelectionForm {
         try {
             $paths=@($d.Tag.List.SelectedItems | ForEach-Object { [string]$_.Tag })
             if (Remove-SelectedRecordings $d $paths) { Update-RecordingSelection $d }
-        } catch { Update-RecordingSelection $d; [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        } catch { Update-RecordingSelection $d; [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
     })
     $explore.Add_Click({
         param($sender,$eventArgs)
         $d=$sender.FindForm()
         if ($d.Tag.List.SelectedItems.Count -ne 1) { return }
         try { Open-RecordingFolder ([string]$d.Tag.List.SelectedItems[0].Tag) }
-        catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
     })
     $rename.Add_Click({
         param($sender,$eventArgs)
@@ -306,7 +375,7 @@ function New-RecordingSelectionForm {
                     }
                 }
             }
-        } catch { [void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text) }
+        } catch { [void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text) }
         finally { if ($null -ne $dialog) { $dialog.Dispose() } }
     })
     Restore-RecordingListLayout $form
@@ -343,7 +412,7 @@ function New-RecordingSelectionForm {
     $form.Add_FormClosing({
         param($sender,$eventArgs)
         try { Save-RecordingListLayout $sender }
-        catch { [void][Windows.Forms.MessageBox]::Show($sender,$_.Exception.Message,$sender.Text) }
+        catch { [void][Windows.Forms.MessageBox]::Show($sender,(Get-LocalizedUiMessage $_.Exception.Message),$sender.Text) }
     })
     Fit-RecordingNotesColumn $list
     Update-RecordingSelectionLanguage $form
@@ -352,6 +421,11 @@ function New-RecordingSelectionForm {
     return $form
 }
 # Show the recording browser and return the chosen folder or a cancellation result.
+
+<#
+.SYNOPSIS
+Restores opened recording selection for the v366 recording compatibility workflow.
+#>
 function Restore-OpenedRecordingSelection {
     param($Form,[string]$Path)
     if([string]::IsNullOrWhiteSpace($Path)){return}
@@ -365,6 +439,11 @@ function Restore-OpenedRecordingSelection {
         }
     }
 }
+
+<#
+.SYNOPSIS
+Selects recording graphically for the v366 recording compatibility workflow.
+#>
 function Select-RecordingGraphically {
     param([string]$Root,$TransitionNotice,[ref]$CurrentRoot,[string]$SelectedRecording)
     $form=New-RecordingSelectionForm $Root
@@ -383,6 +462,11 @@ function Select-RecordingGraphically {
     }
 }
 # Change the browser's root folder and reload its recording list.
+
+<#
+.SYNOPSIS
+Sets recording selection root for the v366 recording compatibility workflow.
+#>
 function Set-RecordingSelectionRoot {
     param($Form,[string]$Root)
     $Form.Tag.Root=$Root
@@ -393,12 +477,17 @@ function Set-RecordingSelectionRoot {
     Queue-RecordingListFit $Form.Tag.List
 }
 # Persist the language chosen in the recording browser.
+
+<#
+.SYNOPSIS
+Persists recording selection language for the v366 recording compatibility workflow.
+#>
 function Save-RecordingSelectionLanguage {
     param([ValidateSet('pt','en')][string]$Language)
     $config=[pscustomobject]@{}
     if (Test-Path -LiteralPath $script:UiConfigPath) {
         $config=Get-Content -LiteralPath $script:UiConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw 'Invalid config.json / config.json inválido.' }
+        if ($null -eq $config -or $config -isnot [pscustomobject]) { throw (Get-LocalizedUiText 'Invalid config.json / config.json inválido.') }
     }
     $config | Add-Member NoteProperty Language $Language -Force
     [IO.File]::WriteAllText($script:UiConfigPath,(Format-UiJson ($config | ConvertTo-Json -Depth 20 -Compress))+[Environment]::NewLine,(New-Object Text.UTF8Encoding($false)))
@@ -406,9 +495,15 @@ function Save-RecordingSelectionLanguage {
     Set-UiCulture
 }
 # Refresh browser labels after changing the selected language.
+
+<#
+.SYNOPSIS
+Updates recording selection language for the v366 recording compatibility workflow.
+#>
 function Update-RecordingSelectionLanguage {
     param($Form)
     $data=$Form.Tag
+    if($data.LanguageLabel){$data.LanguageLabel.Text=Get-LocalizedUiText 'Idioma / Language'}
     $Form.Text=Get-SelectionText 'Machining Monitor - Recording management' 'Machining Monitor - Gestão de gravações'
     $en=@('Recording','Start','Duration','Machine','Program','Operation','Tool type','Recording mode','Notes')
     $pt=@('Gravação','Início','Duração','Máquina','Programa','Operação','Tipo de ferramenta','Modo de gravação','Notas')
@@ -423,8 +518,14 @@ function Update-RecordingSelectionLanguage {
     if($data.BroadcastSettings){Update-ApplicationBroadcast}
     Update-SelectedLanguageButton $Form
     Update-RecordingSortIndicator $Form
+    Update-FormActionTooltipLanguage $Form
 }
 # Resolve and validate a recording folder before allowing deletion.
+
+<#
+.SYNOPSIS
+Returns recording deletion target for the v366 recording compatibility workflow.
+#>
 function Get-RecordingDeletionTarget {
     param([string]$Root,[string]$Path)
     $rootItem=Get-Item -LiteralPath $Root -Force -ErrorAction Stop
@@ -449,13 +550,23 @@ function Get-RecordingDeletionTarget {
     return $target.FullName
 }
 # Ask the operator to confirm deleting one recording folder.
+
+<#
+.SYNOPSIS
+Confirms recording deletion for the v366 recording compatibility workflow.
+#>
 function Confirm-RecordingDeletion {
     param($Form,[string]$Path)
     $text=Get-SelectionText ("Permanently delete this recording and all its files?"+[Environment]::NewLine+[Environment]::NewLine+$Path) ("Eliminar definitivamente esta gravação e todos os seus ficheiros?"+[Environment]::NewLine+[Environment]::NewLine+$Path)
     if(-not ([Windows.Forms.MessageBox]::Show($Form,$text,(Get-SelectionText 'Delete recording' 'Eliminar gravação'),[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Warning,[Windows.Forms.MessageBoxDefaultButton]::Button2) -eq [Windows.Forms.DialogResult]::Yes)){return $false}
-    return Confirm-DeletionAuthorization $Form 'Eliminar gravação'
+    return Confirm-DeletionAuthorization $Form (Get-LocalizedUiText "Eliminar gravação")
 }
 # Delete a validated recording after confirmation and refresh the list.
+
+<#
+.SYNOPSIS
+Removes selected recording for the v366 recording compatibility workflow.
+#>
 function Remove-SelectedRecording {
     param($Form,[string]$Path)
     $target=Get-RecordingDeletionTarget $Form.Tag.Root $Path
@@ -467,6 +578,11 @@ function Remove-SelectedRecording {
 }
 
 # Defer list-column fitting until pending UI layout work has completed.
+
+<#
+.SYNOPSIS
+Queues recording list fit for the v366 recording compatibility workflow.
+#>
 function Queue-RecordingListFit {
     param($List)
     $form=$List.FindForm()
@@ -474,6 +590,11 @@ function Queue-RecordingListFit {
     $form.Tag.FitTimer.Stop(); $form.Tag.FitTimer.Start()
 }
 # Use remaining list width for notes and optionally refresh native scrollbars.
+
+<#
+.SYNOPSIS
+Fits recording notes column for the v366 recording compatibility workflow.
+#>
 function Fit-RecordingNotesColumn {
     param($List,[switch]$RefreshScrollbars)
     $form=$List.FindForm()
@@ -489,6 +610,11 @@ function Fit-RecordingNotesColumn {
     } finally { $form.Tag.Fitting=$false }
 }
 # Validate the proposed name and rename the selected recording folder.
+
+<#
+.SYNOPSIS
+Handles selected recording for the v366 recording compatibility workflow.
+#>
 function Rename-SelectedRecording {
     param([string]$Root,[string]$Path,[string]$Name)
     $rootItem=Get-Item -LiteralPath $Root -Force -ErrorAction Stop
@@ -518,6 +644,11 @@ function Rename-SelectedRecording {
     return $destination
 }
 # Create the dialog used to enter a new recording-folder name.
+
+<#
+.SYNOPSIS
+Creates recording rename form for the v366 recording compatibility workflow.
+#>
 function New-RecordingRenameForm {
     param([string]$Root,[string]$Path)
     $dialog=New-Object Windows.Forms.Form
@@ -545,11 +676,16 @@ function New-RecordingRenameForm {
         try {
             $d.Tag.NewPath=Rename-SelectedRecording $d.Tag.Root $d.Tag.Path $d.Tag.Name.Text
             $d.DialogResult='OK'
-        } catch { $d.Tag.ErrorLabel.Text=$_.Exception.Message }
+        } catch { $d.Tag.ErrorLabel.Text=(Get-LocalizedUiMessage $_.Exception.Message) }
     })
     return $dialog
 }
 # Apply sorting for the selected recording-list column.
+
+<#
+.SYNOPSIS
+Sets recording list sort for the v366 recording compatibility workflow.
+#>
 function Set-RecordingListSort {
     param($Form,[int]$Column)
     if (-not ('MachiningMonitor.RecordingComparerV165' -as [type])) {
@@ -559,9 +695,20 @@ using System.Collections;
 using System.Globalization;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the recording comparer v165 used by the machining monitor workflow.</summary>
  public class RecordingComparerV165 : IComparer {
-  public int Column; public bool Descending;
+
+  /// <summary>Stores the column used by this component.</summary>
+  public int Column; 
+
+  /// <summary>Stores the descending used by this component.</summary>
+  public bool Descending;
+
+  /// <summary>Initializes the recording comparer v165 instance.</summary>
   public RecordingComparerV165(int column, bool descending) { Column=column; Descending=descending; }
+
+  /// <summary>Performs number for this workflow.</summary>
   double Number(string text) {
    double n; if(Column==2) {
     string[] p=text.Split(':');
@@ -569,6 +716,8 @@ namespace MachiningMonitor {
    }
    return double.TryParse(text,NumberStyles.Float,CultureInfo.InvariantCulture,out n)?n:double.NegativeInfinity;
   }
+
+  /// <summary>Performs compare for this workflow.</summary>
   public int Compare(object x, object y) {
    ListViewItem a=(ListViewItem)x,b=(ListViewItem)y;
    string av=a.SubItems[Column].Text,bv=b.SubItems[Column].Text;
@@ -587,10 +736,20 @@ namespace MachiningMonitor {
     Update-RecordingSortIndicator $Form
 }
 # Locate the saved recording-browser layout preferences.
+
+<#
+.SYNOPSIS
+Returns recording list layout path for the v366 recording compatibility workflow.
+#>
 function Get-RecordingListLayoutPath {
     return (Join-Path $PSScriptRoot 'recording_list.json')
 }
 # Restore saved browser column widths, ordering and sorting preferences.
+
+<#
+.SYNOPSIS
+Restores recording list layout for the v366 recording compatibility workflow.
+#>
 function Restore-RecordingListLayout {
     param($Form)
     $path=Get-RecordingListLayoutPath
@@ -638,6 +797,11 @@ function Restore-RecordingListLayout {
     } catch { } # A missing/invalid layout uses defaults without affecting recordings.
 }
 # Persist the browser's current column layout and sort state.
+
+<#
+.SYNOPSIS
+Persists recording list layout for the v366 recording compatibility workflow.
+#>
 function Save-RecordingListLayout {
     param($Form)
     $size=$Form.Size
@@ -651,14 +815,24 @@ function Save-RecordingListLayout {
     } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
 }
 # Ask the operator to confirm deletion of multiple recording folders.
+
+<#
+.SYNOPSIS
+Confirms recordings deletion for the v366 recording compatibility workflow.
+#>
 function Confirm-RecordingsDeletion {
     param($Form,[string[]]$Paths)
     $text=Get-SelectionText ("Permanently delete the selected recordings and all their files?") ("Eliminar definitivamente as gravações selecionadas e todos os seus ficheiros?")
     $text+=[Environment]::NewLine+[Environment]::NewLine+($Paths -join [Environment]::NewLine)
     if(-not ([Windows.Forms.MessageBox]::Show($Form,$text,(Get-SelectionText 'Delete recordings' 'Eliminar gravações'),[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Warning,[Windows.Forms.MessageBoxDefaultButton]::Button2) -eq [Windows.Forms.DialogResult]::Yes)){return $false}
-    return Confirm-DeletionAuthorization $Form 'Eliminar gravações'
+    return Confirm-DeletionAuthorization $Form (Get-LocalizedUiText "Eliminar gravações")
 }
 # Delete the confirmed, validated selections and refresh the recording browser.
+
+<#
+.SYNOPSIS
+Removes selected recordings for the v366 recording compatibility workflow.
+#>
 function Remove-SelectedRecordings {
     param($Form,[string[]]$Paths)
     if ($Paths.Count -eq 0) { return $false }
@@ -671,6 +845,11 @@ function Remove-SelectedRecordings {
 }
 
 # Refresh the column-header indicator for the active sort direction.
+
+<#
+.SYNOPSIS
+Updates recording sort indicator for the v366 recording compatibility workflow.
+#>
 function Update-RecordingSortIndicator {
     param($Form)
     $data=$Form.Tag
@@ -685,6 +864,11 @@ function Update-RecordingSortIndicator {
 }
 
 # Open the selected recording folder in Windows Explorer.
+
+<#
+.SYNOPSIS
+Opens recording folder for the v366 recording compatibility workflow.
+#>
 function Open-RecordingFolder {
     param([string]$Path)
     $folder=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
@@ -694,6 +878,11 @@ function Open-RecordingFolder {
 }
 
 # Refresh the language-application control to match the current selection.
+
+<#
+.SYNOPSIS
+Updates selected language button for the v366 recording compatibility workflow.
+#>
 function Update-SelectedLanguageButton {
     param($Form)
     if ($Form.Tag.Language.SelectedIndex -eq 1) { $Form.Tag.ApplyLanguage.Text='Apply' }

@@ -1,4 +1,14 @@
-﻿# Resolve direct children before replacing or deleting any existing directory.
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+# Resolve direct children before replacing or deleting any existing directory.
+
+<#
+.SYNOPSIS
+Returns split target path for the v366 recording compatibility workflow.
+#>
 function Get-SplitTargetPath {
     param([string]$Destination,[string]$Name,[string]$Source)
     $root=[IO.Path]::GetFullPath($Destination).TrimEnd('\','/')
@@ -22,6 +32,11 @@ function Get-SplitTargetPath {
     }
     return $path
 }
+
+<#
+.SYNOPSIS
+Validates split replacement tree for the v366 recording compatibility workflow.
+#>
 function Test-SplitReplacementTree {
     param([string]$Path)
     $pending=New-Object 'System.Collections.Generic.Stack[string]';$pending.Push($Path)
@@ -34,6 +49,11 @@ function Test-SplitReplacementTree {
         }
     }
 }
+
+<#
+.SYNOPSIS
+Returns split existing targets for the v366 recording compatibility workflow.
+#>
 function Get-SplitExistingTargets {
     param($Parts,[string]$Destination,[string]$Source)
     $names=@{}
@@ -44,11 +64,16 @@ function Get-SplitExistingTargets {
         if([IO.Directory]::Exists($path)){Test-SplitReplacementTree $path; $path}
     }
 }
+
+<#
+.SYNOPSIS
+Publishes split extraction for the v366 recording compatibility workflow.
+#>
 function Publish-SplitExtraction {
     param([string]$Staging,[string]$Destination,[string]$Name,[string]$Source,[string[]]$ReplaceFolders=@())
     $target=Get-SplitTargetPath $Destination $Name $Source
     $stageFull=Get-SplitTargetPath $Destination ([IO.Path]::GetFileName($Staging)) $Source
-    if(-not $stageFull.Equals([IO.Path]::GetFullPath($Staging),[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($stageFull) -notlike '.divisao-*'){throw 'Invalid staging path.'}
+    if(-not $stageFull.Equals([IO.Path]::GetFullPath($Staging),[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($stageFull) -notlike '.divisao-*'){throw (Get-LocalizedUiText 'Invalid staging path.')}
     $backup=$null
     if([IO.Directory]::Exists($target)){
         if($target -notin $ReplaceFolders){throw (Get-QualityText 'Replacement of this folder was not confirmed.' 'A substituição desta pasta não foi confirmada.')}
@@ -63,7 +88,7 @@ function Publish-SplitExtraction {
     if($backup){
         # Delete only the verified sibling backup after publication succeeds.
         $verified=Get-SplitTargetPath $Destination ([IO.Path]::GetFileName($backup)) $Source
-        if(-not $verified.Equals($backup,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid replacement backup.'}
+        if(-not $verified.Equals($backup,[StringComparison]::OrdinalIgnoreCase)){throw (Get-LocalizedUiText 'Invalid replacement backup.')}
         Test-SplitReplacementTree $backup
         [IO.Directory]::Delete($backup,$true)
     }

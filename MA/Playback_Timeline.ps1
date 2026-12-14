@@ -1,4 +1,9 @@
-﻿<#
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+<#
 Playback_Timeline.ps1 - version 197.
 Playback lifecycle and timeline seeking. The UI queues changes; the update loop restarts or adjusts the media session and keeps controls synchronized.
 
@@ -8,6 +13,11 @@ Comments describe the current behavior.
 #>
 #Requires -Version 5.1
 # Determine the continuous recording duration from segment timing or media inspection.
+
+<#
+.SYNOPSIS
+Returns continuous duration for the v366 recording compatibility workflow.
+#>
 function Get-ContinuousDuration {
     param([object[]]$Files, [string]$CsvPath, [string]$FFmpeg)
     $actual=Get-RecordedFilesSeconds $Files ($Files.Count -gt 0 -and $Files[0].Extension -ne '.wav')
@@ -38,6 +48,11 @@ function Get-ContinuousDuration {
 }
 # Trim complete earlier blocks from a standard generated concat list. Keep the current
 # block and all following blocks, so playback can continue normally after the seek.
+
+<#
+.SYNOPSIS
+Returns local seek input for the v366 recording compatibility workflow.
+#>
 function Get-LocalSeekInput {
     param([string]$Path,[double]$Seconds)
     $unchanged=@{Path=$Path;Seconds=$Seconds;Skipped=0}
@@ -70,6 +85,11 @@ function Get-LocalSeekInput {
 }
 # Keep one small, non-sensitive diagnostic beside the installed scripts. Failure to write
 # a diagnostic must never interrupt playback (for example in a read-only installation).
+
+<#
+.SYNOPSIS
+Writes seek plan diagnostic for the v366 recording compatibility workflow.
+#>
 function Write-SeekPlanDiagnostic {
     param([double]$Target,[double]$Start,[string[]]$Inputs,[string]$Reason)
     try {
@@ -79,6 +99,11 @@ function Write-SeekPlanDiagnostic {
     } catch { }
 }
 # Adapt producer arguments to restart decoding at a requested timeline position.
+
+<#
+.SYNOPSIS
+Returns seek producer arguments for the v366 recording compatibility workflow.
+#>
 function Get-SeekProducerArguments {
     param([string[]]$Items, [double]$Seconds, [switch]$FastSeek)
     $result=@($Items)
@@ -181,6 +206,11 @@ function Get-SeekProducerArguments {
     return @($result[0..($result.Count-2)]) + @('-ss',$time,$result[-1])
 }
 # Start a playback session using the selected producer/player configuration.
+
+<#
+.SYNOPSIS
+Starts quality playback for the v366 recording compatibility workflow.
+#>
 function Start-QualityPlayback {
     param($Context,[double]$Seconds=0,[bool]$Paused=$true)
     if ($Context.Engine -eq 'mpv') { return Start-MpvPlayback $Context $Seconds $Paused }
@@ -211,6 +241,11 @@ function Start-QualityPlayback {
     } catch { Stop-QualityPlayback $session; throw }
 }
 # Stop the session's media processes and release its clock and stream resources.
+
+<#
+.SYNOPSIS
+Persists playback producer diagnostic for the v366 recording compatibility workflow.
+#>
 function Save-PlaybackProducerDiagnostic($Session){
     if(-not $Session.ProducerErrors -or -not $Session.ProducerLogPath -or $Session.ProducerDiagnosticSaved){return}
     try{
@@ -221,11 +256,16 @@ function Save-PlaybackProducerDiagnostic($Session){
         }
     }catch{}
 }
+
+<#
+.SYNOPSIS
+Returns playback pipeline failure for the v366 recording compatibility workflow.
+#>
 function Get-PlaybackPipelineFailure($Session,[string]$Fallback){
     $message=$Fallback
     if($Session.Copy -and $Session.Copy.IsFaulted -and $Session.Producer -and -not $Session.Producer.HasExited){[void]$Session.Producer.WaitForExit(150)}
     if($Session.Producer -and $Session.Producer.HasExited -and $Session.Producer.ExitCode -ne 0){
-        $message='O FFmpeg falhou ao preparar a gravação (código '+$Session.Producer.ExitCode+').'
+        $message=Get-LocalizedUiText 'O FFmpeg falhou ao preparar a gravação (código {0}).' -Values @($Session.Producer.ExitCode)
         Save-PlaybackProducerDiagnostic $Session
         if($Session.ProducerErrors -and $Session.ProducerErrors.IsCompleted -and -not $Session.ProducerErrors.IsFaulted){
             $detail=$Session.ProducerErrors.GetAwaiter().GetResult().Trim()
@@ -235,6 +275,11 @@ function Get-PlaybackPipelineFailure($Session,[string]$Fallback){
     if($Session.ProducerLogPath){$message+=[Environment]::NewLine+'Diagnóstico FFmpeg: '+$Session.ProducerLogPath}
     return $message
 }
+
+<#
+.SYNOPSIS
+Stops quality playback for the v366 recording compatibility workflow.
+#>
 function Stop-QualityPlayback {
     param($Session)
     if ($null -eq $Session) { return }
@@ -251,6 +296,11 @@ function Stop-QualityPlayback {
     $Session.Player=$null; $Session.Producer=$null; $Session.Copy=$null
 }
 # Queue a requested timeline position for the playback loop to apply.
+
+<#
+.SYNOPSIS
+Requests quality seek for the v366 recording compatibility workflow.
+#>
 function Request-QualitySeek {
     param($State, [double]$Seconds, [switch]$FromTimeline, [switch]$CenterTimeline)
     if ($null -eq $State.Context -or $State.Duration -le 0 -or [double]::IsNaN($Seconds) -or [double]::IsInfinity($Seconds)) { return }
@@ -279,6 +329,11 @@ function Request-QualitySeek {
     if ($FromTimeline -or $CenterTimeline) { Center-TimelinePosition $State ([double]$State.PendingSeek) }
 }
 # Restart media playback to apply a pending seek or changed playback settings.
+
+<#
+.SYNOPSIS
+Handles quality playback for the v366 recording compatibility workflow.
+#>
 function Restart-QualityPlayback {
     param($State)
     if ($null -eq $State.PendingSeek) { return }
@@ -310,6 +365,11 @@ function Restart-QualityPlayback {
     $State.RestorePaused=$paused
 }
 # Append playback diagnostic information when diagnostics are enabled.
+
+<#
+.SYNOPSIS
+Writes quality diagnostic for the v366 recording compatibility workflow.
+#>
 function Write-QualityDiagnostic {
     param($State,[string]$Event)
     try {
@@ -320,6 +380,11 @@ function Write-QualityDiagnostic {
 }
 # Run the playback UI update loop until the management window or session closes.
 # Preserve the failing operation, not just the generic exception message.
+
+<#
+.SYNOPSIS
+Writes playback failure diagnostic for the v366 recording compatibility workflow.
+#>
 function Write-PlaybackFailureDiagnostic {
     param($State,[Management.Automation.ErrorRecord]$Failure)
     try {
@@ -342,6 +407,11 @@ function Write-PlaybackFailureDiagnostic {
         } finally {$process.Dispose()}
     } catch { }
 }
+
+<#
+.SYNOPSIS
+Waits for quality playback for the v366 recording compatibility workflow.
+#>
 function Wait-QualityPlayback {
     param($Panel)
     $s=$Panel.Tag
@@ -359,8 +429,8 @@ function Wait-QualityPlayback {
             Update-QualityPanel $p -NoPump
             if ($p.IsDisposed) { return }
             $session=$state.Session
-            if($session.Producer -and $session.Producer.HasExited -and $session.Producer.ExitCode -ne 0){throw (Get-PlaybackPipelineFailure $session 'FFmpeg failed.')}
-            if($session.Copy -and $session.Copy.IsFaulted){throw (Get-PlaybackPipelineFailure $session 'Falha na preparação dos dados para o leitor.')}
+            if($session.Producer -and $session.Producer.HasExited -and $session.Producer.ExitCode -ne 0){throw (Get-PlaybackPipelineFailure $session (Get-LocalizedUiText 'FFmpeg failed.'))}
+            if($session.Copy -and $session.Copy.IsFaulted){throw (Get-PlaybackPipelineFailure $session (Get-LocalizedUiText 'Falha na preparação dos dados para o leitor.'))}
             if ($session.Player.HasExited) {
                 if ($session.Player.ExitCode -ne 0) { throw (Get-PlaybackPipelineFailure $session (Get-UiText 'The player exited with an error.')) }
                 $p.Close(); return

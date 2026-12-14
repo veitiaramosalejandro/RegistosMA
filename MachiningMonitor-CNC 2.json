@@ -1,0 +1,47 @@
+{
+  "format": "MachiningMonitor.RecordingConfiguration",
+  "formatVersion": 1,
+  "machineId": "c76e1064-5f45-44af-b8f2-e87e012c3baf",
+  "exportedAtUtc": "2026-12-03T19:54:34.7944176+00:00",
+  "configuration": {
+    "machineName": "CNC 2",
+    "complete": false,
+    "aiMode": 1,
+    "playbackAIMode": 1,
+    "controlDeviceRealtimeEnabled": true,
+    "controlDevicePlaybackEnabled": true,
+    "analyzerHost": "localhost",
+    "analyzerPort": 7444,
+    "analyzerCertificateSha256": "33A841B717204DB260209EB509DD2AB1982D6E302A7CE2773754FB82B1304141",
+    "recordedAudioProfile": "Áudio local",
+    "enabled": true,
+    "revision": 0,
+    "recordingsDirectory": "recordings",
+    "mode": "AUDIO",
+    "allowAudioOnlyFallback": false,
+    "stopOnlyWhenAllDevicesUnavailable": true,
+    "language": "pt",
+    "audioSourceType": "RTSP",
+    "audioDevice": "",
+    "audioDeviceName": "",
+    "audioRtspUrl": "rtsp://127.0.0.1:8554/audio",
+    "audioRtspUsername": "admin",
+    "audioRtspGainDb": 0,
+    "audioRtspProfiles": [
+      {
+        "name": "Áudio local",
+        "audioRtspUrl": "rtsp://127.0.0.1:8554/audio",
+        "audioRtspUsername": "admin",
+        "gainDb": 0
+      }
+    ],
+    "localAudioGainDb": 0,
+    "audioVolumePercent": 100,
+    "audioBufferMilliseconds": 50,
+    "segmentMinutes": 10,
+    "videoCrf": 18,
+    "videoPreset": "ultrafast",
+    "cameras": [],
+    "preferences": {}
+  }
+}

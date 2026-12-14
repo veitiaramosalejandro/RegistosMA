@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 . (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 <#
 Recording_Schedule.ps1 - version 168.
@@ -9,6 +14,11 @@ Comments describe the current behavior.
 # Keep stored scheduling states unchanged; translate only their display text.
 # Translate display labels, including historical completion messages, without changing stored state values used by the controller.
 . (Join-Path $PSScriptRoot 'Deletion_Authorization.ps1')
+
+<#
+.SYNOPSIS
+Returns recording schedule status text for the v366 recording compatibility workflow.
+#>
 function Get-RecordingScheduleStatusText {
     param([string]$Status)
     $parts=$Status -split ' — ',2
@@ -23,10 +33,15 @@ function Get-RecordingScheduleStatusText {
         {$_ -in @('A gravação terminou com erro','Recording failed')} {Get-QualityText 'Recording failed' 'A gravação terminou com erro';break}
         default {$parts[0]}
     }
-    if($parts.Count -gt 1){return $label+' — '+$parts[1]}
+    if($parts.Count -gt 1){return $label+' — '+(Get-LocalizedUiMessage $parts[1])}
     return $label
 }
 # Default to one hour after the planned start, the active recording start, or the current time for an idle manual timer.
+
+<#
+.SYNOPSIS
+Returns default recording plan end for the v366 recording compatibility workflow.
+#>
 function Get-DefaultRecordingPlanEnd {
     param([switch]$Scheduled,[datetime]$Start)
     if($Scheduled){return $Start.AddHours(1)}
@@ -38,6 +53,11 @@ function Get-DefaultRecordingPlanEnd {
 . (Join-Path $PSScriptRoot 'Recording_Limits.ps1')
 # Manual timer and independent queue of scheduled recordings.
 # Duration plans use the actual media start; explicit end-date plans retain their absolute deadlines.
+
+<#
+.SYNOPSIS
+Returns recording plan end for the v366 recording compatibility workflow.
+#>
 function Get-RecordingPlanEnd {
     param($Plan,[datetime]$Start)
     if($Plan.Seconds){return $Start.AddSeconds([double]$Plan.Seconds)}
@@ -45,6 +65,11 @@ function Get-RecordingPlanEnd {
     return [datetime]$Plan.End
 }
 # Edit a copy of the plan in a modal dialog. Only Save returns a replacement; cancellation preserves the existing plan.
+
+<#
+.SYNOPSIS
+Handles recording plan for the v366 recording compatibility workflow.
+#>
 function Edit-RecordingPlan {
     param([switch]$Scheduled,$Plan)
     $u=$script:RecordingUi
@@ -133,6 +158,11 @@ function Edit-RecordingPlan {
     try{if($d.ShowDialog($u.Form) -eq 'OK'){return $d.Tag}}finally{$d.Dispose()}
 }
 # Configure the manual timer before or during capture. An active scheduled capture owns its own deadline and cannot use this editor.
+
+<#
+.SYNOPSIS
+Displays recording timer for the v366 recording compatibility workflow.
+#>
 function Show-RecordingTimer {
     $u=$script:RecordingUi
     if($u.Stopping -or $u.Ready -or $u.ActiveSchedule){return}
@@ -140,6 +170,11 @@ function Show-RecordingTimer {
     if($plan){$u.ManualTimer=$plan;if($u.Running){$u.ActiveEnd=Get-RecordingPlanEnd $plan $u.State.RecordingStart;Set-RecordingPlanContext $plan}}
 }
 # Persist queue changes and rebuild the list. Derive duration from start/end when no explicit duration was selected.
+
+<#
+.SYNOPSIS
+Refreshes recording schedule list for the v366 recording compatibility workflow.
+#>
 function Refresh-RecordingScheduleList {
     $u=$script:RecordingUi
     Save-RecordingSchedules
@@ -153,6 +188,11 @@ function Refresh-RecordingScheduleList {
     }
 }
 # Manage the queue with add, edit, double-click edit and remove actions. Active entries cannot be removed.
+
+<#
+.SYNOPSIS
+Sets recording schedule columns for the v366 recording compatibility workflow.
+#>
 function Set-RecordingScheduleColumns {
     param($List)
     if($List.Columns.Count -ne 4){return}
@@ -161,6 +201,11 @@ function Set-RecordingScheduleColumns {
     $List.Columns[0].Width=$dateWidth;$List.Columns[1].Width=$dateWidth;$List.Columns[2].Width=$durationWidth
     $List.Columns[3].Width=[Math]::Max(120,$List.ClientSize.Width-2*$dateWidth-$durationWidth-[Windows.Forms.SystemInformation]::VerticalScrollBarWidth-4)
 }
+
+<#
+.SYNOPSIS
+Displays recording schedules for the v366 recording compatibility workflow.
+#>
 function Show-RecordingSchedules {
     $u=$script:RecordingUi
     $d=New-Object Windows.Forms.Form;$d.Text=Get-QualityText 'Schedules' 'Agendamentos';$d.ClientSize=New-Object Drawing.Size(800,350);$d.StartPosition='CenterParent';$d.Font=$u.Form.Font;$d.MinimumSize=$d.Size
@@ -182,12 +227,22 @@ function Show-RecordingSchedules {
     try{[void]$d.ShowDialog($u.Form)}finally{$u.ScheduleList=$null;$d.Dispose()}
 }
 # Reject overlapping pending intervals; completed and missed history does not reserve recording time.
+
+<#
+.SYNOPSIS
+Validates recording plan overlap for the v366 recording compatibility workflow.
+#>
 function Test-RecordingPlanOverlap {
     param($Plan,$Except)
     foreach($other in $script:RecordingUi.ScheduleQueue){if($other -eq $Except -or $other.Status -ne 'Pendente'){continue};if($Plan.Start -lt $other.End -and $Plan.End -gt $other.Start){Show-QualityError (Get-QualityText 'This schedule overlaps another pending recording.' 'Este agendamento sobrepõe-se a outra gravação pendente.');return $true}}
     return $false
 }
 # Reset only the active capture state, preserving the manual timer and saved queue. Report an unfinished active plan before clearing it.
+
+<#
+.SYNOPSIS
+Clears recording schedule for the v366 recording compatibility workflow.
+#>
 function Clear-RecordingSchedule {
     $u=$script:RecordingUi
     if($u.ActiveSchedule -and $u.ActiveSchedule.Status -in @('A iniciar','Em curso')){Complete-RecordingPlan $false ([datetime]::Now) 'Gravação interrompida ou não iniciada.'}
@@ -195,6 +250,11 @@ function Clear-RecordingSchedule {
     Refresh-RecordingScheduleList
 }
 # Service due entries and deadlines on the UI thread, then refresh idle text and button colors. Recovery blocks automatic starts until the user answers.
+
+<#
+.SYNOPSIS
+Updates recording schedule for the v366 recording compatibility workflow.
+#>
 function Update-RecordingSchedule {
     $u=$script:RecordingUi;$now=[datetime]::Now
     if($u.ScheduleRecoveryPending -or $u.ScheduleRecoveryBusy){return}
@@ -254,6 +314,11 @@ function Update-RecordingSchedule {
     $u.ScheduleTip.SetToolTip($u.TimerButton,$(if($u.ManualTimer){if($u.ManualTimer.Seconds){(Format-RecordingDuration $u.ManualTimer.Seconds)+' / '+$u.ManualTimer.Seconds+' s'}elseif($u.ManualTimer.Minutes){[string]$u.ManualTimer.Minutes+' min'}else{([datetime]$u.ManualTimer.End).ToString('dd/MM/yyyy HH:mm:ss')}}else{Get-QualityText 'No automatic stop' 'Sem paragem automática'}))
 }
 # Connect controls, load saved entries and defer recovery prompts until the form is shown. Save again when the form closes.
+
+<#
+.SYNOPSIS
+Initializes recording schedule for the v366 recording compatibility workflow.
+#>
 function Initialize-RecordingSchedule {
     $u=$script:RecordingUi
     $u.ScheduleQueue=New-Object 'System.Collections.Generic.List[object]';$u.ManualTimer=$null
@@ -274,6 +339,11 @@ function Initialize-RecordingSchedule {
 
 
 # Write only changed JSON, using a temporary file and a previous-version backup. A storage error stops further writes to protect existing data.
+
+<#
+.SYNOPSIS
+Persists recording schedules for the v366 recording compatibility workflow.
+#>
 function Save-RecordingSchedules {
     $u=$script:RecordingUi
     if(-not $u.ScheduleFile -or $u.ScheduleStorageError){return}
@@ -292,6 +362,11 @@ function Save-RecordingSchedules {
     }finally{if([IO.File]::Exists($temporary)){[IO.File]::Delete($temporary)}}
 }
 # Load and validate the whole queue before replacing it. Normalize UTC values to local time and recover interrupted states as pending.
+
+<#
+.SYNOPSIS
+Reads recording schedules for the v366 recording compatibility workflow.
+#>
 function Read-RecordingSchedules {
     $u=$script:RecordingUi
     if(-not [IO.File]::Exists($u.ScheduleFile)){return}
@@ -304,7 +379,7 @@ function Read-RecordingSchedules {
             # Windows PowerShell JSON loading can produce UTC DateTime values; comparisons elsewhere use local wall-clock time.
             if($plan.Start.Kind -eq [DateTimeKind]::Utc){$plan.Start=$plan.Start.ToLocalTime()}
             if($plan.End.Kind -eq [DateTimeKind]::Utc){$plan.End=$plan.End.ToLocalTime()}
-            if($plan.End -le $plan.Start){throw 'Intervalo de agendamento inválido.'}
+            if($plan.End -le $plan.Start){throw (Get-LocalizedUiText 'Intervalo de agendamento inválido.')}
             if($plan.Status -in @('A iniciar','Em curso')){$plan.Status='Pendente'}
             if($plan.Status -eq 'Não executada'){$plan.Status='Não realizado'}
             $loaded.Add($plan)
@@ -316,6 +391,11 @@ function Read-RecordingSchedules {
     }
 }
 # Ask permission to start an interval missed while the application was closed, displaying its original start and fixed end.
+
+<#
+.SYNOPSIS
+Confirms recording schedule recovery for the v366 recording compatibility workflow.
+#>
 function Confirm-RecordingScheduleRecovery {
     param($Plan)
     $message=(Get-QualityText 'A scheduled recording should be in progress. Start now and finish at the scheduled end?' 'Uma gravação agendada deveria estar a decorrer. Pretende iniciá-la agora e terminar à hora programada?')
@@ -325,6 +405,11 @@ function Confirm-RecordingScheduleRecovery {
     return ([Windows.Forms.MessageBox]::Show($script:RecordingUi.Form,$message,(Get-QualityText 'Scheduled recording' 'Gravação agendada'),'YesNo','Question') -eq 'Yes')
 }
 # Handle overdue entries once at startup: expire or decline as not performed; accepted active entries follow their duration or absolute-end rule.
+
+<#
+.SYNOPSIS
+Resolves recording schedule recovery for the v366 recording compatibility workflow.
+#>
 function Resolve-RecordingScheduleRecovery {
     $u=$script:RecordingUi
     if(-not $u.ScheduleRecoveryPending -or $u.ScheduleRecoveryBusy){return}

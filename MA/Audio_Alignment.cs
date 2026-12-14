@@ -1,12 +1,22 @@
-﻿using System;
+using System;
 using System.IO;
 namespace MachiningMonitor {
+
+ /// <summary>Stores a candidate alignment offset and its confidence metrics.</summary>
  public sealed class AlignmentMatch234 {
+
+  /// <summary>Stores the offset ms and score and margin used by this component.</summary>
   public double OffsetMs, Score, Margin;
+
+  /// <summary>Stores the reliable used by this component.</summary>
   public bool Reliable;
  }
+
+ /// <summary>Extracts and compares audio features for v366 automatic alignment.</summary>
  public static class AudioAlignment234 {
   // Three independent energy envelopes at 100 Hz; no listening gains enter analysis.
+
+  /// <summary>Extracts the legacy alignment feature sequence from an audio sample window.</summary>
   public static double[][] Features(string path) {
    byte[] bytes=File.ReadAllBytes(path);
    int count=bytes.Length/4, frames=count/80;
@@ -30,6 +40,8 @@ namespace MachiningMonitor {
    return f;
   }
   // Positive delay means external samples precede the same camera event.
+
+  /// <summary>Compares camera and external audio features across the configured offset range.</summary>
   public static AlignmentMatch234 Match(double[][] camera,double[][] external,int seedMs,int radiusMs) {
    int lo=(int)Math.Floor((seedMs-radiusMs)/10.0),hi=(int)Math.Ceiling((seedMs+radiusMs)/10.0);
    double[] scores=new double[hi-lo+1];double best=-2;int bestLag=lo;

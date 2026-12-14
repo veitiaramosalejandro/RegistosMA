@@ -115,10 +115,7 @@ function Start-Transmission {
         if (-not (Test-Path -LiteralPath (Get-AudioExecutable $exe))) { throw "Falta ..\bin\$exe. Coloque bin ao lado da pasta AudioRTSP." }
     }
     if(@([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object {$_.Port -eq $Port}).Count){throw "A porta $Port esta ocupada neste IP. Escolha outra porta."}
-    $client=New-Object Net.Sockets.TcpClient
-    $occupied=$false
-    try{$client.Connect($BindAddress,$Port);$occupied=$true}catch{}finally{$client.Close()}
-    if($occupied){throw "A porta $Port esta ocupada. Escolha outra porta."}
+    # Listener inventory and exclusive bind below validate the port without a slow failed TCP connection.
     $listener = New-Object Net.Sockets.TcpListener(([Net.IPAddress]::Parse($listenAddress)),$Port)
     $listener.Server.ExclusiveAddressUse=$true
     try { $listener.Start() } catch { throw "A porta $Port esta ocupada. Escolha outra porta." } finally { $listener.Stop() }

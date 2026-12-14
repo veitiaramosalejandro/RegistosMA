@@ -1,6 +1,16 @@
-﻿# Multi-camera preferences. CameraUrl remains the first selected camera for legacy readers.
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+# Multi-camera preferences. CameraUrl remains the first selected camera for legacy readers.
 . (Join-Path $PSScriptRoot 'Deletion_Authorization.ps1')
 . (Join-Path $PSScriptRoot 'Recording_Credentials.ps1')
+
+<#
+.SYNOPSIS
+Displays recording camera unavailable for the v366 recording compatibility workflow.
+#>
 function Show-RecordingCameraUnavailable {
     param([string]$Message)
     $u=$script:RecordingUi
@@ -12,6 +22,11 @@ function Show-RecordingCameraUnavailable {
         $u.ShowVideo.Checked=$false
     } finally {$u.CameraNoticeOpen=$false}
 }
+
+<#
+.SYNOPSIS
+Returns recording visualization failure for the v366 recording compatibility workflow.
+#>
 function Get-RecordingVisualizationFailure {
     param([string]$Message,[switch]$Capturing)
     # Keep every camera failure notice concise, including failures before preview starts.
@@ -21,6 +36,11 @@ function Get-RecordingVisualizationFailure {
     if($names.Count){$Message+=[Environment]::NewLine+[Environment]::NewLine+(Get-QualityText 'Selected cameras: ' 'Câmaras selecionadas: ')+($names -join ', ')}
     return $Message
 }
+
+<#
+.SYNOPSIS
+Returns recording cameras for the v366 recording compatibility workflow.
+#>
 function Get-RecordingCameras {
     param($Config,[switch]$Selected)
     $items=@()
@@ -30,18 +50,33 @@ function Get-RecordingCameras {
         if(-not $Selected -or $item.Enabled){$item}
     }
 }
+
+<#
+.SYNOPSIS
+Returns recording camera urls for the v366 recording compatibility workflow.
+#>
 function Get-RecordingCameraUrls {
     param([string]$Path)
     $urls=@(Get-RecordingCameras (Read-RecordingConfig $Path) -Selected | ForEach-Object {Join-RecordingEndpoint (Get-RecordingCameraEndpoint $_)})
-    foreach($url in $urls){if(-not (Test-CameraAddress $url)){throw 'Endereço RTSP da câmara inválido.'}}
+    foreach($url in $urls){if(-not (Test-CameraAddress $url)){throw (Get-LocalizedUiText 'Endereço RTSP da câmara inválido.')}}
     return $urls
 }
+
+<#
+.SYNOPSIS
+Validates camera address for the v366 recording compatibility workflow.
+#>
 function Test-CameraAddress {
     param([string]$Url)
     $uri=$null
     return ($Url -notmatch '["\r\n]' -and [Uri]::TryCreate($Url,[UriKind]::Absolute,[ref]$uri) -and $uri.Scheme -in @('rtsp','rtsps') -and $uri.Host)
 }
 # No network access from this dialog; checking a row selects that camera for the next session.
+
+<#
+.SYNOPSIS
+Creates recording camera grid for the v366 recording compatibility workflow.
+#>
 function New-RecordingCameraGrid {
     param($Config)
     . (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
@@ -66,7 +101,7 @@ function New-RecordingCameraGrid {
     [void]$grid.Columns.Add($enabled)
     [void]$grid.Columns.Add('CameraName',(Get-QualityText 'Camera name' 'Nome da câmara'))
     $grid.Columns['CameraName'].FillWeight=180;$grid.Columns['CameraName'].MinimumWidth=150
-    [void]$grid.Columns.Add('Url','URL RTSP');$grid.Columns['Url'].FillWeight=230
+    [void]$grid.Columns.Add('Url',(Get-LocalizedUiText 'URL RTSP'));$grid.Columns['Url'].FillWeight=230
     $grid.Columns['Url'].MinimumWidth=240
     [void]$grid.Columns.Add('Username',(Get-QualityText 'Username' 'Utilizador'))
     [void]$grid.Columns.Add('Password',(Get-QualityText 'Password' 'Palavra-passe'))
@@ -90,6 +125,11 @@ function New-RecordingCameraGrid {
     }
     return ,$grid
 }
+
+<#
+.SYNOPSIS
+Reads recording camera grid for the v366 recording compatibility workflow.
+#>
 function Read-RecordingCameraGrid {
     param($Grid)
     [void]$Grid.EndEdit()
@@ -112,12 +152,22 @@ function Read-RecordingCameraGrid {
     }
     return $result
 }
+
+<#
+.SYNOPSIS
+Removes recording camera row for the v366 recording compatibility workflow.
+#>
 function Remove-RecordingCameraRow {
     param($Grid)
     [void]$Grid.EndEdit()
     $row=$Grid.CurrentRow
     if($row -and -not $row.IsNewRow -and (Confirm-DeletionAuthorization $Grid.FindForm() (Get-QualityText 'Remove camera' 'Remover câmara'))){$Grid.Rows.Remove($row)}
 }
+
+<#
+.SYNOPSIS
+Moves recording camera row for the v366 recording compatibility workflow.
+#>
 function Move-RecordingCameraRow {
     param($Grid,[ValidateSet(-1,1)][int]$Direction)
     if(-not $Grid.EndEdit()){return}
@@ -139,6 +189,11 @@ function Move-RecordingCameraRow {
     $target.Selected=$true
 }
 # Reuse the existing video encoder/segment policy for each input independently.
+
+<#
+.SYNOPSIS
+Returns multi camera capture arguments for the v366 recording compatibility workflow.
+#>
 function Get-MultiCameraCaptureArguments {
     param([string[]]$Urls,[string]$Folder,[double]$Seconds,[string]$Gain,[switch]$CameraOnly)
     $items=@()
@@ -170,6 +225,11 @@ function Get-MultiCameraCaptureArguments {
     return $items
 }
 # Compose equal-width video cells, retaining the original audio/charts pipeline.
+
+<#
+.SYNOPSIS
+Converts multi camera graph for the v366 recording compatibility workflow.
+#>
 function ConvertTo-MultiCameraGraph {
     param([string]$Graph,[int]$Count,[int]$Width,[int]$Height,[ValidateSet('Horizontal','Vertical')][string]$CameraLayout='Horizontal')
     if($Count -le 1){return $Graph}
@@ -191,6 +251,11 @@ function ConvertTo-MultiCameraGraph {
 }
 # Probe all selected cameras concurrently, with one shared deadline. UI events keep
 # the window usable; the controller busy flag prevents capture callback reentry.
+
+<#
+.SYNOPSIS
+Validates recording camera set for the v366 recording compatibility workflow.
+#>
 function Test-RecordingCameraSet {
     param([string]$FFmpeg,[string[]]$Urls)
     $probes=@();$clock=[Diagnostics.Stopwatch]::StartNew()
@@ -210,7 +275,7 @@ function Test-RecordingCameraSet {
         while($clock.ElapsedMilliseconds -lt 4000){
             if(-not @($probes | Where-Object {-not $_.Process.HasExited}).Count){break}
             [Windows.Forms.Application]::DoEvents()
-            if($script:RecordingUi.Form.IsDisposed){throw 'A gravação foi cancelada.'}
+            if($script:RecordingUi.Form.IsDisposed){throw (Get-LocalizedUiText 'A gravação foi cancelada.')}
             Start-Sleep -Milliseconds 20
         }
         foreach($probe in $probes){

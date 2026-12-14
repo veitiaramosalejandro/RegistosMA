@@ -1,8 +1,8 @@
 ﻿Machining Monitor 180 - latest seek
-Time: 2026-11-23T19:59:30
-TargetSeconds: 66.914277184222215
-InputStartSeconds: 60.514277184222216
+Time: 2026-12-11T17:35:07
+TargetSeconds: 10.289866437619398
+InputStartSeconds: 5.2898664376193985
 Mode: block-local fast seek
 Fallback: 
-Input 0: skipped blocks=0; local seek seconds=60.514277184222216
-Input 1: skipped blocks=0; local seek seconds=60.514277184222216
+Input 0: skipped blocks=0; local seek seconds=5.2898664376193985
+Input 1: skipped blocks=0; local seek seconds=5.2898664376193985

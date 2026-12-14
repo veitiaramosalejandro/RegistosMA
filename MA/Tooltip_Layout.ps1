@@ -1,14 +1,21 @@
-﻿# Retain original strings for application comparisons; wrap only displayed text.
+﻿. (Join-Path $PSScriptRoot 'Playback_TypeCache.ps1')
+# Retain original strings for application comparisons; wrap only displayed text.
 if(-not ('MachiningMonitor.WrappingToolTip' -as [type])){
-    Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
+    Import-PlaybackType -TypeName 'MachiningMonitor.WrappingToolTip' -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the wrapping tool tip used by the machining monitor workflow.</summary>
  public sealed class WrappingToolTip : ToolTip {
+
+  /// <summary>Stores the original used by this component.</summary>
   private readonly Dictionary<Control,string> original = new Dictionary<Control,string>();
+
+  /// <summary>Performs wrap for this workflow.</summary>
   public static string Wrap(string text) {
    if(String.IsNullOrEmpty(text)) return text;
    var result = new List<string>();
@@ -24,30 +31,54 @@ namespace MachiningMonitor {
    }
    return String.Join(Environment.NewLine,result);
   }
+
+  /// <summary>Sets tool tip for this workflow.</summary>
   public new void SetToolTip(Control control,string text) {
    if(text == null) original.Remove(control); else original[control]=text;
    base.SetToolTip(control,Wrap(text));
   }
+
+  /// <summary>Gets tool tip for this workflow.</summary>
   public new string GetToolTip(Control control) {
    string text;
    return original.TryGetValue(control,out text) ? text : base.GetToolTip(control);
   }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window,int x,int y,int duration) {
    base.Show(Wrap(text),window,x,y,duration);
   }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window) { base.Show(Wrap(text),window); }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window,int duration) { base.Show(Wrap(text),window,duration); }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window,System.Drawing.Point point) { base.Show(Wrap(text),window,point); }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window,System.Drawing.Point point,int duration) { base.Show(Wrap(text),window,point,duration); }
+
+  /// <summary>Shows the operation for this workflow.</summary>
   public new void Show(string text,IWin32Window window,int x,int y) { base.Show(Wrap(text),window,x,y); }
+
+  /// <summary>Releases resources owned by this instance.</summary>
   protected override void Dispose(bool disposing) {
    if(disposing) original.Clear();
    base.Dispose(disposing);
   }
  }
+
+ /// <summary>Represents the native tooltip layout used by the machining monitor workflow.</summary>
  public static class NativeTooltipLayout {
+
+  /// <summary>Sends the operation for this workflow.</summary>
   [DllImport("user32.dll",EntryPoint="SendMessageW")]
   private static extern IntPtr Send(IntPtr window,int message,IntPtr w,IntPtr l);
+
+  /// <summary>Performs configure list for this workflow.</summary>
   public static void ConfigureList(ListView list) {
    if(list.IsDisposed || !list.IsHandleCreated) return;
    IntPtr tip=Send(list.Handle,0x104e,IntPtr.Zero,IntPtr.Zero);
@@ -57,6 +88,11 @@ namespace MachiningMonitor {
 }
 '@
 }
+
+<#
+.SYNOPSIS
+Registers list tooltip layout for the v366 recording compatibility workflow.
+#>
 function Register-ListTooltipLayout {
     param($List)
     if($List.PSObject.Properties['WrappedListTooltip']){return}
@@ -65,13 +101,17 @@ function Register-ListTooltipLayout {
     $List | Add-Member NoteProperty WrappedListTooltip $tip
     $List | Add-Member NoteProperty WrappedListHoverText ''
     $state=@{Tip=$tip;Text='';Item=$null;SubItem=$null;ShownAt=[datetime]::MinValue}
+    # Keep helpers alive when the dialog was loaded in a temporary function scope.
+    $updateHover=${function:Update-ListTooltipHover}
+    $needsTooltip=${function:Test-ListCellNeedsTooltip}
+    $tooltipText=${function:Get-ListCellTooltipText}
     # Native ListView infotips can ignore the requested maximum width when
     # expanding truncated subitems. Use the same wrapper as the other controls.
     $List.ShowItemToolTips=$false
     $List.Add_MouseMove({param($sender,$eventArgs)
         if($sender.ShowItemToolTips){$sender.ShowItemToolTips=$false}
         $hit=$sender.HitTest($eventArgs.Location)
-        Update-ListTooltipHover $state $sender $hit.Item $hit.SubItem $eventArgs.Location
+        & $updateHover $state $sender $hit.Item $hit.SubItem $eventArgs.Location -NeedsTooltip $needsTooltip -TooltipText $tooltipText
     }.GetNewClosure())
     $List.Add_MouseLeave({param($sender,$eventArgs)
         $state.Tip.Hide($sender)
@@ -80,10 +120,17 @@ function Register-ListTooltipLayout {
     $List.Add_Disposed({$state.Tip.Dispose()}.GetNewClosure())
     if($List.IsHandleCreated){$List.ShowItemToolTips=$false}
 }
+
+<#
+.SYNOPSIS
+Updates list tooltip hover for the v366 recording compatibility workflow.
+#>
 function Update-ListTooltipHover {
-    param($State,$List,$Item,$SubItem,[Drawing.Point]$Point)
+    param($State,$List,$Item,$SubItem,[Drawing.Point]$Point,
+        [scriptblock]$NeedsTooltip=${function:Test-ListCellNeedsTooltip},
+        [scriptblock]$TooltipText=${function:Get-ListCellTooltipText})
     $text=''
-    if(Test-ListCellNeedsTooltip $List $Item $SubItem){$text=Get-ListCellTooltipText $Item $SubItem}
+    if(& $NeedsTooltip $List $Item $SubItem){$text=& $TooltipText $Item $SubItem}
     $changed=$State.Text -ne $text -or -not [object]::ReferenceEquals($State.Item,$Item) -or -not [object]::ReferenceEquals($State.SubItem,$SubItem)
     $expired=$text -and ([datetime]::UtcNow-$State.ShownAt).TotalSeconds -ge 15
     if(-not $changed -and -not $expired){return}
@@ -95,6 +142,11 @@ function Update-ListTooltipHover {
         $State.ShownAt=[datetime]::UtcNow
     }else{$State.ShownAt=[datetime]::MinValue}
 }
+
+<#
+.SYNOPSIS
+Returns list cell tooltip text for the v366 recording compatibility workflow.
+#>
 function Get-ListCellTooltipText {
     param($Item,$SubItem)
     if(-not $Item){return ''}
@@ -105,6 +157,11 @@ function Get-ListCellTooltipText {
     }
     return [string]$Item.Text
 }
+
+<#
+.SYNOPSIS
+Validates list cell needs tooltip for the v366 recording compatibility workflow.
+#>
 function Test-ListCellNeedsTooltip {
     param($List,$Item,$SubItem)
     if(-not $Item){return $false}

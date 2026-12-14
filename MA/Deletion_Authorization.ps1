@@ -1,9 +1,24 @@
-﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 # Version 226. Reauthenticate the current Windows account for user-requested deletions.
+
+<#
+.SYNOPSIS
+Returns deletion text for the v366 recording compatibility workflow.
+#>
 function Get-DeletionText {
     param([string]$English,[string]$Portuguese)
     if($script:UiLanguage -eq 'pt'){return $Portuguese};return $English
 }
+
+<#
+.SYNOPSIS
+Initializes deletion password setting for the v366 recording compatibility workflow.
+#>
 function Initialize-DeletionPasswordSetting {
     param([string]$ConfigPath=(Join-Path $PSScriptRoot 'config.json'))
     $path=[IO.Path]::GetFullPath($ConfigPath)
@@ -11,7 +26,7 @@ function Initialize-DeletionPasswordSetting {
     $config=[pscustomobject]@{}
     if($exists){
         $config=Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-        if($null -eq $config -or $config -isnot [pscustomobject]){throw 'config.json: expected a JSON object / esperado um objeto JSON.'}
+        if($null -eq $config -or $config -isnot [pscustomobject]){throw (Get-LocalizedUiText 'config.json: expected a JSON object / esperado um objeto JSON.')}
     }
     if($null -eq $config.PSObject.Properties['RequirePasswordForDeletion']){
         $config | Add-Member NoteProperty RequirePasswordForDeletion $true
@@ -23,6 +38,11 @@ function Initialize-DeletionPasswordSetting {
     }
     return $config
 }
+
+<#
+.SYNOPSIS
+Validates deletion password required for the v366 recording compatibility workflow.
+#>
 function Test-DeletionPasswordRequired {
     param([string]$ConfigPath=(Join-Path $PSScriptRoot 'config.json'))
     # Missing/invalid settings keep protection enabled. Only JSON boolean false opts out.
@@ -34,6 +54,11 @@ function Test-DeletionPasswordRequired {
 }
 # Persist the default when either application imports this helper.
 try{[void](Initialize-DeletionPasswordSetting)}catch{Write-Warning (Get-DeletionText 'Could not initialize the deletion password setting. Password protection remains enabled.' 'Não foi possível inicializar a opção de palavra-passe para eliminações. A proteção mantém-se ativa.')}
+
+<#
+.SYNOPSIS
+Initializes windows deletion authentication for the v366 recording compatibility workflow.
+#>
 function Initialize-WindowsDeletionAuthentication {
     if('MachiningMonitor.DeletionAuthentication' -as [type]){return}
     Add-Type -TypeDefinition @'
@@ -42,13 +67,21 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Principal;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the deletion authentication used by the machining monitor workflow.</summary>
  public static class DeletionAuthentication {
+
+  /// <summary>Performs logon user w for this workflow.</summary>
   [DllImport("advapi32.dll", EntryPoint="LogonUserW", ExactSpelling=true, CharSet=CharSet.Unicode, SetLastError=true)]
   [return: MarshalAs(UnmanagedType.Bool)]
   static extern bool LogonUserW(string user, string domain, IntPtr password, int type, int provider, out IntPtr token);
+
+  /// <summary>Closes handle for this workflow.</summary>
   [DllImport("kernel32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
   static extern bool CloseHandle(IntPtr token);
+
+  /// <summary>Performs verify for this workflow.</summary>
   public static bool Verify(SecureString password) {
    if(password==null || password.Length==0) return false;
    IntPtr secret=IntPtr.Zero, token=IntPtr.Zero;
@@ -73,11 +106,21 @@ namespace MachiningMonitor {
 }
 '@ -ErrorAction Stop
 }
+
+<#
+.SYNOPSIS
+Validates windows deletion password for the v366 recording compatibility workflow.
+#>
 function Test-WindowsDeletionPassword {
     param([Security.SecureString]$Password)
     Initialize-WindowsDeletionAuthentication
     return [MachiningMonitor.DeletionAuthentication]::Verify($Password)
 }
+
+<#
+.SYNOPSIS
+Confirms deletion authorization for the v366 recording compatibility workflow.
+#>
 function Confirm-DeletionAuthorization {
     param($Owner,[string]$Action)
     if(-not(Test-DeletionPasswordRequired)){return $true}

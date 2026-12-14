@@ -1,4 +1,14 @@
-﻿function New-RecordingAudioGrid {
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+
+<#
+.SYNOPSIS
+Creates recording audio grid for the v366 recording compatibility workflow.
+#>
+function New-RecordingAudioGrid {
     param($Config)
     . (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
     $grid=New-Object Windows.Forms.DataGridView
@@ -21,7 +31,7 @@
     [void]$grid.Columns.Add($enabled)
     [void]$grid.Columns.Add('CameraName',(Get-QualityText 'Source name' 'Nome da fonte'))
     $grid.Columns['CameraName'].FillWeight=180;$grid.Columns['CameraName'].MinimumWidth=150
-    [void]$grid.Columns.Add('Url','URL RTSP');$grid.Columns['Url'].FillWeight=230
+    [void]$grid.Columns.Add('Url',(Get-LocalizedUiText 'URL RTSP'));$grid.Columns['Url'].FillWeight=230
     $grid.Columns['Url'].MinimumWidth=240
     [void]$grid.Columns.Add('Username',(Get-QualityText 'Username' 'Utilizador'))
     [void]$grid.Columns.Add('Password',(Get-QualityText 'Password' 'Palavra-passe'))
@@ -45,6 +55,11 @@
     }
     return ,$grid
 }
+
+<#
+.SYNOPSIS
+Reads recording audio grid for the v366 recording compatibility workflow.
+#>
 function Read-RecordingAudioGrid {
     param($Grid)
     [void]$Grid.EndEdit()
@@ -66,7 +81,12 @@ function Read-RecordingAudioGrid {
         $result += [pscustomobject]@{Name=$name;Url=$url;Enabled=([bool]$row.Cells['Enabled'].Value);Username=$endpoint.Username;PasswordProtected=(Protect-RecordingPassword $endpoint.Password);GainDb=(Get-RecordingGainDb $row.Cells['GainDb'].Value)}
     }
     return $result
-}function Initialize-RecordingAudioProfiles {
+}
+<#
+.SYNOPSIS
+Initializes recording audio profiles for the v366 recording compatibility workflow.
+#>
+function Initialize-RecordingAudioProfiles {
  param($Dialog)
  $s=$Dialog.Tag;$config=$s.Config;$entries=@();$selected=$false
  foreach($p in @($config.AudioRtspProfiles)){

@@ -8,6 +8,11 @@ Comments describe the current behavior.
 #>
 #Requires -Version 5.1
 param([switch]$AuthorizeFocus, [switch]$SemGraficos)
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+
 # Dot-source shared helpers into this scope so their functions and script state are available to the caller.
 . (Join-Path $PSScriptRoot 'Language.ps1')
 . (Join-Path $PSScriptRoot 'Recording_AudioSource.ps1')
@@ -33,80 +38,173 @@ try {
     Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
+
+/// <summary>Represents the recording focus permission used by the machining monitor workflow.</summary>
 public static class RecordingFocusPermission {
+
+    /// <summary>Performs allow set foreground window for this workflow.</summary>
     [DllImport("user32.dll")]
     public static extern bool AllowSetForegroundWindow(uint processId);
 }
 '@ -ErrorAction Stop
     [void][RecordingFocusPermission]::AllowSetForegroundWindow($hostProcessId)
 }
-catch { Write-Warning 'Não foi possível autorizar a ativação da janela da gravação.' }
+catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Não foi possível autorizar a ativação da janela da gravação.') }
 
     exit 0
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the tool context recording data.</summary>
 class ToolContext {
+
+    # <summary>Stores the tool value.</summary>
     [string]$Tool
+
+    # <summary>Stores the type value.</summary>
     [string]$Type
+
+    # <summary>Stores the material value.</summary>
     [string]$Material
+
+    # <summary>Stores the height mm value.</summary>
     [Nullable[double]]$HeightMm
+
+    # <summary>Stores the diameter mm value.</summary>
     [Nullable[double]]$DiameterMm
+
+    # <summary>Stores the corner radius mm value.</summary>
     [Nullable[double]]$CornerRadiusMm
+
+    # <summary>Stores the usage time at program start minutes value.</summary>
     [Nullable[double]]$UsageTimeAtProgramStartMinutes
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the spindle speed context recording data.</summary>
 class SpindleSpeedContext {
+
+    # <summary>Stores the programmed rpm value.</summary>
     [Nullable[double]]$ProgrammedRpm
+
+    # <summary>Stores the adjustment percent value.</summary>
     [Nullable[double]]$AdjustmentPercent
+
+    # <summary>Stores the adjusted rpm value.</summary>
     [Nullable[double]]$AdjustedRpm
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the feed rate context recording data.</summary>
 class FeedRateContext {
+
+    # <summary>Stores the programmed mm per min value.</summary>
     [Nullable[double]]$ProgrammedMmPerMin
+
+    # <summary>Stores the adjustment percent value.</summary>
     [Nullable[double]]$AdjustmentPercent
+
+    # <summary>Stores the adjusted mm per min value.</summary>
     [Nullable[double]]$AdjustedMmPerMin
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the machining parameters context recording data.</summary>
 class MachiningParametersContext {
+
+    # <summary>Stores the spindle speed value.</summary>
     [SpindleSpeedContext]$SpindleSpeed
+
+    # <summary>Stores the feed rate value.</summary>
     [FeedRateContext]$FeedRate
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the recording context recording data.</summary>
 class RecordingContext {
+
+    # <summary>Stores the machine value.</summary>
     [string]$Machine
+
+    # <summary>Stores the operator value.</summary>
     [string]$Operator
+
+    # <summary>Stores the work value.</summary>
     [string]$Work
+
+    # <summary>Stores the part value.</summary>
     [string]$Part
+
+    # <summary>Stores the part material value.</summary>
     [string]$PartMaterial
+
+    # <summary>Stores the operation value.</summary>
     [string]$Operation
+
+    # <summary>Stores the strategy value.</summary>
     [string]$Strategy
+
+    # <summary>Stores the tool value.</summary>
     [ToolContext]$Tool
+
+    # <summary>Stores the parameters value.</summary>
     [MachiningParametersContext]$Parameters
+
+    # <summary>Stores the notes value.</summary>
     [string]$Notes
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the last input values recording data.</summary>
 class LastInputValues {
+
+    # <summary>Stores the values value.</summary>
     [System.Collections.IDictionary]$Values = [ordered]@{}
 }
 
 # Typed recording data model: group related context/metadata values before JSON serialization.
+
+# <summary>Represents the recording metadata recording data.</summary>
 class RecordingMetadata {
+
+    # <summary>Stores the start time value.</summary>
     [datetime]$StartTime
+
+    # <summary>Stores the end time value.</summary>
     [datetime]$EndTime
+
+    # <summary>Stores the duration seconds value.</summary>
     [double]$DurationSeconds
+
+    # <summary>Stores the duration value.</summary>
     [string]$Duration
+
+    # <summary>Stores the mode value.</summary>
     [string]$Mode
+
+    # <summary>Stores the video file value.</summary>
     [string]$VideoFile
+
+    # <summary>Stores the audio file value.</summary>
     [string]$AudioFile
+
+    # <summary>Stores the context value.</summary>
     [RecordingContext]$Context
 
     # Initialize the metadata object for a newly started recording.
+    
+    <#
+    .SYNOPSIS
+    Handles recording metadata for the v366 recording compatibility workflow.
+    #>
+
+    # <summary>Initializes or updates the recording metadata recording state.</summary>
     RecordingMetadata(
         [datetime]$startTime,
         [string]$mode,
@@ -120,7 +218,14 @@ class RecordingMetadata {
     }
 
     # Finalize the recording end time and duration.
-    [void] Finish([datetime]$endTime) {
+
+    # <summary>Initializes or updates the finish recording state.</summary>
+    [void] 
+    <#
+    .SYNOPSIS
+    Handles finish for the v366 recording compatibility workflow.
+    #>
+    Finish([datetime]$endTime) {
         $this.EndTime = $endTime
 
         $timeSpan = $this.EndTime - $this.StartTime
@@ -134,7 +239,14 @@ class RecordingMetadata {
     }
 
     # Attach the operator's machining context to the recording metadata.
-    [void] SetContext([RecordingContext]$context) {
+
+    # <summary>Initializes or updates the set context recording state.</summary>
+    [void] 
+    <#
+    .SYNOPSIS
+    Handles set context for the v366 recording compatibility workflow.
+    #>
+    SetContext([RecordingContext]$context) {
         $this.Context = $context
     }
 }
@@ -145,6 +257,11 @@ class RecordingMetadata {
 # ----------------------------------------------------------------------
 
 # Read and confirm the context information associated with the recording.
+
+<#
+.SYNOPSIS
+Confirms recording context for the v366 recording compatibility workflow.
+#>
 function Confirm-RecordingContext {
     # Clear the console directly, including when called inside a condition.
     # Keep host output off the success stream used for the C/R result.
@@ -155,12 +272,12 @@ function Confirm-RecordingContext {
         Microsoft.PowerShell.Utility\Write-Host ((Get-UiText $entry.Key) + ': ' + $entry.Value)
     }
     Microsoft.PowerShell.Utility\Write-Host ([Environment]::NewLine) -NoNewline
-    Write-Host 'C - Confirm entered data'
-    Write-Host 'R - Re-enter data'
-    Write-Host 'Escape - Exit without saving data'
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'C - Confirm entered data')
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'R - Re-enter data')
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Escape - Exit without saving data')
     while ($true) {
         $key = Read-ContextKey
-        if ($key.Key -eq [ConsoleKey]::Escape) { throw [OperationCanceledException]::new('Context input cancelled.') }
+        if ($key.Key -eq [ConsoleKey]::Escape) { throw [OperationCanceledException]::new((Get-LocalizedUiText 'Context input cancelled.')) }
         if ($key.Key -eq [ConsoleKey]::C) { return $true }
         if ($key.Key -eq [ConsoleKey]::R) {
             try { [Console]::Clear() }
@@ -171,6 +288,11 @@ function Confirm-RecordingContext {
 }
 
 # Request orderly capture shutdown, then stop the process if it does not exit in time.
+
+<#
+.SYNOPSIS
+Stops recording process for the v366 recording compatibility workflow.
+#>
 function Stop-RecordingProcess {
     param([Diagnostics.Process]$Process)
     if ($null -eq $Process) { return }
@@ -179,13 +301,18 @@ function Stop-RecordingProcess {
             try { $Process.StandardInput.WriteLine('q'); $Process.StandardInput.Flush() } catch { }
             if (-not $Process.WaitForExit(5000)) {
                 $Process.Kill()
-                if (-not $Process.WaitForExit(3000)) { throw 'FFmpeg did not terminate.' }
+                if (-not $Process.WaitForExit(3000)) { throw (Get-LocalizedUiText 'FFmpeg did not terminate.') }
             }
         }
     } catch { Write-Warning $_.Exception.Message }
 }
 
 # Probe camera availability with a bounded FFmpeg process before starting capture.
+
+<#
+.SYNOPSIS
+Validates recording camera for the v366 recording compatibility workflow.
+#>
 function Test-RecordingCamera {
     param([string]$FFmpegPath, [string]$CameraUrl, [int]$TimeoutMilliseconds = 15000)
     $probe = New-Object Diagnostics.Process
@@ -219,6 +346,11 @@ function Test-RecordingCamera {
 }
 
 # Ask whether recording should continue with audio only when the camera is unavailable.
+
+<#
+.SYNOPSIS
+Confirms audio fallback for the v366 recording compatibility workflow.
+#>
 function Confirm-AudioFallback {
     # Use explicit messages so this fix also works with earlier Language.ps1 files.
     if ($script:UiLanguage -eq 'pt') {
@@ -236,6 +368,11 @@ function Confirm-AudioFallback {
 }
 
 # Read the operator's choice between camera-plus-audio and audio-only capture.
+
+<#
+.SYNOPSIS
+Reads recording mode for the v366 recording compatibility workflow.
+#>
 function Read-RecordingMode {
     if ($script:UiLanguage -eq 'pt') {
         Microsoft.PowerShell.Utility\Write-Host 'Esc - Cancelar a gravação'
@@ -259,6 +396,11 @@ function Read-RecordingMode {
 }
 
 # Save asynchronously collected process diagnostics when a destination is available.
+
+<#
+.SYNOPSIS
+Persists recording diagnostic for the v366 recording compatibility workflow.
+#>
 function Save-RecordingDiagnostic {
     param($ReadTask, [string]$Path)
     if ($null -eq $ReadTask) { return }
@@ -271,6 +413,11 @@ function Save-RecordingDiagnostic {
 }
 
 # Remove empty media output files left by an interrupted or failed capture.
+
+<#
+.SYNOPSIS
+Removes empty recording files for the v366 recording compatibility workflow.
+#>
 function Remove-EmptyRecordingFiles {
     param([string]$OutputPath)
     if (-not (Test-Path -LiteralPath $OutputPath -PathType Container)) { return }
@@ -280,6 +427,11 @@ function Remove-EmptyRecordingFiles {
 }
 
 # Print a consistent section heading in the console workflow.
+
+<#
+.SYNOPSIS
+Writes section title for the v366 recording compatibility workflow.
+#>
 function Write-SectionTitle {
     param([Parameter(Mandatory = $true)][string]$Title)
     $translatedTitle = Get-UiText $Title
@@ -289,11 +441,21 @@ function Write-SectionTitle {
     Microsoft.PowerShell.Utility\Write-Host $separator
 }
 # Read a context-entry keystroke used by the console editor.
+
+<#
+.SYNOPSIS
+Reads context key for the v366 recording compatibility workflow.
+#>
 function Read-ContextKey {
     return [Console]::ReadKey($true)
 }
 
 # Calculate the console cursor position for an editable input field.
+
+<#
+.SYNOPSIS
+Returns context input position for the v366 recording compatibility workflow.
+#>
 function Get-ContextInputPosition {
     param([int]$Left, [int]$Top, [int]$Offset, [int]$Width)
     $absolute = $Left + $Offset
@@ -301,6 +463,11 @@ function Get-ContextInputPosition {
 }
 
 # Redraw editable console text and restore the logical cursor position.
+
+<#
+.SYNOPSIS
+Updates context input display for the v366 recording compatibility workflow.
+#>
 function Update-ContextInputDisplay {
     param([string]$Text, [int]$Cursor, [hashtable]$Display)
     $width = [Console]::BufferWidth
@@ -318,6 +485,11 @@ function Update-ContextInputDisplay {
 }
 
 # Read a context value with the console's custom text-entry behavior.
+
+<#
+.SYNOPSIS
+Reads context value for the v366 recording compatibility workflow.
+#>
 function Read-ContextValue {
     param([Parameter(Mandatory = $true)][string]$Prompt)
     if ([Console]::IsInputRedirected) {
@@ -345,7 +517,7 @@ function Read-ContextValue {
         if ($key.Key -eq [ConsoleKey]::Escape) {
             Update-ContextInputDisplay -Text $text -Cursor $text.Length -Display $display
             Write-Host ''
-            throw [OperationCanceledException]::new('Context input cancelled.')
+            throw [OperationCanceledException]::new((Get-LocalizedUiText 'Context input cancelled.'))
         }
         if ($key.Key -eq [ConsoleKey]::Enter) {
             Update-ContextInputDisplay -Text $text -Cursor $text.Length -Display $display
@@ -376,6 +548,11 @@ function Read-ContextValue {
 }
 
 # Read and parse a numeric context value.
+
+<#
+.SYNOPSIS
+Reads double value for the v366 recording compatibility workflow.
+#>
 function Read-DoubleValue {
     param([Parameter(Mandatory = $true)][string]$Prompt)
     do {
@@ -386,23 +563,33 @@ function Read-DoubleValue {
             [Globalization.NumberStyles]::Float,
             [Globalization.CultureInfo]::InvariantCulture, [ref]$value)
         $valid = $valid -and -not [double]::IsNaN($value) -and -not [double]::IsInfinity($value)
-        if (-not $valid) { Write-Host 'Invalid numeric value. Enter a number or leave blank.' }
+        if (-not $valid) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Invalid numeric value. Enter a number or leave blank.') }
     } while (-not $valid)
     return $value
 }
 
 # Read a numeric value that must not be negative.
+
+<#
+.SYNOPSIS
+Reads nonnegative value for the v366 recording compatibility workflow.
+#>
 function Read-NonnegativeValue {
     param([string]$Prompt)
     do {
         $value = Read-DoubleValue $Prompt
         $valid = $null -eq $value -or $value -ge 0
-        if (-not $valid) { Write-Host 'Enter a non-negative number or leave blank.' }
+        if (-not $valid) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Enter a non-negative number or leave blank.') }
     } while (-not $valid)
     return $value
 }
 
 # Collect programmed, percentage-adjustment and adjusted machining values.
+
+<#
+.SYNOPSIS
+Reads machining parameter for the v366 recording compatibility workflow.
+#>
 function Read-MachiningParameter {
     param([string]$ProgrammedPrompt, [string]$PercentPrompt, [string]$AdjustedPrompt)
     $programmed = Read-NonnegativeValue $ProgrammedPrompt
@@ -423,14 +610,14 @@ function Read-MachiningParameter {
         $calculated = [double]::Parse($script:contextHistory.Values[$AdjustedPrompt], [Globalization.CultureInfo]::InvariantCulture)
     }
     elseif ($null -eq $programmed) {
-        Write-Host 'The programmed speed is blank; automatic calculation is unavailable.'
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'The programmed speed is blank; automatic calculation is unavailable.')
     }
     do {
         $adjusted = Read-NonnegativeValue $AdjustedPrompt
         $valid = $true
         if ($null -ne $programmed -and $programmed -eq 0 -and
             $null -ne $adjusted -and $adjusted -ne 0) {
-            Write-Host 'An adjusted speed cannot be nonzero when the programmed speed is zero.'
+            Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'An adjusted speed cannot be nonzero when the programmed speed is zero.')
             $valid = $false
         }
         elseif ($null -ne $programmed -and $programmed -gt 0 -and $null -ne $adjusted -and
@@ -438,24 +625,29 @@ function Read-MachiningParameter {
             # Preserve the entered percentage when the displayed calculation is accepted.
             $derived = ($adjusted / $programmed) * 100
             if ([double]::IsInfinity($derived) -or [double]::IsNaN($derived)) {
-                Write-Host 'These speeds produce an invalid percentage.'
+                Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'These speeds produce an invalid percentage.')
                 $valid = $false
             }
             else { $percent = $derived }
         }
     } while (-not $valid)
     if ($null -eq $percent -and $null -ne $programmed -and $programmed -eq 0 -and $null -ne $adjusted) {
-        Write-Host 'The percentage cannot be calculated from a programmed speed of zero; it will remain blank.'
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'The percentage cannot be calculated from a programmed speed of zero; it will remain blank.')
     }
     $script:contextHistory.Values[$PercentPrompt] = ''
     if ($null -ne $percent) {
         $script:contextHistory.Values[$PercentPrompt] = $percent.ToString('G', [Globalization.CultureInfo]::InvariantCulture)
-        if ($percent -ne $enteredPercent) { Write-Host ('Adjustment: {0}%' -f $percent) }
+        if ($percent -ne $enteredPercent) { Microsoft.PowerShell.Utility\Write-Host ((Get-LocalizedUiText 'Adjustment: {0}%') -f $percent) }
     }
     return [pscustomobject]@{ Programmed = $programmed; AdjustmentPercent = $percent; Adjusted = $adjusted }
 }
 
 # Load previously entered context values for reuse.
+
+<#
+.SYNOPSIS
+Reads context history for the v366 recording compatibility workflow.
+#>
 function Read-ContextHistory {
     param([string]$Path)
     $history = [LastInputValues]::new()
@@ -470,12 +662,17 @@ function Read-ContextHistory {
                 }
             }
         }
-        catch { Write-Warning 'Não foi possível ler os últimos valores. Os campos serão apresentados vazios.' }
+        catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Não foi possível ler os últimos valores. Os campos serão apresentados vazios.') }
     }
     return $history
 }
 
 # Persist the most recently entered context values.
+
+<#
+.SYNOPSIS
+Persists context history for the v366 recording compatibility workflow.
+#>
 function Save-ContextHistory {
     param([LastInputValues]$History, [string]$Path)
     $values = [ordered]@{}
@@ -493,6 +690,11 @@ function Save-ContextHistory {
 }
 
 # Pretty-print JSON while preserving string contents and escape sequences.
+
+<#
+.SYNOPSIS
+Formats json for the v366 recording compatibility workflow.
+#>
 function Format-Json {
     param (
         [Parameter(Mandatory = $true)]
@@ -603,6 +805,11 @@ function Format-Json {
 
 
 # Parse FFmpeg's DirectShow device listing into selectable audio devices.
+
+<#
+.SYNOPSIS
+Converts dshow device list for the v366 recording compatibility workflow.
+#>
 function ConvertFrom-DShowDeviceList {
     param([string]$Text)
     $devices = New-Object 'System.Collections.Generic.List[object]'
@@ -635,6 +842,11 @@ function ConvertFrom-DShowDeviceList {
 }
 
 # Load capture settings from the JSON configuration file.
+
+<#
+.SYNOPSIS
+Reads recording config for the v366 recording compatibility workflow.
+#>
 function Read-RecordingConfig {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return [pscustomobject]@{} }
@@ -647,6 +859,11 @@ function Read-RecordingConfig {
 }
 
 # Read a textual setting from a configuration object.
+
+<#
+.SYNOPSIS
+Returns config text for the v366 recording compatibility workflow.
+#>
 function Get-ConfigText {
     param($Config, [string]$Name)
     $property = $Config.PSObject.Properties[$Name]
@@ -656,6 +873,11 @@ function Get-ConfigText {
 }
 
 # Ask whether the selected setting should become a saved preference.
+
+<#
+.SYNOPSIS
+Confirms save config for the v366 recording compatibility workflow.
+#>
 function Confirm-SaveConfig {
     param([string]$Prompt)
     do {
@@ -665,6 +887,11 @@ function Confirm-SaveConfig {
 }
 
 # Merge updated values into the existing JSON configuration.
+
+<#
+.SYNOPSIS
+Persists config values for the v366 recording compatibility workflow.
+#>
 function Save-ConfigValues {
     param([string]$Path, [System.Collections.IDictionary]$Values)
     # Read again so saving one setting preserves all other existing settings.
@@ -677,10 +904,15 @@ function Save-ConfigValues {
         [IO.File]::WriteAllText($Path, $json + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
     }
     catch { throw (Get-UiText "Não foi possível guardar a configuração em '$Path'.") }
-    Write-Host 'Configuração guardada.'
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Configuração guardada.')
 }
 
 # Read whether the camera preview is enabled.
+
+<#
+.SYNOPSIS
+Returns preview video enabled for the v366 recording compatibility workflow.
+#>
 function Get-PreviewVideoEnabled {
     param([string]$ConfigPath)
     $config = Read-RecordingConfig -Path $ConfigPath
@@ -694,6 +926,11 @@ function Get-PreviewVideoEnabled {
 }
 
 # Quote and join arguments passed to the camera preview process.
+
+<#
+.SYNOPSIS
+Joins preview arguments for the v366 recording compatibility workflow.
+#>
 function Join-PreviewArguments {
     param([string[]]$Items)
     $quoted = foreach ($item in $Items) {
@@ -703,6 +940,11 @@ function Join-PreviewArguments {
 }
 
 # Build the preview window's size and positioning arguments.
+
+<#
+.SYNOPSIS
+Returns preview window arguments for the v366 recording compatibility workflow.
+#>
 function Get-PreviewWindowArguments {
     # Reserve room for the title bar, borders and taskbar. SDL keeps its
     # normal decorated, resizable window because neither -fs nor -noborder is used.
@@ -717,11 +959,16 @@ function Get-PreviewWindowArguments {
         $top = $area.Top + [int][Math]::Floor(($area.Height - $height) / 2)
         $position = @('-left', [string]$left, '-top', [string]$top)
     }
-    catch { Write-Warning 'Could not determine the screen position. Preview width: 800 pixels.' }
+    catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Could not determine the screen position. Preview width: 800 pixels.') }
     return @('-x', [string]$width, '-window_title', (Get-UiText 'Machining Monitor - Playback')) + $position
 }
 
 # Launch the camera preview and return its process handle.
+
+<#
+.SYNOPSIS
+Starts recording preview for the v366 recording compatibility workflow.
+#>
 function Start-RecordingPreview {
     param([string]$CameraUrl, [string]$BasePath)
     $preview = $null
@@ -738,30 +985,51 @@ function Start-RecordingPreview {
         $preview = New-Object Diagnostics.Process
         $preview.StartInfo = $info
         if (-not $preview.Start()) { throw (Get-UiText 'Não foi possível iniciar o leitor.') }
-        Write-Host 'Pré-visualização aberta. Pode fechar a janela sem interromper a gravação.'
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Pré-visualização aberta. Pode fechar a janela sem interromper a gravação.')
         return $preview
     }
     catch {
         if ($null -ne $preview) { $preview.Dispose() }
-        Write-Warning ('Não foi possível abrir a pré-visualização: ' + $_.Exception.Message + ' A gravação continua.')
+        Microsoft.PowerShell.Utility\Write-Warning ((Get-LocalizedUiText 'Não foi possível abrir a pré-visualização: ') + $_.Exception.Message + (Get-LocalizedUiText ' A gravação continua.'))
         return $null
     }
 }
 
 # Compile Windows focus-management helpers once per process.
+
+<#
+.SYNOPSIS
+Initializes recording window focus for the v366 recording compatibility workflow.
+#>
 function Initialize-RecordingWindowFocus {
     if (-not ('MachiningMonitor.WindowFocus' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+    /// <summary>Represents the window focus used by the machining monitor workflow.</summary>
     public static class WindowFocus {
+
+        /// <summary>Gets foreground window for this workflow.</summary>
         [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+
+        /// <summary>Checks whether window for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr window);
+
+        /// <summary>Checks whether iconic for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+
+        /// <summary>Shows window async for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
+
+        /// <summary>Sets foreground window for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+
+        /// <summary>Gets console window for this workflow.</summary>
         [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+
+        /// <summary>Checks whether window visible for this workflow.</summary>
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
     }
 }
@@ -775,6 +1043,11 @@ namespace MachiningMonitor {
 }
 
 # Bring the recording window back into focus when allowed by Windows.
+
+<#
+.SYNOPSIS
+Restores recording window focus for the v366 recording compatibility workflow.
+#>
 function Restore-RecordingWindowFocus {
     param([IntPtr]$Window)
     if ($Window -eq [IntPtr]::Zero) { return }
@@ -789,14 +1062,19 @@ function Restore-RecordingWindowFocus {
                 if ([MachiningMonitor.WindowFocus]::GetForegroundWindow() -eq $Window) { return }
             }
             if ([MachiningMonitor.WindowFocus]::GetForegroundWindow() -ne $Window) {
-                Write-Warning 'O Windows não permitiu ativar a janela do batch. Clique nela para preencher o contexto.'
+                Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'O Windows não permitiu ativar a janela do batch. Clique nela para preencher o contexto.')
             }
         }
     }
-    catch { Write-Warning 'Não foi possível devolver o foco à janela do batch.' }
+    catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Não foi possível devolver o foco à janela do batch.') }
 }
 
 # Close and release the camera preview process.
+
+<#
+.SYNOPSIS
+Stops recording preview for the v366 recording compatibility workflow.
+#>
 function Stop-RecordingPreview {
     param($Preview)
     if ($null -eq $Preview) { return }
@@ -809,11 +1087,16 @@ function Stop-RecordingPreview {
             }
         }
     }
-    catch { Write-Warning ('Não foi possível fechar a pré-visualização: ' + $_.Exception.Message) }
+    catch { Write-Warning ((Get-LocalizedUiText 'Não foi possível fechar a pré-visualização: ') + $_.Exception.Message) }
     finally { $Preview.Dispose() }
 }
 
 # Read and validate the DirectShow audio-buffer preference.
+
+<#
+.SYNOPSIS
+Returns capture audio buffer milliseconds for the v366 recording compatibility workflow.
+#>
 function Get-CaptureAudioBufferMilliseconds {
     param([string]$ConfigPath)
     $config=Read-RecordingConfig -Path $ConfigPath
@@ -827,6 +1110,11 @@ function Get-CaptureAudioBufferMilliseconds {
     return $value
 }
 # Read the recording gain preference as a percentage.
+
+<#
+.SYNOPSIS
+Returns audio volume percent for the v366 recording compatibility workflow.
+#>
 function Get-AudioVolumePercent {
     param([string]$ConfigPath)
     $config = Read-RecordingConfig -Path $ConfigPath
@@ -848,6 +1136,11 @@ function Get-AudioVolumePercent {
 }
 
 # Read and validate the requested media-segment duration.
+
+<#
+.SYNOPSIS
+Returns segment minutes for the v366 recording compatibility workflow.
+#>
 function Get-SegmentMinutes {
     param([string]$ConfigPath)
     $config = Read-RecordingConfig -Path $ConfigPath
@@ -869,25 +1162,35 @@ function Get-SegmentMinutes {
 }
 
 # Read or request the configured network-camera address.
+
+<#
+.SYNOPSIS
+Returns camera url for the v366 recording compatibility workflow.
+#>
 function Get-CameraUrl {
     param([Parameter(Mandatory = $true)][string]$ConfigPath)
     $config = Read-RecordingConfig -Path $ConfigPath
     $url = Get-ConfigText -Config $config -Name 'CameraUrl'
     $missing = [string]::IsNullOrWhiteSpace($url)
-    if ($missing) { $url = (Read-Host 'URL RTSP da câmara').Trim() }
+    if ($missing) { $url = (Microsoft.PowerShell.Utility\Read-Host (Get-LocalizedUiText 'URL RTSP da câmara')).Trim() }
     $uri = $null
     if (-not [Uri]::TryCreate($url, [UriKind]::Absolute, [ref]$uri) -or
         $uri.Scheme -notin @('rtsp', 'rtsps') -or
         [string]::IsNullOrWhiteSpace($uri.Host) -or $url -match '["\r\n]') {
         throw (Get-UiText 'URL da câmara inválido. Use rtsp:// ou rtsps:// com o endereço da câmara.')
     }
-    if ($missing -and (Confirm-SaveConfig 'Guardar a configuração do vídeo?')) {
+    if ($missing -and (Confirm-SaveConfig (Get-LocalizedUiText "Guardar a configuração do vídeo?"))) {
         Save-ConfigValues -Path $ConfigPath -Values @{ CameraUrl = $url }
     }
     return $url
 }
 
 # Resolve the saved audio device or let the operator select an available device.
+
+<#
+.SYNOPSIS
+Selects recording audio for the v366 recording compatibility workflow.
+#>
 function Select-RecordingAudio {
     param([string]$ConfigPath, [string]$FFmpegPath)
     $config = Read-RecordingConfig -Path $ConfigPath
@@ -897,33 +1200,38 @@ function Select-RecordingAudio {
         if ($inputName -match '["\r\n]') { throw (Get-UiText 'AudioDevice contém caracteres inválidos.') }
         $name = Get-ConfigText -Config $config -Name 'AudioDeviceName'
         if ([string]::IsNullOrWhiteSpace($name)) { $name = $inputName }
-        Write-Host ('Entrada de áudio da configuração: {0}' -f $name)
+        Microsoft.PowerShell.Utility\Write-Host ((Get-LocalizedUiText 'Entrada de áudio da configuração: {0}') -f $name)
         return [pscustomobject]@{ Type = 'Local'; Name = $name; InputName = $inputName }
     }
-    Write-Host 'A detetar entradas de áudio DirectShow...'
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'A detetar entradas de áudio DirectShow...')
     $devices = @(Get-AudioDevices -FFmpeg $FFmpegPath)
     for ($i = 0; $i -lt $devices.Count; $i++) {
         Write-Host ('{0} - {1}' -f ($i + 1), $devices[$i].Name)
     }
     do {
-        $choice = Read-Host 'Escolha o número da entrada de áudio'
+        $choice = Microsoft.PowerShell.Utility\Read-Host (Get-LocalizedUiText 'Escolha o número da entrada de áudio')
         $number = 0
         $valid = [int]::TryParse($choice, [ref]$number)
         $valid = $valid -and $number -ge 1 -and $number -le $devices.Count
-        if (-not $valid) { Write-Host 'Número inválido. Tente novamente.' }
+        if (-not $valid) { Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Número inválido. Tente novamente.') }
     } while (-not $valid)
     $device = $devices[$number - 1]
     $inputName = $device.Name
     if (-not [string]::IsNullOrWhiteSpace($device.AlternativeName)) { $inputName = $device.AlternativeName }
     if ($inputName -match '["\r\n]') { throw (Get-UiText 'O nome do dispositivo contém caracteres inválidos.') }
-    Write-Host ('Entrada escolhida: {0}' -f $device.Name)
-    if (Confirm-SaveConfig 'Guardar a configuração do áudio?') {
+    Microsoft.PowerShell.Utility\Write-Host ((Get-LocalizedUiText 'Entrada escolhida: {0}') -f $device.Name)
+    if (Confirm-SaveConfig (Get-LocalizedUiText "Guardar a configuração do áudio?")) {
         Save-ConfigValues -Path $ConfigPath -Values @{ AudioDevice = $inputName; AudioDeviceName = $device.Name }
     }
     return [pscustomobject]@{ Type = 'Local'; Name = $device.Name; InputName = $inputName }
 }
 
 # Ask FFmpeg to enumerate available DirectShow audio inputs.
+
+<#
+.SYNOPSIS
+Returns audio devices for the v366 recording compatibility workflow.
+#>
 function Get-AudioDevices {
     param([string]$FFmpeg)
     $info = New-Object System.Diagnostics.ProcessStartInfo
@@ -961,6 +1269,11 @@ function Get-AudioDevices {
 # ----------------------------------------------------------------------
 
 # Build an additional local UDP audio output for charts without blocking media capture.
+
+<#
+.SYNOPSIS
+Returns live audio output arguments for the v366 recording compatibility workflow.
+#>
 function Get-LiveAudioOutputArguments {
     param([int]$InputIndex, [string]$AudioGain, [int]$Port)
     $delay=Get-RecordingAudioDelayFilter
@@ -971,6 +1284,11 @@ function Get-LiveAudioOutputArguments {
 }
 
 # Create the helper that controls Escape-key behavior for the embedded live player.
+
+<#
+.SYNOPSIS
+Creates recording escape guard for the v366 recording compatibility workflow.
+#>
 function New-RecordingEscapeGuard {
     param([int]$PlayerProcessId)
     if (-not ('MachiningMonitor.RecordingEscapeGuard' -as [type])) {
@@ -980,31 +1298,99 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Threading;
 namespace MachiningMonitor {
+
+    /// <summary>Represents the recording escape guard used by the machining monitor workflow.</summary>
     public sealed class RecordingEscapeGuard : IDisposable {
+
+        /// <summary>Represents the hook proc used by the machining monitor workflow.</summary>
         private delegate IntPtr HookProc(int code, IntPtr message, IntPtr data);
+
+        /// <summary>Stores the player id used by this component.</summary>
         private readonly uint playerId;
+
+        /// <summary>Stores the callback used by this component.</summary>
         private readonly HookProc callback;
+
+        /// <summary>Stores the thread used by this component.</summary>
         private readonly Thread thread;
+
+        /// <summary>Stores the ready used by this component.</summary>
         private readonly ManualResetEvent ready = new ManualResetEvent(false);
+
+        /// <summary>Stores the hook used by this component.</summary>
         private IntPtr hook;
+
+        /// <summary>Stores the thread id used by this component.</summary>
         private uint threadId;
+
+        /// <summary>Stores the error used by this component.</summary>
         private int error;
+
+        /// <summary>Stores the disposed used by this component.</summary>
         private int disposed;
-        [StructLayout(LayoutKind.Sequential)] private struct Point { public int x, y; }
+
+        /// <summary>Represents the point used by the machining monitor workflow.</summary>
+        [StructLayout(LayoutKind.Sequential)] private struct Point { 
+
+        /// <summary>Stores the x and y used by this component.</summary>
+        public int x, y; }
+
+        /// <summary>Represents the message used by the machining monitor workflow.</summary>
         [StructLayout(LayoutKind.Sequential)] private struct Message {
-            public IntPtr hwnd; public uint message; public UIntPtr wParam;
-            public IntPtr lParam; public uint time; public Point point; public uint privateData;
+
+            /// <summary>Stores the hwnd used by this component.</summary>
+            public IntPtr hwnd; 
+
+            /// <summary>Stores the message used by this component.</summary>
+            public uint message; 
+
+            /// <summary>Stores the w param used by this component.</summary>
+            public UIntPtr wParam;
+
+            /// <summary>Stores the l param used by this component.</summary>
+            public IntPtr lParam; 
+
+            /// <summary>Stores the time used by this component.</summary>
+            public uint time; 
+
+            /// <summary>Stores the point used by this component.</summary>
+            public Point point; 
+
+            /// <summary>Stores the private data used by this component.</summary>
+            public uint privateData;
         }
+
+        /// <summary>Sets windows hook ex for this workflow.</summary>
         [DllImport("user32.dll", SetLastError=true)] private static extern IntPtr SetWindowsHookEx(int id, HookProc proc, IntPtr module, uint thread);
+
+        /// <summary>Performs unhook windows hook ex for this workflow.</summary>
         [DllImport("user32.dll")] private static extern bool UnhookWindowsHookEx(IntPtr hook);
+
+        /// <summary>Performs call next hook ex for this workflow.</summary>
         [DllImport("user32.dll")] private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr message, IntPtr data);
+
+        /// <summary>Gets foreground window for this workflow.</summary>
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+
+        /// <summary>Gets window thread process id for this workflow.</summary>
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+        /// <summary>Gets message for this workflow.</summary>
         [DllImport("user32.dll")] private static extern int GetMessage(out Message message, IntPtr window, uint min, uint max);
+
+        /// <summary>Performs peek message for this workflow.</summary>
         [DllImport("user32.dll")] private static extern bool PeekMessage(out Message message, IntPtr window, uint min, uint max, uint remove);
+
+        /// <summary>Performs post thread message for this workflow.</summary>
         [DllImport("user32.dll")] private static extern bool PostThreadMessage(uint thread, uint message, UIntPtr wParam, IntPtr lParam);
+
+        /// <summary>Gets current thread id for this workflow.</summary>
         [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+
+        /// <summary>Gets module handle for this workflow.</summary>
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] private static extern IntPtr GetModuleHandle(string name);
+
+        /// <summary>Initializes the recording escape guard instance.</summary>
         public RecordingEscapeGuard(int processId) {
             playerId = (uint)processId;
             callback = OnKey;
@@ -1013,10 +1399,14 @@ namespace MachiningMonitor {
             if (hook == IntPtr.Zero) { Dispose(); throw new Win32Exception(error); }
         }
         // No keyboard data is stored. Block exit/pause/frame-step keys only in this recording player.
+
+        /// <summary>Performs should block for this workflow.</summary>
         public static bool ShouldBlock(int virtualKey, uint foregroundId, uint targetId) {
             return (virtualKey == 27 || virtualKey == 32 || virtualKey == 80 || virtualKey == 83)
                 && targetId != 0 && foregroundId == targetId;
         }
+
+        /// <summary>Performs on key for this workflow.</summary>
         private IntPtr OnKey(int code, IntPtr message, IntPtr data) {
             if (code >= 0) {
                 uint foregroundId; GetWindowThreadProcessId(GetForegroundWindow(), out foregroundId);
@@ -1024,6 +1414,8 @@ namespace MachiningMonitor {
             }
             return CallNextHookEx(hook, code, message, data);
         }
+
+        /// <summary>Performs run for this workflow.</summary>
         private void Run() {
             Message message; threadId = GetCurrentThreadId();
             PeekMessage(out message, IntPtr.Zero, 0, 0, 0);
@@ -1033,6 +1425,8 @@ namespace MachiningMonitor {
             try { if (hook != IntPtr.Zero) while (GetMessage(out message, IntPtr.Zero, 0, 0) > 0) {} }
             finally { if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook); }
         }
+
+        /// <summary>Releases the operation for this workflow.</summary>
         public void Dispose() {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             if (threadId != 0) PostThreadMessage(threadId, 0x0012, UIntPtr.Zero, IntPtr.Zero);
@@ -1046,6 +1440,11 @@ namespace MachiningMonitor {
 }
 
 # Build the FFmpeg audio/video graph for live waveform, spectrum and spectrogram rendering.
+
+<#
+.SYNOPSIS
+Returns live visualization arguments for the v366 recording compatibility workflow.
+#>
 function Get-LiveVisualizationArguments {
     param([int]$Port, [ValidateSet('L','R')][string]$Channel, [ValidateRange(1,20)][int]$Gain, [string[]]$CameraUrl, [ValidateRange(0.000001,86400)][double]$BlockSeconds = 600, [switch]$PreviewOnly, [int]$CanvasWidth=960, [int]$CanvasHeight=0, [double]$ElapsedSeconds=0)
     $source = 'A'
@@ -1075,6 +1474,11 @@ function Get-LiveVisualizationArguments {
 }
 
 # Build the live player's window arguments for the selected display mode.
+
+<#
+.SYNOPSIS
+Returns live window arguments for the v366 recording compatibility workflow.
+#>
 function Get-LiveWindowArguments {
     param([bool]$WithVideo)
     $items = @(Get-PlaybackWindowArguments -WithVideo $WithVideo)
@@ -1101,7 +1505,7 @@ Center-ConsoleWindow
 $recordingInstance=Enter-RecordingInstance $PSScriptRoot
 if (-not $recordingInstance.Acquired) {
     if($recordingInstance.Notified){return}
-    throw 'Existe uma versão anterior da janela de gravação em execução nesta instalação. Feche essa janela (incluindo se estiver minimizada) e volte a abrir Gravar_Sessoes.bat.'
+    throw (Get-LocalizedUiText 'Existe uma versão anterior da janela de gravação em execução nesta instalação. Feche essa janela (incluindo se estiver minimizada) e volte a abrir Gravar_Sessoes.bat.')
 }
 $basePath = $PSScriptRoot
 . (Join-Path $basePath 'Playback_Blocks.ps1') -RecordingPath $basePath -ApenasFuncoes -SemGraficos:$SemGraficos
@@ -1177,12 +1581,12 @@ if (-not $SemGraficos) {
 
 Write-Host ""
 Write-SectionTitle 'Recording mode:'
-Write-Host "1 - Camera + Audio device"
-Write-Host "2 - Audio device only"
+Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText '1 - Camera + Audio device')
+Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText '2 - Audio device only')
 Write-Host ""
 
 $script:selection = [string]($script:RecordingUi.Mode.SelectedIndex+1)
-if ($null -eq $script:selection) { throw [OperationCanceledException]::new('Recording cancelled.') }
+if ($null -eq $script:selection) { throw [OperationCanceledException]::new((Get-LocalizedUiText 'Recording cancelled.')) }
 
 if ($script:selection -eq "1") {
     $script:mode = "VIDEO_AUDIO"
@@ -1201,7 +1605,7 @@ $script:camera = $null
 if ($script:mode -ne 'AUDIO') {
     $script:selectedCameras=@(Get-RecordingCameras (Read-RecordingConfig $script:configPath) -Selected)
     $script:camera=@(Get-RecordingCameraUrls $script:configPath)
-    if(-not $script:camera.Count){throw 'Selecione pelo menos uma câmara na Configuração.'}
+    if(-not $script:camera.Count){throw (Get-LocalizedUiText 'Selecione pelo menos uma câmara na Configuração.')}
     Assert-CachedRecordingSegmentationSupport $script:ffmpegPath
     if (-not (Test-RecordingCameraSet $script:ffmpegPath $script:camera)) {
         Show-RecordingCameraUnavailable (Get-QualityText 'One or more selected cameras are unavailable. Check the camera settings.' 'Uma ou mais câmaras selecionadas estão indisponíveis. Verifique a configuração das câmaras.')
@@ -1299,30 +1703,30 @@ $script:previewProcess = $null
 $script:recordingHostFile = Join-Path $script:basePath 'recording_host.pid'
 $script:recordingWindow = [IntPtr]::Zero
 try { $script:recordingWindow = $script:RecordingUi.Form.Handle }
-catch { Write-Warning 'Não foi possível identificar a janela do batch para devolver o foco.' }
+catch { Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Não foi possível identificar a janela do batch para devolver o foco.') }
 
 
     # Start recording
     # ------------------------------------------------------------------
 
     Write-Host ""
-    Write-Host "Starting recording..."
-    Write-Host "Output folder: $script:outputPath"
-    Write-Host "Block duration: $script:segmentMinutes minutes"
-    Write-Host "Recording audio volume: $script:audioVolumePercent percent"
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Starting recording...')
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Output folder: {0}' -Values @(($script:outputPath)))
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Block duration: {0} minutes' -Values @(($script:segmentMinutes)))
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Recording audio volume: {0} percent' -Values @(($script:audioVolumePercent)))
     Write-Host ""
 
     if ($script:mode -ne "AUDIO") {
 
         Write-Host $(if($script:mode -eq 'VIDEO'){Get-QualityText 'Mode: Camera only' 'Modo: Apenas câmara'}else{Get-QualityText 'Mode: Camera + external audio' 'Modo: Câmara + áudio externo'})
-        Write-Host "Video: camera HEVC/H.265"
-        Write-Host "MP4 audio: camera audio converted to AAC"
-        if($script:mode -ne 'VIDEO'){Write-Host "WAV audio: $($script:selectedDevice.Name)"}
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Video: camera HEVC/H.265')
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'MP4 audio: camera audio converted to AAC')
+        if($script:mode -ne 'VIDEO'){Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'WAV audio: {0}' -Values @(($script:selectedDevice.Name)))}
     }
     else {
 
         Write-Host (Get-QualityText 'Mode: External audio only' 'Modo: Apenas áudio externo')
-        Write-Host "WAV audio: $($script:selectedDevice.Name)"
+        Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'WAV audio: {0}' -Values @(($script:selectedDevice.Name)))
     }
 
     Write-Host ""
@@ -1352,7 +1756,7 @@ catch { Write-Warning 'Não foi possível identificar a janela do batch para dev
             catch {
                 Stop-RecordingPreview $script:previewProcess
                 $script:previewProcess = $null
-                Write-Warning 'Could not protect the recording window from Escape.'
+                Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Could not protect the recording window from Escape.')
             }
         }
     }
@@ -1364,7 +1768,7 @@ catch { Write-Warning 'Não foi possível identificar a janela do batch para dev
 
     Write-Host "FFmpeg PID: $($script:process.Id)"
     Write-Host ""
-    Write-Host "Use Parar_gravacao.bat to stop recording safely."
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Use Parar_gravacao.bat to stop recording safely.')
     Write-Host ""
 
 
@@ -1416,13 +1820,13 @@ $script:RecordingTickAction = {
             $issue=Get-RecordingViewFailure -Capturing
             if($issue.Kind -eq 'Audio'){throw $issue.Message}
             if($issue.Kind -eq 'Camera'){Show-RecordingCameraUnavailable $issue.Message}
-            Write-Warning 'Visualization ended. Recording continues; use Parar_gravacao.bat to stop it.'
+            Microsoft.PowerShell.Utility\Write-Warning (Get-LocalizedUiText 'Visualization ended. Recording continues; use Parar_gravacao.bat to stop it.')
         }
 
         if (Test-Path $script:stopFile) {
 
             Write-Host ""
-            Write-Host "Stop requested. Sending 'q' to FFmpeg..."
+            Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Stop requested. Sending ''q'' to FFmpeg...')
 
             Remove-Item `
                 $script:stopFile `
@@ -1434,7 +1838,7 @@ $script:RecordingTickAction = {
                 $script:process.StandardInput.Flush()
             }
             catch {
-                Write-Host "Could not send 'q' to FFmpeg."
+                Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Could not send ''q'' to FFmpeg.')
             }
 
             $script:RecordingLoopDone=$true
@@ -1452,9 +1856,9 @@ $script:RecordingFinishAction = {
     if ($null -ne $script:captureLogMonitor) {
         if ($script:captureLogMonitor.Complete(3000)) {
             try { Add-Content -LiteralPath $script:ffmpegLogPath -Encoding UTF8 -Value (([DateTimeOffset]::Now.ToString('o'))+' [PROCESS_EXIT] code='+$script:process.ExitCode) }
-            catch { Write-Warning ('Não foi possível completar o log: '+$_.Exception.Message) }
+            catch { Microsoft.PowerShell.Utility\Write-Warning ((Get-LocalizedUiText 'Não foi possível completar o log: ')+$_.Exception.Message) }
         }
-        if ($script:captureLogMonitor.Failure) { Write-Warning ('Falha na escrita do log: '+$script:captureLogMonitor.Failure) }
+        if ($script:captureLogMonitor.Failure) { Microsoft.PowerShell.Utility\Write-Warning ((Get-LocalizedUiText 'Falha na escrita do log: ')+$script:captureLogMonitor.Failure) }
     }
     if ($null -ne $script:escapeGuard) { $script:escapeGuard.Dispose(); $script:escapeGuard = $null }
     Stop-PlaybackProcess $script:liveRenderer
@@ -1471,7 +1875,7 @@ $script:RecordingFinishAction = {
         if ($script:UiLanguage -eq 'pt') {
             throw "A gravação terminou com erro (código $($script:process.ExitCode)). Consulte: $script:ffmpegLogPath"
         }
-        throw "Recording failed (exit code $($script:process.ExitCode)). See: $script:ffmpegLogPath"
+        throw (Get-LocalizedUiText 'Recording failed (exit code {0}). See: {1}' -Values @(($script:process.ExitCode),($script:ffmpegLogPath)))
     }
 
 
@@ -1484,7 +1888,7 @@ $script:RecordingFinishAction = {
     $script:durationLimit=Get-RecordingPlanSeconds $script:durationPlan
     if($null -ne $script:durationLimit){Complete-RecordingDurationLimit $script:outputPath $script:durationLimit $script:cameraCount $script:ffmpegPath}
     try { Write-RecordingSegmentDiagnostic $script:outputPath ([double]($script:segmentMinutes*60)) ($script:mode -ne 'AUDIO') -CameraOnly:($script:mode -eq 'VIDEO') }
-    catch { Write-Warning ('Não foi possível guardar o diagnóstico de segmentos: '+$_.Exception.Message) }
+    catch { Microsoft.PowerShell.Utility\Write-Warning ((Get-LocalizedUiText 'Não foi possível guardar o diagnóstico de segmentos: ')+$_.Exception.Message) }
     Update-RecordingMediaClock
     $script:endTime=$script:metadata.StartTime
     $script:mediaDuration=Get-RecordedSessionSeconds $script:outputPath
@@ -1496,12 +1900,12 @@ $script:RecordingFinishAction = {
 
     Write-Host ""
     Clear-Host
-    Write-Host "Recording finished."
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Recording finished.')
     Write-Host ""
 
-    Write-Host "Start    : $($script:metadata.StartTime.ToString('yyyy-MM-dd HH:mm:ss.fff'))"
-    Write-Host "End      : $($script:metadata.EndTime.ToString('yyyy-MM-dd HH:mm:ss.fff'))"
-    Write-Host "Duration : $($script:metadata.Duration)"
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Start    : {0}' -Values @(($script:metadata.StartTime.ToString('yyyy-MM-dd HH:mm:ss.fff'))))
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'End      : {0}' -Values @(($script:metadata.EndTime.ToString('yyyy-MM-dd HH:mm:ss.fff'))))
+    Microsoft.PowerShell.Utility\Write-Host (Get-LocalizedUiText 'Duration : {0}' -Values @(($script:metadata.Duration)))
 
     Write-Host ""
 
@@ -1632,7 +2036,7 @@ $script:RecordingControllerTimer.Start()
 
 catch {
     Add-Type -AssemblyName System.Windows.Forms
-    [void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Machining Monitor','OK','Error')
+    [void][Windows.Forms.MessageBox]::Show((Get-LocalizedUiMessage $_.Exception.Message),'Machining Monitor','OK','Error')
 }
 finally {
     Stop-ActiveRecordingView

@@ -1,6 +1,11 @@
 ﻿. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 # A nearly transparent child window receives panel double-clicks above external
 # media windows without forwarding playback shortcuts to those windows.
+
+<#
+.SYNOPSIS
+Initializes visualization input layer for the v366 recording compatibility workflow.
+#>
 function Initialize-VisualizationInputLayer {
     if('MachiningMonitor.VisualizationInput' -as [type]){return}
     Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
@@ -9,16 +14,33 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the visualization input used by the machining monitor workflow.</summary>
  public sealed class VisualizationInput : Control {
+
+  /// <summary>Sets layered window attributes for this workflow.</summary>
   [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h,uint color,byte alpha,uint flags);
+
+  /// <summary>Initializes the visualization input instance.</summary>
   public VisualizationInput() {SetStyle(ControlStyles.StandardClick|ControlStyles.StandardDoubleClick|ControlStyles.UserPaint,true);TabStop=false;}
+
+  /// <summary>Gets the create params.</summary>
   protected override CreateParams CreateParams {get {var p=base.CreateParams;p.ExStyle|=0x80000;return p;}}
+
+  /// <summary>Performs on handle created for this workflow.</summary>
   protected override void OnHandleCreated(EventArgs e) {base.OnHandleCreated(e);SetLayeredWindowAttributes(Handle,0,1,2);}
+
+  /// <summary>Performs on paint for this workflow.</summary>
   protected override void OnPaint(PaintEventArgs e) {e.Graphics.Clear(Color.Black);}
  }
 }
 '@
 }
+
+<#
+.SYNOPSIS
+Validates visualization interaction active for the v366 recording compatibility workflow.
+#>
 function Test-VisualizationInteractionActive {
     param($Viewport)
     if(-not $Viewport){return $false}
@@ -26,6 +48,11 @@ function Test-VisualizationInteractionActive {
     return $Viewport.Tag.Dragging -or ($form -and $form.PSObject.Properties['InteractiveResize'] -and $form.InteractiveResize) -or
         (([Windows.Forms.Control]::MouseButtons -band [Windows.Forms.MouseButtons]::Left) -ne 0)
 }
+
+<#
+.SYNOPSIS
+Suspends visualization resize notice for the v366 recording compatibility workflow.
+#>
 function Suspend-VisualizationResizeNotice {
     param($Viewport)
     if(-not $Viewport){return}
@@ -34,6 +61,11 @@ function Suspend-VisualizationResizeNotice {
     elseif($script:RecordingUi -and $script:RecordingUi.Viewport -eq $Viewport){$script:RecordingUi.ResizeNoticeActive=$false;$script:RecordingUi.ResizeStatus.Visible=$false}
     if($form -and $form.PSObject.Methods['RevealResizeContent']){$form.RevealResizeContent()}
 }
+
+<#
+.SYNOPSIS
+Handles visualization resize notice for the v366 recording compatibility workflow.
+#>
 function Defer-VisualizationResizeNotice {
     param($Viewport)
     if(Test-VisualizationInteractionActive $Viewport){
@@ -44,6 +76,11 @@ function Defer-VisualizationResizeNotice {
     if($Viewport){$Viewport.Tag.NoticePending=$false}
     return $false
 }
+
+<#
+.SYNOPSIS
+Initializes visualization interaction for the v366 recording compatibility workflow.
+#>
 function Initialize-VisualizationInteraction {
     param($Viewport)
     Initialize-VisualizationInputLayer
@@ -104,6 +141,11 @@ function Initialize-VisualizationInteraction {
     $timer.Start()
     $Viewport.Add_Disposed({$this.Tag.InteractionTimer.Stop();$this.Tag.InteractionTimer.Dispose()})
 }
+
+<#
+.SYNOPSIS
+Handles visualization panel for the v366 recording compatibility workflow.
+#>
 function Expand-VisualizationPanel {
     param($Viewport,[int]$ContentY,[int]$ContentX=0)
     $c=$Viewport.Tag;$top=0;$selected=$null
@@ -126,6 +168,11 @@ function Expand-VisualizationPanel {
     Update-VisualizationGrips $Viewport
     Save-VisualizationResizeReference $Viewport
 }
+
+<#
+.SYNOPSIS
+Sets visualization camera count for the v366 recording compatibility workflow.
+#>
 function Set-VisualizationCameraCount {
     param($Viewport,[int]$Count)
     $c=$Viewport.Tag;$previous=$c.CameraCount
@@ -138,6 +185,11 @@ function Set-VisualizationCameraCount {
     }
     if($previous -ne $c.CameraCount){Update-VisualizationViewport $Viewport;Save-VisualizationResizeReference $Viewport}
 }
+
+<#
+.SYNOPSIS
+Switches visualization camera layout for the v366 recording compatibility workflow.
+#>
 function Switch-VisualizationCameraLayout {
     param($Viewport,[int]$ContentX=0,[int]$ContentY=0)
     $c=$Viewport.Tag
@@ -160,12 +212,22 @@ function Switch-VisualizationCameraLayout {
     Save-VisualizationResizeReference $Viewport
 }
 
+
+<#
+.SYNOPSIS
+Returns visualization zoom preferences for the v366 recording compatibility workflow.
+#>
 function Get-VisualizationZoomPreferences {
     param($Viewport)
     $c=$Viewport.Tag
     if($c.State -and $c.State.Context.Visualization){return $c.State.Context.Visualization}
     return $c.RecordingVisualization
 }
+
+<#
+.SYNOPSIS
+Returns visualization pan target for the v366 recording compatibility workflow.
+#>
 function Get-VisualizationPanTarget {
     param($Viewport,[double]$X,[double]$Y)
     $c=$Viewport.Tag;$p=Get-VisualizationZoomPreferences $Viewport
@@ -177,6 +239,11 @@ function Get-VisualizationPanTarget {
     $z=$p.VideoZoom[$index]
     if($z -and $z.Scale -gt 1.000001){return @{Index=$index;Width=$w;Height=$h;Zoom=$z;Preferences=$p}}
 }
+
+<#
+.SYNOPSIS
+Starts visualization video pan for the v366 recording compatibility workflow.
+#>
 function Start-VisualizationVideoPan {
     param($Viewport,[double]$X,[double]$Y)
     Stop-VisualizationVideoPan $Viewport
@@ -186,6 +253,11 @@ function Start-VisualizationVideoPan {
     $c.VideoPan=@{Index=$target.Index;Width=$target.Width;Height=$target.Height;StartX=$X;StartY=$Y;Left=[double]$z.X;Top=[double]$z.Y;Scale=[double]$z.Scale;Preferences=$target.Preferences;Count=$c.CameraCount;Layout=$c.CameraLayout;SurfaceWidth=$c.Surface.Width;VideoHeight=$c.Heights.Video}
     $c.InputTip.Hide($c.InputLayer);$c.InputLayer.Cursor=[Windows.Forms.Cursors]::SizeAll;$c.InputLayer.Capture=$true
 }
+
+<#
+.SYNOPSIS
+Moves visualization video pan for the v366 recording compatibility workflow.
+#>
 function Move-VisualizationVideoPan {
     param($Viewport,[double]$X,[double]$Y)
     $c=$Viewport.Tag;$d=$c.VideoPan
@@ -200,12 +272,22 @@ function Move-VisualizationVideoPan {
     $p.VideoZoom[$d.Index]=@{Scale=$d.Scale;X=$left;Y=$top}
     Update-VisualizationVideoZoom $Viewport
 }
+
+<#
+.SYNOPSIS
+Stops visualization video pan for the v366 recording compatibility workflow.
+#>
 function Stop-VisualizationVideoPan {
     param($Viewport)
     $c=$Viewport.Tag
     $c.VideoPan=$null
     if($c.InputLayer){$c.InputLayer.Capture=$false;$c.InputLayer.Cursor=[Windows.Forms.Cursors]::Default}
 }
+
+<#
+.SYNOPSIS
+Sets visualization pointer zoom for the v366 recording compatibility workflow.
+#>
 function Set-VisualizationPointerZoom {
     param($Viewport,[double]$X,[double]$Y,[int]$Delta)
     $c=$Viewport.Tag;$state=$c.State
@@ -228,6 +310,11 @@ function Set-VisualizationPointerZoom {
 }
 # The producer and its audio/plot clock keep running. Only the decoded camera
 # rectangle is cropped and enlarged in mpv; the remaining pixels pass through.
+
+<#
+.SYNOPSIS
+Returns visualization video zoom graph for the v366 recording compatibility workflow.
+#>
 function Get-VisualizationVideoZoomGraph {
     param($Viewport)
     $c=$Viewport.Tag;$p=Get-VisualizationZoomPreferences $Viewport
@@ -255,6 +342,11 @@ function Get-VisualizationVideoZoomGraph {
     return $graph+"[${previous}]null[out]"
 }
 # Sample the displayed texture directly: works on the retained paused frame too.
+
+<#
+.SYNOPSIS
+Returns visualization zoom shader for the v366 recording compatibility workflow.
+#>
 function Get-VisualizationZoomShader {
     param($Viewport)
     $c=$Viewport.Tag;$p=Get-VisualizationZoomPreferences $Viewport
@@ -279,6 +371,11 @@ function Get-VisualizationZoomShader {
     }}
     return $code+"return HOOKED_tex(HOOKED_pos); }`n"
 }
+
+<#
+.SYNOPSIS
+Updates visualization video zoom for the v366 recording compatibility workflow.
+#>
 function Update-VisualizationVideoZoom {
     param($Viewport)
     $c=$Viewport.Tag;$s=$c.State

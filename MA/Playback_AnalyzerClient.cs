@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -9,24 +9,100 @@ using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 namespace MachiningMonitor {
+
+ /// <summary>Maintains the legacy v366 ordered HTTPS queue between PowerShell playback and the Service.</summary>
  public sealed class PlaybackAnalyzerClient : IDisposable {
-  sealed class Packet { public string Path,Body; public Guid Session;public bool Stop;public long Revision;public DateTime Created=DateTime.UtcNow; }
-  readonly string endpoint,key,pin,preparePath,group="ma-analysis-"+Guid.NewGuid().ToString("N");readonly object gate=new object();
-  readonly LinkedList<Packet> pending=new LinkedList<Packet>();readonly HashSet<Guid> stopped=new HashSet<Guid>(),stopAcks=new HashSet<Guid>(),started=new HashSet<Guid>();
-  readonly AutoResetEvent wake=new AutoResetEvent(false);readonly Thread worker;
-  bool stopping;long revision,acknowledged;volatile string failure;volatile bool ready,resync,prepareReady;
-  HttpWebRequest active;Guid activeSession;long roundTrip;
+
+  /// <summary>Stores an immutable legacy analysis request and its queue metadata.</summary>
+  sealed class Packet { 
+
+  /// <summary>Stores the path and body used by this component.</summary>
+  public string Path,Body; 
+
+  /// <summary>Stores the session used by this component.</summary>
+  public Guid Session;
+
+  /// <summary>Stores the stop used by this component.</summary>
+  public bool Stop;
+
+  /// <summary>Stores the revision used by this component.</summary>
+  public long Revision;
+
+  /// <summary>Stores the created used by this component.</summary>
+  public DateTime Created=DateTime.UtcNow; }
+
+  /// <summary>Stores the endpoint and key and pin and prepare path and group used by this component.</summary>
+  readonly string endpoint,key,pin,preparePath,group="ma-analysis-"+Guid.NewGuid().ToString("N");
+
+  /// <summary>Stores the gate used by this component.</summary>
+  readonly object gate=new object();
+
+  /// <summary>Stores the pending used by this component.</summary>
+  readonly LinkedList<Packet> pending=new LinkedList<Packet>();
+
+  /// <summary>Stores the stopped and stop acks and completing and started used by this component.</summary>
+  readonly HashSet<Guid> stopped=new HashSet<Guid>(),stopAcks=new HashSet<Guid>(),completing=new HashSet<Guid>(),started=new HashSet<Guid>();
+
+  /// <summary>Stores the wake used by this component.</summary>
+  readonly AutoResetEvent wake=new AutoResetEvent(false);
+
+  /// <summary>Stores the worker used by this component.</summary>
+  readonly Thread worker;
+
+  /// <summary>Stores the stopping used by this component.</summary>
+  bool stopping;
+
+  /// <summary>Stores the revision and acknowledged used by this component.</summary>
+  long revision,acknowledged;
+
+  /// <summary>Stores the failure used by this component.</summary>
+  volatile string failure;
+
+  /// <summary>Stores the ready and resync and prepare ready and playback events confirmed used by this component.</summary>
+  volatile bool ready,resync,prepareReady,playbackEventsConfirmed;
+
+  /// <summary>Stores the active used by this component.</summary>
+  HttpWebRequest active;
+
+  /// <summary>Stores the active session used by this component.</summary>
+  Guid activeSession;
+
+  /// <summary>Stores the round trip used by this component.</summary>
+  long roundTrip;
+
+  /// <summary>Gets the failure.</summary>
   public string Failure {get{return failure;}}
+
+  /// <summary>Gets the ready.</summary>
   public bool Ready {get{return ready;}}
+
+  /// <summary>Gets the prepare ready.</summary>
   public bool PrepareReady {get{return prepareReady;}}
+
+  /// <summary>Reports advertised event support without rejecting compatible older Service responses.</summary>
+  public bool PlaybackEventsConfirmed {get{return playbackEventsConfirmed;}}
+
+  /// <summary>Gets the needs resync.</summary>
   public bool NeedsResync {get{return resync;}}
+
+  /// <summary>Gets the last round trip milliseconds.</summary>
   public long LastRoundTripMilliseconds {get{return Interlocked.Read(ref roundTrip);}}
-  public int PendingCount {get{lock(gate)return pending.Count;}}
+
+  /// <summary>Gets the pending count.</summary>
+  public int PendingCount {get{lock(gate)return pending.Count+(activeSession!=Guid.Empty?1:0);}}
+
+  /// <summary>Gets the has acknowledgement.</summary>
   public bool HasAcknowledgement {get{lock(gate)return revision>0&&acknowledged>=revision;}}
+
+  /// <summary>Reports whether the requested legacy playback session has been admitted.</summary>
   public bool HasStarted(Guid session){lock(gate)return started.Contains(session);}
+
+  /// <summary>Reports whether an explicit legacy playback stop has been queued or completed.</summary>
   public bool HasStopped(Guid session){lock(gate)return stopAcks.Contains(session);}
   // Force a fresh service capability check when playback resumes after the
   // user changes the service configuration while the recording is open.
+
+  /// <summary>Requests a fresh Service readiness check without starting a playback session.</summary>
   public void RefreshPreparation(){
    HttpWebRequest abort;
    lock(gate){prepareReady=false;failure=null;abort=active;}
@@ -36,12 +112,23 @@ namespace MachiningMonitor {
    if(abort!=null)abort.Abort();
    wake.Set();
   }
+
+  /// <summary>Clears the pending legacy playback resynchronization flag.</summary>
   public void ClearResync(){resync=false;}
+
+  /// <summary>Describes why an alignment result was confirmed or requires review.</summary>
   static string Explain(Exception error){
    var web=error as WebException;var response=web==null?null:web.Response as HttpWebResponse;
-   if(response!=null){var code=(int)response.StatusCode;response.Dispose();
+   if(response!=null){var code=(int)response.StatusCode;string detail=null;
+    try{
+     if(code==400||code==409)using(var reader=new StreamReader(response.GetResponseStream())){
+      var body=reader.ReadToEnd();
+      detail=PlaybackFailureTitle(body);
+     }
+    }catch{}finally{response.Dispose();}
+    if((code==400||code==409)&&detail!=null)return "Pedido de análise recusado pelo serviço (HTTP "+code+"): "+detail;
     if(code==401)return "Chave de acesso ao serviço inválida (HTTP 401).";
-    if(code==403)return "A chave não tem acesso a esta máquina (HTTP 403).";
+    if(code==403)return "A chave não tem acesso a esta máquina (HTTP 403). Configure a chave global de acesso ao serviço no gestor.";
     if(code==404)return "Atualize o serviço MachiningMonitor para v97 (HTTP 404).";
     if(code==409)return "A análise ao reproduzir gravações está desativada no serviço (HTTP 409).";
     if(code==503)return "Sem ligação ao Analyzer (HTTP 503).";
@@ -49,17 +136,42 @@ namespace MachiningMonitor {
    }
    return "Falha na ligação HTTPS/TLS ao serviço ou ao Analyzer.";
   }
-  public PlaybackAnalyzerClient(string server,string apiKey,string certificateSha256,Guid machine){
+
+  /// <summary>Extracts a bounded known validation title without displaying arbitrary server response data.</summary>
+  static string PlaybackFailureTitle(string body){
+   var match=System.Text.RegularExpressions.Regex.Match(body,"\\\"title\\\"\\s*:\\s*\\\"(?<title>[^\\\"\\\\\\r\\n]{1,300})\\\"");
+   if(!match.Success)return null;
+   var title=match.Groups["title"].Value;
+   foreach(char character in title)if(Char.IsControl(character))return null;
+   return title;
+  }
+
+  /// <summary>Maintains the legacy v366 ordered HTTPS queue between PowerShell playback and the Service.</summary>
+  public PlaybackAnalyzerClient(string server,string apiKey,string certificateSha256,Guid machine,int aiMode=0){
    var uri=new Uri(server);if(uri.Scheme!="https"||!String.IsNullOrEmpty(uri.UserInfo)||machine==Guid.Empty)throw new ArgumentException("Configure HTTPS e MachineId do serviço.");
-   endpoint=server.TrimEnd('/');key=apiKey;pin=certificateSha256;preparePath="/api/analysis/playback/"+machine+"/prepare";
+   endpoint=server.TrimEnd('/');key=apiKey;pin=certificateSha256;preparePath="/api/analysis/playback/"+machine+"/prepare?aiMode="+aiMode;
    worker=new Thread(Run);worker.IsBackground=true;worker.Start();
   }
-  public void SendPacket(Guid session,string body){
-   lock(gate){if(stopping)throw new ObjectDisposedException("PlaybackAnalyzerClient");if(stopped.Contains(session))return;
-    if(pending.Count>=6){resync=true;failure="A análise não acompanha a reprodução. É necessário pausar e retomar.";return;}
+
+  /// <summary>Sends an admitted legacy analysis packet while preserving its request identity.</summary>
+  public bool SendPacket(Guid session,string body){
+   lock(gate){if(stopping)throw new ObjectDisposedException("PlaybackAnalyzerClient");if(stopped.Contains(session)||completing.Contains(session))return false;
+    // One outstanding packet bounds memory without dropping events or stopping audio.
+    if(pending.Count>0||activeSession!=Guid.Empty)return false;
     pending.AddLast(new Packet{Path="/api/analysis/playback",Body=body,Session=session,Revision=++revision});}
+   wake.Set();return true;
+  }
+
+  /// <summary>Drains admitted data, sends the end-position snapshot and only then stops playback.</summary>
+  public void CompleteAnalysis(Guid machine,Guid session,string finalBody){
+   lock(gate){if(stopped.Contains(session)||!completing.Add(session))return;
+    pending.AddLast(new Packet{Path="/api/analysis/playback",Body=finalBody,Session=session,Revision=++revision});
+    pending.AddLast(new Packet{Path="/api/analysis/playback/"+machine+"/"+session+"/stop",Body="{}",Session=session,Stop=true,Revision=++revision});
+   }
    wake.Set();
   }
+
+  /// <summary>Queues an explicit stop and removes pending commands for the legacy analysis session.</summary>
   public void StopAnalysis(Guid machine,Guid session){
    HttpWebRequest abort=null;
    lock(gate){if(stopped.Contains(session))return;stopped.Add(session);started.Remove(session);
@@ -69,6 +181,8 @@ namespace MachiningMonitor {
    }
    if(abort!=null)abort.Abort();wake.Set();
   }
+
+  /// <summary>Sends one authenticated legacy HTTPS command and drains its response.</summary>
   void Request(string path,string body,Guid session){
    var request=(HttpWebRequest)WebRequest.Create(endpoint+path);request.Method="POST";request.ContentType="application/json";request.Headers["X-Api-Key"]=key;
    request.Timeout=4500;request.ReadWriteTimeout=4500;request.AllowAutoRedirect=false;request.KeepAlive=true;request.ConnectionGroupName=group;
@@ -81,11 +195,18 @@ namespace MachiningMonitor {
     using(var response=(HttpWebResponse)request.GetResponse())using(var input=response.GetResponseStream()){
      if(response.StatusCode!=HttpStatusCode.OK)throw new IOException("O serviço não confirmou o comando.");
      // Drain the response so HTTP/TLS connections can be reused by subsequent requests.
-     var buffer=new byte[4096];while(input.Read(buffer,0,buffer.Length)>0){}
+     if(path==preparePath){
+      using(var reader=new StreamReader(input)){
+       var bodyText=System.Text.RegularExpressions.Regex.Replace(reader.ReadToEnd(),@"\s+","");
+       playbackEventsConfirmed=bodyText.Contains("\"playbackDeviceEvents\":true");
+      }
+     }else{var buffer=new byte[4096];while(input.Read(buffer,0,buffer.Length)>0){}}
     }
     Interlocked.Exchange(ref roundTrip,watch.ElapsedMilliseconds);
    }finally{lock(gate){if(active==request){active=null;activeSession=Guid.Empty;}}}
   }
+
+  /// <summary>Executes the requested operation and returns its captured result after checking process completion.</summary>
   void Run(){
    var prepared=DateTime.MinValue;
    try{while(true){
@@ -99,25 +220,62 @@ namespace MachiningMonitor {
      else wake.WaitOne(100);continue;
     }
     lock(gate){if(!packet.Stop&&stopped.Contains(packet.Session))continue;}
-    if(!packet.Stop&&(DateTime.UtcNow-packet.Created).TotalMilliseconds>1000){resync=true;failure="Dados de análise atrasados. Pause e retome para sincronizar.";continue;}
+    // Delayed packets remain valid and ordered; their timeline is explicit.
     try{
      Request(packet.Path,packet.Body,packet.Session);ready=true;failure=null;
-     lock(gate){acknowledged=Math.Max(acknowledged,packet.Revision);if(packet.Stop)stopAcks.Add(packet.Session);else started.Add(packet.Session);}
+     lock(gate){acknowledged=Math.Max(acknowledged,packet.Revision);if(packet.Stop){stopAcks.Add(packet.Session);stopped.Add(packet.Session);started.Remove(packet.Session);}else started.Add(packet.Session);}
     }catch(Exception error){
      bool canceled;lock(gate){canceled=!packet.Stop&&stopped.Contains(packet.Session);if(stopping)break;}
      if(canceled)continue;
      ready=false;prepareReady=false;failure=Explain(error);
      // A failed stop must not monopolize the queue. The service has a session
      // lease, while the next prepare must be allowed to detect recovery.
-     if(!packet.Stop)resync=true;
+     // Retry the same identity/sequence after a lost ACK; the service is idempotent.
+     lock(gate){if(!packet.Stop&&!stopped.Contains(packet.Session)&&!stopping)pending.AddFirst(packet);}
      wake.WaitOne(100);
     }
    }}finally{try{ServicePointManager.FindServicePoint(new Uri(endpoint)).CloseConnectionGroup(group);}catch{}}
   }
+
+  /// <summary>Validates the Service certificate name, lifetime, and optional configured SHA-256 pin.</summary>
   bool ValidateCertificate(object sender,X509Certificate certificate,X509Chain chain,SslPolicyErrors errors){
    if(certificate==null||(errors&SslPolicyErrors.RemoteCertificateNameMismatch)!=0)return false;
    using(var cert=new X509Certificate2(certificate))using(var sha=SHA256.Create())return cert.NotBefore.ToUniversalTime()<=DateTime.UtcNow&&cert.NotAfter.ToUniversalTime()>DateTime.UtcNow&&String.Equals(BitConverter.ToString(sha.ComputeHash(cert.RawData)).Replace("-",""),pin,StringComparison.OrdinalIgnoreCase);
   }
-  public void Dispose(){lock(gate)stopping=true;wake.Set();if(!worker.Join(1000)){HttpWebRequest abort;lock(gate)abort=active;if(abort!=null)abort.Abort();worker.Join(1000);}if(!worker.IsAlive)wake.Dispose();}
+
+  /// <summary>Reads the current authorized machine directory without starting analysis.</summary>
+  public static System.Threading.Tasks.Task<string> ReadMachinesAsync(string server,string apiKey,string certificateSha256){
+   var task=System.Threading.Tasks.Task.Factory.StartNew(()=>ReadMachines(server,apiKey,certificateSha256));
+   task.ContinueWith(t=>{GC.KeepAlive(t.Exception);},System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
+   return task;
+  }
+
+  /// <summary>Reads the directory on a worker; never call synchronously from playback startup.</summary>
+  public static string ReadMachines(string server,string apiKey,string certificateSha256){
+   var request=(HttpWebRequest)WebRequest.Create(server.TrimEnd('/')+"/api/recording/machines");
+   if(request.RequestUri.Scheme!="https")throw new ArgumentException("HTTPS is required.");
+   request.Headers["X-Api-Key"]=apiKey;request.AllowAutoRedirect=false;request.Timeout=4500;request.ReadWriteTimeout=4500;request.KeepAlive=false;request.ConnectionGroupName="ma-directory-"+Guid.NewGuid().ToString("N");
+   if(!String.IsNullOrEmpty(certificateSha256))request.ServerCertificateValidationCallback=(sender,certificate,chain,errors)=>{
+    if(certificate==null||(errors&SslPolicyErrors.RemoteCertificateNameMismatch)!=0)return false;
+    using(var cert=new X509Certificate2(certificate))using(var sha=SHA256.Create())return cert.NotBefore.ToUniversalTime()<=DateTime.UtcNow&&cert.NotAfter.ToUniversalTime()>DateTime.UtcNow&&String.Equals(BitConverter.ToString(sha.ComputeHash(cert.RawData)).Replace("-",""),certificateSha256,StringComparison.OrdinalIgnoreCase);
+   };
+   using(var response=request.GetResponse())using(var reader=new StreamReader(response.GetResponseStream()))return reader.ReadToEnd();
+  }
+
+  /// <summary>Reads or acknowledges recording feedback off the playback UI thread.</summary>
+  public System.Threading.Tasks.Task<string> QualityAsync(Guid machine,Guid session,string operation,string body){
+   if(operation!=""&&operation!="ack"&&operation!="close")throw new ArgumentException("Invalid quality operation.");
+   var task=System.Threading.Tasks.Task.Factory.StartNew(()=>{
+    var request=(HttpWebRequest)WebRequest.Create(endpoint+"/api/analysis/playback/"+machine+"/"+session+"/quality"+(operation==""?"":"/"+operation));
+    request.Method=operation==""?"GET":"POST";request.Headers["X-Api-Key"]=key;request.AllowAutoRedirect=false;request.Timeout=4500;request.ReadWriteTimeout=4500;request.KeepAlive=false;
+    if(!String.IsNullOrEmpty(pin))request.ServerCertificateValidationCallback=ValidateCertificate;
+    if(operation!=""){request.ContentType="application/json";var bytes=Encoding.UTF8.GetBytes(body??"{}");request.ContentLength=bytes.Length;using(var output=request.GetRequestStream())output.Write(bytes,0,bytes.Length);}
+    using(var response=request.GetResponse())using(var reader=new StreamReader(response.GetResponseStream()))return reader.ReadToEnd();
+   });
+   task.ContinueWith(t=>{GC.KeepAlive(t.Exception);},System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);return task;
+  }
+
+  /// <summary>Releases the resources owned by this instance.</summary>
+  public void Dispose(){lock(gate)stopping=true;wake.Set();if(!worker.Join(completing.Count>0?5000:1000)){HttpWebRequest abort;lock(gate)abort=active;if(abort!=null)abort.Abort();worker.Join(1000);}if(!worker.IsAlive)wake.Dispose();}
  }
 }

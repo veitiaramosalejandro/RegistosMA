@@ -1,10 +1,16 @@
 ﻿. (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
+
+<#
+.SYNOPSIS
+Returns context field help for the v366 recording compatibility workflow.
+#>
 function Get-ContextFieldHelp {
     param([string]$Name)
     $texts=@{
         Machine=@('Machine identifier.','Identificação da máquina.')
         Operator=@('Name or identifier of the operator.','Nome ou identificação do operador.')
-        Work=@('Name or identifier of the machining program.','Nome ou identificação do programa de maquinagem.')
+        Work=@('Work order or job associated with this context.','Ordem de trabalho ou trabalho associado a este contexto.')
+        ProgramName=@('Name or identifier of the machining program.','Nome ou identificação do programa de maquinagem.')
         Part=@('Name or reference of the part being machined.','Nome ou referência da peça em maquinagem.')
         PartMaterial=@('Material of the workpiece.','Material da peça a maquinar.')
         Operation=@('Machining operation performed in this context/program.','Operação de maquinagem realizada neste contexto/programa.')
@@ -16,7 +22,9 @@ function Get-ContextFieldHelp {
         DiameterMm=@('Tool cutting diameter TD, in millimetres.','Diâmetro de corte da ferramenta TD, em milímetros.')
         CornerRadiusMm=@('Tool corner radius TR, in millimetres.','Raio de canto da ferramenta TR, em milímetros.')
         Flutes=@('Number of cutting teeth or inserts TZ.','Número de dentes ou navalhas de corte TZ.')
-        UsageTimeAtProgramStartMinutes=@('Accumulated tool usage time at program start, as hours:minutes:seconds.','Tempo de utilização acumulado da ferramenta no início do programa, em horas:minutos:segundos.')
+        UsageTimeAtProgramStartMinutes=@('Accumulated tool usage time at program start, in minutes. The equivalent duration is shown on the right.','Tempo de utilização acumulado da ferramenta no início do programa, em minutos. A duração equivalente é apresentada à direita.')
+        UsageTimeMinutes=@('Current total accumulated tool usage time, in minutes. The equivalent duration is shown on the right.','Tempo total de utilização acumulado da ferramenta, em minutos. A duração equivalente é apresentada à direita.')
+        RemainingUsePercent=@('Remaining tool life as a percentage from 0 to 100.','Vida restante da ferramenta, em percentagem de 0 a 100.')
         ProgrammedRpm=@('Programmed spindle speed, in revolutions per minute (rpm).','Velocidade do fuso programada, em rotações por minuto (rpm).')
         AdjustedRpm=@('Spindle speed after applying the adjustment percentage, in rpm.','Velocidade do fuso após aplicar a percentagem de ajuste, em rpm.')
         ProgrammedMmPerMin=@('Programmed feed rate, in millimetres per minute.','Avanço programado, em milímetros por minuto.')
@@ -44,6 +52,11 @@ function Get-ContextFieldHelp {
     if(-not $texts.ContainsKey($Name)){return ''}
     return (Get-QualityText $texts[$Name][0] $texts[$Name][1])
 }
+
+<#
+.SYNOPSIS
+Sets context field tooltip for the v366 recording compatibility workflow.
+#>
 function Set-ContextFieldTooltip {
     param($Control,[string]$Name)
     $form=$Control.FindForm();if(-not $form){return}
@@ -77,6 +90,11 @@ function Set-ContextFieldTooltip {
     $form.ContextFieldTips.SetToolTip($Control,(Get-ContextFieldHelp $Name))
     foreach($child in $Control.Controls){Set-ContextFieldTooltip $child $Name}
 }
+
+<#
+.SYNOPSIS
+Finds context help control for the v366 recording compatibility workflow.
+#>
 function Find-ContextHelpControl {
     param($Parent,[Drawing.Point]$Point)
     $child=$Parent.GetChildAtPoint($Point,[Windows.Forms.GetChildAtPointSkip]::Invisible)

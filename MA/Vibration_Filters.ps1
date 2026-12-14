@@ -1,4 +1,9 @@
-﻿. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
 <#
 Vibration_Filters.ps1 - version 174.
 Playback-only audio filtering. Build high-pass, band-pass and harmonic notch filters for selected channels and let the operator compare the original and filtered signals.
@@ -12,6 +17,11 @@ Comments describe the current behavior.
 . (Join-Path $PSScriptRoot 'Vibration_Rpm.ps1')
 . (Join-Path $PSScriptRoot 'Recording_Contexts.ps1')
 # Create filter settings using saved preferences and the recording's machining context.
+
+<#
+.SYNOPSIS
+Creates vibration settings for the v366 recording compatibility workflow.
+#>
 function New-VibrationSettings {
     param([string]$RecordingFolder)
     $settings=@{Enabled=$false; FilterL=$false; FilterR=$false; HighPass=$false; BandPass=$false; Notch=$false; Low=500.0; High=10000.0; Cutoff=200.0; RPM=6000.0; Harmonics=6; Width=10.0; ProgrammedRpm=$null;LoadWarning=$null}
@@ -33,26 +43,31 @@ function New-VibrationSettings {
     if(Test-Path -LiteralPath $savedPath){
         try{
             $saved=Get-Content -LiteralPath $savedPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-            if($saved.SchemaVersion -ne 1){throw 'Unsupported filter settings version.'}
+            if($saved.SchemaVersion -ne 1){throw (Get-LocalizedUiText 'Unsupported filter settings version.')}
             $loaded=@{};foreach($key in $settings.Keys){$loaded[$key]=$settings[$key]}
             foreach($key in @('Enabled','FilterL','FilterR','HighPass','BandPass','Notch')){
-                if($saved.Settings.$key -isnot [bool]){throw ('Invalid filter flag: '+$key)}
+                if($saved.Settings.$key -isnot [bool]){throw ((Get-LocalizedUiText 'Invalid filter flag: ')+$key)}
                 $loaded[$key]=$saved.Settings.$key
             }
             foreach($key in @('Low','High','Cutoff','RPM','Harmonics','Width')){
                 $value=0.0
-                if(-not [double]::TryParse([string]$saved.Settings.$key,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$value) -or [double]::IsNaN($value) -or [double]::IsInfinity($value)){throw ('Invalid filter value: '+$key)}
+                if(-not [double]::TryParse([string]$saved.Settings.$key,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$value) -or [double]::IsNaN($value) -or [double]::IsInfinity($value)){throw ((Get-LocalizedUiText 'Invalid filter value: ')+$key)}
                 $min=1;$max=23999;if($key -eq 'RPM'){$min=0;$max=120000};if($key -eq 'Harmonics'){$max=100};if($key -eq 'Width'){$max=1000}
-                if($value -lt $min -or $value -gt $max -or ($key -eq 'Harmonics' -and $value -ne [Math]::Floor($value))){throw ('Filter value out of range: '+$key)}
+                if($value -lt $min -or $value -gt $max -or ($key -eq 'Harmonics' -and $value -ne [Math]::Floor($value))){throw ((Get-LocalizedUiText 'Filter value out of range: ')+$key)}
                 $loaded[$key]=$value
             }
-            if($loaded.Enabled -and -not $loaded.FilterL -and -not $loaded.FilterR){throw 'No filter channel selected.'}
+            if($loaded.Enabled -and -not $loaded.FilterL -and -not $loaded.FilterR){throw (Get-LocalizedUiText 'No filter channel selected.')}
             [void](Get-VibrationChain $loaded)
             $settings=$loaded
         }catch{$settings.LoadWarning=Get-QualityText 'Saved filters could not be read. Playback uses the original signal.' 'Não foi possível ler os filtros guardados. A reprodução usa o sinal original.'}
     }
     return $settings
 }
+
+<#
+.SYNOPSIS
+Persists recording vibration settings for the v366 recording compatibility workflow.
+#>
 function Save-RecordingVibrationSettings {
     param([string]$Folder,$Settings)
     if(-not (Test-Path -LiteralPath $Folder -PathType Container)){throw (Get-QualityText 'Recording folder not found.' 'Pasta da gravação não encontrada.')}
@@ -69,6 +84,11 @@ function Save-RecordingVibrationSettings {
     }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
 }
 # Build the enabled high-pass, band-pass and harmonic-notch audio filter chain.
+
+<#
+.SYNOPSIS
+Returns vibration chain for the v366 recording compatibility workflow.
+#>
 function Get-VibrationChain {
     param($Settings)
     if (-not $Settings.Enabled) { return 'anull' }
@@ -95,17 +115,22 @@ function Get-VibrationChain {
     return $filters -join ','
 }
 # Apply the selected channel/filter settings to the producer's original FFmpeg arguments.
+
+<#
+.SYNOPSIS
+Sets vibration arguments for the v366 recording compatibility workflow.
+#>
 function Set-VibrationArguments {
     param([string[]]$Items,$Settings)
     if (-not $Settings.Enabled) { return $Items }
     $result=@($Items); $index=[Array]::IndexOf($result,'-filter_complex')
-    if ($index -lt 0) { throw 'Missing playback audio graph.' }
+    if ($index -lt 0) { throw (Get-LocalizedUiText 'Missing playback audio graph.') }
     $graph=$result[$index+1]; $chain=Get-VibrationChain $Settings
     $rightLabel=Get-UiText 'R - Spindle vibration'
     $filteredLabel=Get-QualityText 'R - Filtered vibration' 'R - Vibração filtrada'
     if ($Settings.FilterR) { $graph=$graph.Replace($rightLabel,$filteredLabel) }
     if ($Settings.FilterL) { $graph=$graph.Replace((Get-UiText 'L - Ambient sound'),(Get-QualityText 'L - Filtered sound' 'L - Som filtrado')) }
-    if (-not $Settings.FilterL -and -not $Settings.FilterR) { throw 'Selecione pelo menos um canal: L ou R.' }
+    if (-not $Settings.FilterL -and -not $Settings.FilterR) { throw (Get-LocalizedUiText 'Selecione pelo menos um canal: L ou R.') }
     # Run before the common sound/plot split, so charts represent audible audio.
     $target='aout'; if ($graph.Contains('[heard]')) { $target='heard' }
     if ($graph.Contains('[ext]')) { $target='ext' }
@@ -118,6 +143,11 @@ function Set-VibrationArguments {
     $result[$index+1]=$graph
     return $result
 }
+
+<#
+.SYNOPSIS
+Updates vibration parameters from context for the v366 recording compatibility workflow.
+#>
 function Update-VibrationParametersFromContext {
     param($Dialog)
     $data=$Dialog.Tag;$state=$data.State
@@ -138,6 +168,11 @@ function Update-VibrationParametersFromContext {
     }finally{$data.Updating=$false}
     Update-VibrationDialogValues $Dialog
 }
+
+<#
+.SYNOPSIS
+Applies vibration dialog settings for the v366 recording compatibility workflow.
+#>
 function Apply-VibrationDialogSettings {
     param($Dialog,[switch]$Save)
     $data=$Dialog.Tag;$state=$data.State;$settings=New-VibrationSettings
@@ -159,6 +194,11 @@ function Apply-VibrationDialogSettings {
     $Dialog.DialogResult='OK';$Dialog.Close()
 }
 # Apply is session-only; Apply and save stores preferences in this recording.
+
+<#
+.SYNOPSIS
+Displays vibration dialog for the v366 recording compatibility workflow.
+#>
 function Show-VibrationDialog {
     param($State)
     if (-not $State.Clock.Ready -or $State.Seeking) { return }
@@ -170,13 +210,13 @@ function Show-VibrationDialog {
         $rows=@(@('Enabled','Filtered signal (off = original)','Sinal filtrado (desligado = original)'),@('HighPass','High-pass','Passa-alto'),@('BandPass','Band-pass','Passa-banda'),@('Notch','Harmonic notch','Notch harmónico'))
         $y=12
         foreach ($channel in @('L','R')) {
-            $check=New-Object Windows.Forms.CheckBox; $check.Text='Canal '+$channel; $check.SetBounds(12,$y,490,24); $check.Checked=$s['Filter'+$channel]; $dialog.Controls.Add($check); $checks['Filter'+$channel]=$check; $y+=29
+            $check=New-Object Windows.Forms.CheckBox; $check.Text=(Get-LocalizedUiText 'Canal ')+$channel; $check.SetBounds(12,$y,490,24); $check.Checked=$s['Filter'+$channel]; $dialog.Controls.Add($check); $checks['Filter'+$channel]=$check; $y+=29
         }
         foreach ($row in $rows) {
             $control=New-Object Windows.Forms.CheckBox; $control.Text=Get-QualityText $row[1] $row[2]; $control.SetBounds(12,$y,490,24); $control.Checked=$s[$row[0]]; $dialog.Controls.Add($control); $checks[$row[0]]=$control; $y+=29
         }
         $fromContext=New-Object Windows.Forms.Button; Register-ButtonActionTooltip $fromContext;$fromContext.Text=Get-QualityText 'Update from recording context/program' 'Atualizar a partir do contexto/programa';$fromContext.SetBounds(12,$y,488,30);$dialog.Controls.Add($fromContext);$y+=40
-        $fromContext.Add_Click({param($sender,$eventArgs) $d=$sender.FindForm();try{Update-VibrationParametersFromContext $d}catch{[void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text,'OK','Warning')}})
+        $fromContext.Add_Click({param($sender,$eventArgs) $d=$sender.FindForm();try{Update-VibrationParametersFromContext $d}catch{[void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text,'OK','Warning')}})
         $rows=@(@('Cutoff','High-pass cutoff (Hz)','Corte passa-alto (Hz)',23999),@('Low','Band lower limit (Hz)','Limite inferior da banda (Hz)',23999),@('High','Band upper limit (Hz)','Limite superior da banda (Hz)',23999),@('RPM','Spindle RPM','RPM do spindle',120000),@('Harmonics','Number of harmonics','Número de harmónicos',100),@('Width','Notch width (Hz)','Largura do notch (Hz)',1000))
         foreach ($row in $rows) {
             $label=New-Object Windows.Forms.Label; $label.Text=Get-QualityText $row[1] $row[2]; $label.SetBounds(12,$y,320,24); $dialog.Controls.Add($label)
@@ -197,13 +237,18 @@ function Show-VibrationDialog {
         $apply.Add_Click({
             param($sender,$eventArgs)
             $d=$sender.FindForm()
-            try{Apply-VibrationDialogSettings $d}catch{[void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text)}
+            try{Apply-VibrationDialogSettings $d}catch{[void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text)}
         })
-        $save.Add_Click({param($sender,$eventArgs) $d=$sender.FindForm();try{Apply-VibrationDialogSettings $d -Save}catch{[void][Windows.Forms.MessageBox]::Show($d,$_.Exception.Message,$d.Text)}})
+        $save.Add_Click({param($sender,$eventArgs) $d=$sender.FindForm();try{Apply-VibrationDialogSettings $d -Save}catch{[void][Windows.Forms.MessageBox]::Show($d,(Get-LocalizedUiMessage $_.Exception.Message),$d.Text)}})
         [void]$dialog.ShowDialog($State.VideoHost.FindForm())
     } finally { $dialog.Dispose() }
 }
 # Add original/filtered comparison and filter configuration controls to playback.
+
+<#
+.SYNOPSIS
+Adds vibration controls for the v366 recording compatibility workflow.
+#>
 function Add-VibrationControls {
     param($Panel)
     $state=$Panel.Tag; $annotations=$state.PositionButton.Parent

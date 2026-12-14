@@ -26,50 +26,148 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the capture log164 used by the machining monitor workflow.</summary>
  public sealed class CaptureLog164 : IDisposable {
-  sealed class OutputTrack {public double First,Seconds;}
+
+  /// <summary>Represents the output track used by the machining monitor workflow.</summary>
+  sealed class OutputTrack {
+
+  /// <summary>Stores the first and seconds used by this component.</summary>
+  public double First,Seconds;}
+
+  /// <summary>Stores the recorded outputs used by this component.</summary>
   readonly Dictionary<int,OutputTrack> recordedOutputs=new Dictionary<int,OutputTrack>();
+
+  /// <summary>Represents the track used by the machining monitor workflow.</summary>
   sealed class Track {
-   public string Name; public long Count; public double LastArrival,FirstArrival,FirstClock,LastClock;
-   public bool HaveClock,Missing; public double LastAlert=-100000;
+
+   /// <summary>Stores the name used by this component.</summary>
+   public string Name; 
+
+   /// <summary>Stores the count used by this component.</summary>
+   public long Count; 
+
+   /// <summary>Stores the last arrival and first arrival and first clock and last clock used by this component.</summary>
+   public double LastArrival,FirstArrival,FirstClock,LastClock;
+
+   /// <summary>Stores the have clock and missing used by this component.</summary>
+   public bool HaveClock,Missing; 
+
+   /// <summary>Stores the last alert used by this component.</summary>
+   public double LastAlert=-100000;
   }
-  readonly object gate=new object(); readonly Stopwatch clock=Stopwatch.StartNew();
+
+  /// <summary>Stores the gate used by this component.</summary>
+  readonly object gate=new object(); 
+
+  /// <summary>Stores the clock used by this component.</summary>
+  readonly Stopwatch clock=Stopwatch.StartNew();
+
+  /// <summary>Stores the tracks used by this component.</summary>
   readonly Dictionary<string,Track> tracks=new Dictionary<string,Track>();
-  readonly StreamWriter writer; readonly StreamReader reader; readonly Thread thread; readonly Timer timer;
-  readonly double timeout,heartbeat; double lastHeartbeat; bool closed; long warnings; string failure;
+
+  /// <summary>Stores the writer used by this component.</summary>
+  readonly StreamWriter writer; 
+
+  /// <summary>Stores the reader used by this component.</summary>
+  readonly StreamReader reader; 
+
+  /// <summary>Stores the thread used by this component.</summary>
+  readonly Thread thread; 
+
+  /// <summary>Stores the timer used by this component.</summary>
+  readonly Timer timer;
+
+  /// <summary>Stores the timeout and heartbeat used by this component.</summary>
+  readonly double timeout,heartbeat; 
+
+  /// <summary>Stores the last heartbeat used by this component.</summary>
+  double lastHeartbeat; 
+
+  /// <summary>Stores the closed used by this component.</summary>
+  bool closed; 
+
+  /// <summary>Stores the warnings used by this component.</summary>
+  long warnings; 
+
+  /// <summary>Stores the failure used by this component.</summary>
+  string failure;
+
+  /// <summary>Gets the failure.</summary>
   public string Failure { get { lock(gate) return failure; } }
+
+  /// <summary>Gets the external audio idle seconds.</summary>
   public double ExternalAudioIdleSeconds { get { lock(gate) {
    Track track; if(!tracks.TryGetValue(cameraCount+":audio",out track))return clock.Elapsed.TotalSeconds;
    return track.Count==0 ? clock.Elapsed.TotalSeconds : Math.Max(0,clock.Elapsed.TotalSeconds-track.LastArrival);
   } } }
+
+  /// <summary>Stores the camera count used by this component.</summary>
   readonly int cameraCount;
+
+  /// <summary>Stores the external audio used by this component.</summary>
   readonly bool externalAudio;
-  bool mediaReady; double mediaSeconds,firstMediaPts; DateTime mediaStart;
+
+  /// <summary>Stores the media ready used by this component.</summary>
+  bool mediaReady; 
+
+  /// <summary>Stores the media seconds and first media pts used by this component.</summary>
+  double mediaSeconds,firstMediaPts; 
+
+  /// <summary>Stores the media start used by this component.</summary>
+  DateTime mediaStart;
+
+  /// <summary>Stores the last media arrival and display seconds and display updated at used by this component.</summary>
   double lastMediaArrival,displaySeconds,displayUpdatedAt;
+
+  /// <summary>Gets the ready.</summary>
   public bool Ready { get { lock(gate) return mediaReady; } }
+
+  /// <summary>Gets the seconds.</summary>
   public double Seconds { get { lock(gate) return mediaSeconds; } }
+
+  /// <summary>Gets the minimum output seconds.</summary>
   public double MinimumOutputSeconds { get { lock(gate) {
    double result=double.MaxValue;
    for(int i=0;i<cameraCount+(externalAudio?1:0);i++){OutputTrack output;if(!recordedOutputs.TryGetValue(i,out output))return 0;result=Math.Min(result,output.Seconds);}
    return result==double.MaxValue?0:result;
   } } }
+
+  /// <summary>Gets the display seconds.</summary>
   public double DisplaySeconds { get { lock(gate) {
    if(!mediaReady)return 0;
    if(closed)return mediaSeconds;
    AdvanceDisplay(clock.Elapsed.TotalSeconds);return displaySeconds;
   } } }
+
+  /// <summary>Performs advance display for this workflow.</summary>
   void AdvanceDisplay(double now) {
    // Do not re-anchor to each packet: network/decoder batches would repeatedly
    // stop or reset the display. Freeze only after a real lack of output.
    double until=Math.Min(now,lastMediaArrival+Math.Min(timeout,2.0));
    displaySeconds+=Math.Max(0,until-displayUpdatedAt);displayUpdatedAt=now;
   }
+
+  /// <summary>Gets the start time.</summary>
   public DateTime StartTime { get { lock(gate) return mediaStart; } }
+
+  /// <summary>Stores the output video used by this component.</summary>
   static readonly Regex OutputVideo=new Regex(@"\[vost#0:\d+[^\]]*\].*?muxer <- .*?pts_time:(\S+).*?duration_time:(\S+)",RegexOptions.Compiled);
+
+  /// <summary>Stores the output audio used by this component.</summary>
   static readonly Regex OutputAudio=new Regex(@"\[aost#0:\d+[^\]]*\].*?muxer <- .*?pts_time:(\S+).*?duration_time:(\S+)",RegexOptions.Compiled);
+
+  /// <summary>Stores the packet used by this component.</summary>
   static readonly Regex Packet=new Regex(@"demuxer -> ist_index:(\d+):(\d+) type:(video|audio).*?pkt_pts_time:(\S+).*?pkt_dts_time:(\S+)",RegexOptions.Compiled);
+
+  /// <summary>Stores the recorded output used by this component.</summary>
   static readonly Regex RecordedOutput=new Regex(@"\[(vost|aost)#(\d+):\d+[^\]]*\].*?muxer <- .*?pts_time:(\S+).*?duration_time:(\S+)",RegexOptions.Compiled);
+
+  /// <summary>Initializes the capture log164 instance.</summary>
   public CaptureLog164(StreamReader input,string path,int cameras,double stallSeconds,double heartbeatSeconds):this(input,path,cameras,stallSeconds,heartbeatSeconds,true){}
+
+  /// <summary>Initializes the capture log164 instance.</summary>
   public CaptureLog164(StreamReader input,string path,int cameras,double stallSeconds,double heartbeatSeconds,bool expectExternalAudio) {
    cameraCount=cameras;
    externalAudio=expectExternalAudio;
@@ -81,13 +179,19 @@ namespace MachiningMonitor {
    thread=new Thread(Read); thread.IsBackground=true; thread.Start();
    timer=new Timer(Check,null,250,250);
   }
+
+  /// <summary>Writes the operation for this workflow.</summary>
   void Write(string kind,string text) {
    if(failure!=null) return;
    try { writer.WriteLine(DateTimeOffset.Now.ToString("o")+" elapsed="+clock.Elapsed.TotalSeconds.ToString("F3",CultureInfo.InvariantCulture)+" ["+kind+"] "+text); } catch(Exception ex) { failure=ex.Message; }
   }
+
+  /// <summary>Performs number for this workflow.</summary>
   static bool Number(string text,out double n) {
    return double.TryParse(text,NumberStyles.Float,CultureInfo.InvariantCulture,out n) && !double.IsNaN(n) && !double.IsInfinity(n);
   }
+
+  /// <summary>Performs process line for this workflow.</summary>
   public void ProcessLine(string line) {
    lock(gate) {
     if(closed) return;
@@ -146,6 +250,8 @@ namespace MachiningMonitor {
     Write("FFMPEG",safe);
    }
   }
+
+  /// <summary>Checks the operation for this workflow.</summary>
   void Check(object unused) {
    lock(gate) {
     if(closed) return;
@@ -166,11 +272,15 @@ namespace MachiningMonitor {
     }
    }
   }
+
+  /// <summary>Reads the operation for this workflow.</summary>
   void Read() {
    try { string line; while((line=reader.ReadLine())!=null) ProcessLine(line); }
    catch(Exception ex) { lock(gate) { if(!closed) Write("LOG_READER_ERROR",ex.Message); } }
    finally { Finish(); }
   }
+
+  /// <summary>Performs finish for this workflow.</summary>
   void Finish() {
    lock(gate) {
     if(closed) return;
@@ -178,7 +288,11 @@ namespace MachiningMonitor {
     Write("END","warning_events="+warnings); closed=true; try { writer.Dispose(); } catch(Exception ex) { failure=ex.Message; }
    }
   }
+
+  /// <summary>Performs complete for this workflow.</summary>
   public bool Complete(int milliseconds) { bool done=thread.Join(milliseconds); if(done) timer.Dispose(); return done; }
+
+  /// <summary>Releases the operation for this workflow.</summary>
   public void Dispose() { if(Complete(3000)) return; timer.Dispose(); Finish(); }
  }
 }

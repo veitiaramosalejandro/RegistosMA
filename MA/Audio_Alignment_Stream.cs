@@ -1,13 +1,23 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Text;
 using System.Threading.Tasks;
 namespace MachiningMonitor {
+
+ /// <summary>Reads PCM wave metadata and bounded audio samples for the legacy alignment stream.</summary>
  public sealed class AlignmentWave235 {
+
+  /// <summary>Stores the path and format used by this component.</summary>
   public string Path,Format;
+
+  /// <summary>Stores the rate and channels and align used by this component.</summary>
   public int Rate,Channels,Align;
+
+  /// <summary>Stores the data and bytes and start and end used by this component.</summary>
   public long Data,Bytes,Start,End;
+
+  /// <summary>Reads and validates the requested legacy wave or alignment data.</summary>
   public static AlignmentWave235 Read(string path) {
    using(FileStream f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
    using(BinaryReader r=new BinaryReader(f)) {
@@ -32,15 +42,43 @@ namespace MachiningMonitor {
  // A bounded stream of original PCM samples, addressed by output time and the
  // offset table. Increasing a delay repeats samples; decreasing it skips them.
  // No resampling, listening gain or camera adjustment happens in this class.
+
+ /// <summary>Produces a bounded PCM stream using the validated per-block v366 alignment table.</summary>
  public sealed class AlignmentAudioStream235 : IDisposable {
-  AlignmentWave235[] files;long[] starts,ends,delays;
-  NamedPipeServerStream pipe;Task work;volatile bool disposed;long position,limit;
+
+  /// <summary>Stores the files used by this component.</summary>
+  AlignmentWave235[] files;
+
+  /// <summary>Stores the starts and ends and delays used by this component.</summary>
+  long[] starts,ends,delays;
+
+  /// <summary>Stores the pipe used by this component.</summary>
+  NamedPipeServerStream pipe;
+
+  /// <summary>Stores the work used by this component.</summary>
+  Task work;
+
+  /// <summary>Stores the disposed used by this component.</summary>
+  volatile bool disposed;
+
+  /// <summary>Stores the position and limit used by this component.</summary>
+  long position,limit;
+
+  /// <summary>Gets or sets the pipe path.</summary>
   public string PipePath {get;private set;}
+
+  /// <summary>Gets or sets the failure.</summary>
   public string Failure {get;private set;}
+
+  /// <summary>Converts a timeline position into a bounded audio sample offset.</summary>
   static long Samples(double seconds,int rate){return (long)Math.Round(seconds*rate,MidpointRounding.AwayFromZero);}
+
+  /// <summary>Creates the Windows job handle and enables child termination when that handle closes.</summary>
   public static AlignmentAudioStream235 Create(string[] paths,double[] durations,double[] blockStarts,double[] blockDurations,int[] offsets,double start) {
    return new AlignmentAudioStream235(paths,durations,blockStarts,blockDurations,offsets,start);
   }
+
+  /// <summary>Produces a bounded PCM stream using the validated per-block v366 alignment table.</summary>
   AlignmentAudioStream235(string[] paths,double[] durations,double[] blockStarts,double[] blockDurations,int[] offsets,double start) {
    if(paths.Length==0||paths.Length!=durations.Length||blockStarts.Length==0||blockStarts.Length!=offsets.Length||blockStarts.Length!=blockDurations.Length)throw new InvalidDataException("Incomplete alignment table");
    files=new AlignmentWave235[paths.Length];double time=0;
@@ -56,8 +94,14 @@ namespace MachiningMonitor {
    pipe=new NamedPipeServerStream(name,PipeDirection.Out,1,PipeTransmissionMode.Byte,PipeOptions.Asynchronous,65536,65536);
    work=Task.Run((Action)Produce);
   }
+
+  /// <summary>Stores one continuous alignment block and its applied sample delay.</summary>
   int Block(long p){int lo=0,hi=ends.Length-1;while(lo<hi){int mid=(lo+hi)/2;if(p<ends[mid])hi=mid;else lo=mid+1;}return lo;}
+
+  /// <summary>Finds the source wave file containing a requested continuous sample position.</summary>
   int FileAt(long p){int lo=0,hi=files.Length-1;while(lo<hi){int mid=(lo+hi)/2;if(p<files[mid].End)hi=mid;else lo=mid+1;}return lo;}
+
+  /// <summary>Writes aligned PCM samples to the consumer pipe without materializing a complete recording.</summary>
   void Produce() {
    FileStream source=null;int opened=-1;
    try{
@@ -84,6 +128,8 @@ namespace MachiningMonitor {
    }catch(Exception e){if(!disposed)Failure=e.Message;}
    finally{if(source!=null)source.Dispose();try{pipe.Dispose();}catch{}}
   }
+
+  /// <summary>Releases the resources owned by this instance.</summary>
   public void Dispose(){if(disposed)return;disposed=true;pipe.Dispose();try{work.Wait(1000);}catch{}}
  }
 }

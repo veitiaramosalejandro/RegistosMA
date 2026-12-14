@@ -1,4 +1,14 @@
-﻿function Get-RecordingPlanSeconds {
+﻿
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+
+<#
+.SYNOPSIS
+Returns recording plan seconds for the v366 recording compatibility workflow.
+#>
+function Get-RecordingPlanSeconds {
     param($Plan)
     if(-not $Plan){return $null}
     $seconds=$null
@@ -7,18 +17,28 @@
     if($null -ne $seconds -and $seconds -gt 0 -and -not [double]::IsInfinity($seconds) -and -not [double]::IsNaN($seconds)){return $seconds}
     return $null
 }
+
+<#
+.SYNOPSIS
+Validates recording duration reached for the v366 recording compatibility workflow.
+#>
 function Test-RecordingDurationReached {
     param($Clock,[double]$Seconds)
     return $Clock -and $Clock.Ready -and $Clock.MinimumOutputSeconds -ge ($Seconds-0.000001)
 }
 # Encoder queues may still contain packets after the UI sends q. Limit the newly
 # created recording itself, staging and validating every replacement before commit.
+
+<#
+.SYNOPSIS
+Completes recording duration limit for the v366 recording compatibility workflow.
+#>
 function Complete-RecordingDurationLimit {
     param([string]$Folder,[double]$Seconds,[int]$CameraCount,[string]$FFmpeg)
     if($Seconds -le 0){return}
     $root=[IO.Path]::GetFullPath($Folder).TrimEnd('\','/')
     $stage=Join-Path $root ('.duration-'+[guid]::NewGuid().ToString('N'))
-    if(-not [IO.Path]::GetFullPath($stage).StartsWith($root+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid duration staging path.'}
+    if(-not [IO.Path]::GetFullPath($stage).StartsWith($root+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw (Get-LocalizedUiText 'Invalid duration staging path.')}
     $new=Join-Path $stage 'new';$old=Join-Path $stage 'old'
     [void][IO.Directory]::CreateDirectory($new);[void][IO.Directory]::CreateDirectory($old)
     $replace=@{};$remove=@();$moved=@();$installed=@();$committed=$false
@@ -30,7 +50,7 @@ function Complete-RecordingDurationLimit {
             $elapsed=0.0;$rows=@();$changed=$false
             foreach($file in $files){
                 $length=Get-RecordedFileSeconds $file $video
-                if($null -eq $length){throw ('Unable to read recorded media duration: '+$file.Name)}
+                if($null -eq $length){throw ((Get-LocalizedUiText 'Unable to read recorded media duration: ')+$file.Name)}
                 $remaining=$Seconds-$elapsed
                 if($remaining -le 0.000001){$remove+=$file.FullName;$changed=$true;continue}
                 if($length -gt $remaining+0.000001){
@@ -46,12 +66,12 @@ function Complete-RecordingDurationLimit {
                         $watch=[Diagnostics.Stopwatch]::StartNew()
                         while(-not $process.WaitForExit(50)){
                             [Windows.Forms.Application]::DoEvents()
-                            if($watch.Elapsed.TotalSeconds -gt 60){Stop-PlaybackProcess $process;throw 'Duration finalization timed out.'}
+                            if($watch.Elapsed.TotalSeconds -gt 60){Stop-PlaybackProcess $process;throw (Get-LocalizedUiText 'Duration finalization timed out.')}
                         }
-                        if($process.ExitCode -ne 0){throw ('Unable to finalize duration: '+$errors.GetAwaiter().GetResult())}
+                        if($process.ExitCode -ne 0){throw ((Get-LocalizedUiText 'Unable to finalize duration: ')+$errors.GetAwaiter().GetResult())}
                     }finally{$process.Dispose()}
                     $length=Get-RecordedFileSeconds $target $video
-                    if($null -eq $length -or $length -gt $remaining+0.05){throw ('Unexpected finalized duration: '+$file.Name)}
+                    if($null -eq $length -or $length -gt $remaining+0.05){throw ((Get-LocalizedUiText 'Unexpected finalized duration: ')+$file.Name)}
                     if($length -le 0){$remove+=$file.FullName;$changed=$true;continue}
                     $replace[$file.FullName]=$target;$changed=$true
                 }

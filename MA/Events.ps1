@@ -1,4 +1,10 @@
-﻿. (Join-Path $PSScriptRoot 'Visualization_ResizeForm.ps1')
+﻿. (Join-Path $PSScriptRoot 'Playback_Interpolation.ps1')
+
+. (Join-Path $PSScriptRoot 'Ui_Text.ps1')
+
+
+
+. (Join-Path $PSScriptRoot 'Visualization_ResizeForm.ps1')
 . (Join-Path $PSScriptRoot 'Reference_Selection.ps1')
 . (Join-Path $PSScriptRoot 'Tooltip_Layout.ps1')
 . (Join-Path $PSScriptRoot 'Button_Tooltips.ps1')
@@ -18,30 +24,47 @@ Comments describe the current behavior.
 # Functions only: importing this file never starts playback.
 # Choose the English or Portuguese text using the current UI language.
 . (Join-Path $PSScriptRoot 'Deletion_Authorization.ps1')
+
+<#
+.SYNOPSIS
+Returns quality text for the v366 recording compatibility workflow.
+#>
 function Get-QualityText {
     param([string]$English, [string]$Portuguese)
     if ($script:UiLanguage -eq 'pt') { return $Portuguese }; return $English
 }
 # Validate an event record before accepting it into the annotation timeline.
 . (Join-Path $PSScriptRoot 'Event_Occurrences.ps1')
+. (Join-Path $PSScriptRoot 'Event_TimelineLabels.ps1')
+. (Join-Path $PSScriptRoot 'Recording_EnumValues.ps1')
 . (Join-Path $PSScriptRoot 'MachiningMonitor_AtomicEvents.ps1')
 . (Join-Path $PSScriptRoot 'Machine_Activities.ps1')
+
+<#
+.SYNOPSIS
+Validates quality annotation for the v366 recording compatibility workflow.
+#>
 function Test-QualityAnnotation {
     param($Item)
     if ($null -eq $Item -or $Item.id -isnot [string] -or [string]::IsNullOrWhiteSpace($Item.id) -or
         $Item.observations -isnot [string] -or $Item.timestamp_seconds -isnot [ValueType] -or
-        $Item.quality -isnot [ValueType]) { throw 'Invalid rating annotation / Anotação de classificação inválida.' }
+        $Item.quality -isnot [ValueType]) { throw (Get-LocalizedUiText 'Invalid rating annotation / Anotação de classificação inválida.') }
     if ($null -ne $Item.parameters) { Test-AnnotationParameters $Item.parameters }
     Test-EventOccurrences $Item
     $time = [double]$Item.timestamp_seconds; $quality = [double]$Item.quality
     if ([double]::IsNaN($time) -or [double]::IsInfinity($time) -or $time -lt 0 -or
         [double]::IsNaN($quality) -or $quality -lt 0 -or $quality -gt 5 -or $quality -ne [Math]::Floor($quality)) {
-        throw 'Invalid time or rating (0-5) / Tempo ou classificação (0-5) inválidos.'
+        throw (Get-LocalizedUiText 'Invalid time or rating (0-5) / Tempo ou classificação (0-5) inválidos.')
     }
 }
 # Load events.json and normalize legacy event fields and inherited machining parameters.
+
+<#
+.SYNOPSIS
+Reads quality annotations for the v366 recording compatibility workflow.
+#>
 function Read-QualityAnnotations {
-    param([string]$Path)
+    param([string]$Path, $ContextEntries=$null)
     # events.json is authoritative; import the legacy file only when it is absent.
     $eventsPath = $Path
     $importLegacy = $false
@@ -54,19 +77,21 @@ function Read-QualityAnnotations {
     }
     $data = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
     if ($null -eq $data -or $data.schema_version -ne 1 -or $null -eq $data.annotations -or $data.annotations -isnot [array]) {
-        throw 'Invalid events.json / events.json inválido.'
+        throw (Get-LocalizedUiText 'Invalid events.json / events.json inválido.')
     }
     $ids = @{}
     foreach ($item in $data.annotations) {
-        # Preserve the original occurrence data; legacy records without an occurrence remain unchanged.
+        # Normalize named and numeric enum values before validation and rendering.
+        Convert-RecordingEventEnums $item
         Test-QualityAnnotation $item
-        if ($ids.ContainsKey($item.id)) { throw 'Duplicate annotation ID / ID de anotação duplicado.' }
+        if ($ids.ContainsKey($item.id)) { throw (Get-LocalizedUiText 'Duplicate annotation ID / ID de anotação duplicado.') }
         $ids[$item.id] = $true
     }
     # Validate every event before creating the new file. Keep the legacy original.
     if ($importLegacy) { Save-QualityAnnotations $eventsPath @($data.annotations) }
     $fields=@(Resolve-EventFields @($data.annotations) $eventsPath)
-    $resolved=@(Resolve-EventParameters $fields (Get-EventParameterBaseline $eventsPath) @(Read-RecordingContexts (Split-Path $eventsPath -Parent)))
+    if ($null -eq $ContextEntries) { $ContextEntries=@(Read-RecordingContexts (Split-Path $eventsPath -Parent)) }
+    $resolved=@(Resolve-EventParameters $fields (Get-EventParameterBaseline $eventsPath) $ContextEntries)
     foreach($item in $resolved){
         if($item.event_changes.quality -and $null -eq $item.PSObject.Properties['occurrence']){
             # A quality change is represented as its own atomic occurrence and carries the resulting rating as value.
@@ -90,6 +115,11 @@ function Read-QualityAnnotations {
     return $resolved
 }
 # Migrate automatically generated parameter observations out of free-text notes.
+
+<#
+.SYNOPSIS
+Moves auto parameter observations for the v366 recording compatibility workflow.
+#>
 function Move-AutoParameterObservations {
     param([AllowEmptyCollection()][object[]]$Items)
     $number='(?:não definido|[+-]?\d+(?:[.,]\d+)?)'
@@ -110,6 +140,11 @@ function Move-AutoParameterObservations {
     }
 }
 # Create the initial field values used when resolving event inheritance.
+
+<#
+.SYNOPSIS
+Returns event field baseline for the v366 recording compatibility workflow.
+#>
 function Get-EventFieldBaseline {
     $id='machining';$label='Machining'
     $path=Join-Path $PSScriptRoot 'machine_states.json'
@@ -123,6 +158,11 @@ function Get-EventFieldBaseline {
     return [pscustomobject]@{quality=0;machine_state=$id;machine_state_label=$label}
 }
 # Infer explicit changes in older events that do not contain change tracking.
+
+<#
+.SYNOPSIS
+Returns legacy event field changes for the v366 recording compatibility workflow.
+#>
 function Get-LegacyEventFieldChanges {
     param([object[]]$Items,$Baseline)
     $result=@{};$quality=$Baseline.quality;$state=$Baseline.machine_state
@@ -136,6 +176,11 @@ function Get-LegacyEventFieldChanges {
 # Rebuild effective event fields from explicit changes and preceding values.
 # Missing values can mean inheritance rather than an empty replacement. Explicit-change
 # information preserves that distinction when older records are normalized or an event is edited.
+
+<#
+.SYNOPSIS
+Resolves event fields for the v366 recording compatibility workflow.
+#>
 function Resolve-EventFields {
     param([AllowEmptyCollection()][object[]]$Items,[string]$Path)
     $ordered=@($Items|Sort-Object timestamp_seconds,created_at_utc,id)
@@ -165,14 +210,14 @@ function Resolve-EventFields {
             $item|Add-Member NoteProperty event_changes $flags
         }
         foreach($key in @('quality','machine_state')){
-            if($null -eq $item.event_changes -or $item.event_changes.$key -isnot [bool]){throw 'Invalid event_changes.'}
+            if($null -eq $item.event_changes -or $item.event_changes.$key -isnot [bool]){throw (Get-LocalizedUiText 'Invalid event_changes.')}
         }
     }
     $quality=$baseline.quality;$state=$baseline.machine_state;$label=$baseline.machine_state_label
     foreach($item in $ordered){
         if($item.event_changes.quality){$quality=$item.quality}
         if($item.event_changes.machine_state){
-            if([string]::IsNullOrWhiteSpace([string]$item.machine_state)){throw 'Invalid explicit machine state.'}
+            if([string]::IsNullOrWhiteSpace([string]$item.machine_state)){throw (Get-LocalizedUiText 'Invalid explicit machine state.')}
             $state=$item.machine_state;$label=$item.machine_state_label
         }
         $item.quality=[int]$quality
@@ -182,11 +227,21 @@ function Resolve-EventFields {
     return $ordered
 }
 # Copy machining parameters so editing one event does not mutate another event.
+
+<#
+.SYNOPSIS
+Copies event parameter object for the v366 recording compatibility workflow.
+#>
 function Copy-EventParameterObject {
     param($Value)
     return (ConvertTo-Json -InputObject $Value -Depth 20|ConvertFrom-Json)
 }
 # Read the recording context that supplies initial machining parameter values.
+
+<#
+.SYNOPSIS
+Returns event parameter baseline for the v366 recording compatibility workflow.
+#>
 function Get-EventParameterBaseline {
     param([string]$Path)
     $folder=Split-Path $Path -Parent
@@ -207,6 +262,11 @@ function Get-EventParameterBaseline {
     }
 }
 # Identify which parameter fields are explicitly set rather than inherited.
+
+<#
+.SYNOPSIS
+Returns event parameter mask for the v366 recording compatibility workflow.
+#>
 function Get-EventParameterMask {
     param($Parameters,$Previous,[switch]$Pin)
     $mask=[pscustomobject]@{SpindleSpeed=@();FeedRate=@()}
@@ -221,6 +281,11 @@ function Get-EventParameterMask {
 # Walk events in sequence and apply parameter changes over the previous baseline.
 # Use the recording context as the initial baseline. Copy effective values between events
 # so editing a later parameter cannot mutate an object already assigned to an earlier event.
+
+<#
+.SYNOPSIS
+Resolves event parameters for the v366 recording compatibility workflow.
+#>
 function Resolve-EventParameters {
     param([AllowEmptyCollection()][object[]]$Items,$Baseline,[object[]]$Contexts=@())
     $current=Copy-EventParameterObject $Baseline
@@ -237,9 +302,9 @@ function Resolve-EventParameters {
         }
         foreach($row in @(@('SpindleSpeed','ProgrammedRpm','AdjustedRpm'),@('FeedRate','ProgrammedMmPerMin','AdjustedMmPerMin'))){
             $name=$row[0]
-            if($null -eq $item.parameter_changes -or $null -eq $item.parameter_changes.PSObject.Properties[$name]){throw 'Invalid parameter_changes.'}
+            if($null -eq $item.parameter_changes -or $null -eq $item.parameter_changes.PSObject.Properties[$name]){throw (Get-LocalizedUiText 'Invalid parameter_changes.')}
             foreach($key in @($item.parameter_changes.$name)){
-                if($key -notin @($row[1],'AdjustmentPercent',$row[2])){throw 'Invalid parameter_changes field.'}
+                if($key -notin @($row[1],'AdjustmentPercent',$row[2])){throw (Get-LocalizedUiText 'Invalid parameter_changes field.')}
             }
             if(-not $hadMask -and $item.parameters.$name.($row[1]) -eq $previous.$name.($row[1]) -and $item.parameters.$name.AdjustmentPercent -eq $previous.$name.AdjustmentPercent -and $item.parameters.$name.($row[2]) -eq $previous.$name.($row[2])){
                 $item.parameter_changes.$name=@()
@@ -257,10 +322,10 @@ function Resolve-EventParameters {
         if($null -eq $item.parameters){continue}
         foreach($row in @(@('SpindleSpeed','ProgrammedRpm','AdjustedRpm'),@('FeedRate','ProgrammedMmPerMin','AdjustedMmPerMin'))){
             $name=$row[0];$programmed=$row[1];$adjusted=$row[2]
-            if($null -eq $item.parameter_changes -or $null -eq $item.parameter_changes.PSObject.Properties[$name]){throw 'Invalid parameter_changes.'}
+            if($null -eq $item.parameter_changes -or $null -eq $item.parameter_changes.PSObject.Properties[$name]){throw (Get-LocalizedUiText 'Invalid parameter_changes.')}
             $keys=@($item.parameter_changes.$name)
             foreach($key in $keys){
-                if($key -notin @($programmed,'AdjustmentPercent',$adjusted)){throw 'Invalid parameter_changes field.'}
+                if($key -notin @($programmed,'AdjustmentPercent',$adjusted)){throw (Get-LocalizedUiText 'Invalid parameter_changes field.')}
                 $current.$name.$key=$item.parameters.$name.$key
             }
             $rate=$current.$name
@@ -276,6 +341,11 @@ function Resolve-EventParameters {
     return $ordered
 }
 # Collect field changes entered in the event editor.
+
+<#
+.SYNOPSIS
+Returns edited event field changes for the v366 recording compatibility workflow.
+#>
 function Get-EditedEventFieldChanges {
     param($Context)
     $qualityChanged=$false
@@ -290,6 +360,11 @@ function Get-EditedEventFieldChanges {
     }
 }
 # Collect the editor's explicit parameter overrides for persistence.
+
+<#
+.SYNOPSIS
+Returns edited event parameter mask for the v366 recording compatibility workflow.
+#>
 function Get-EditedEventParameterMask {
     param($Context)
     $mask=[pscustomobject]@{SpindleSpeed=@();FeedRate=@()}
@@ -316,22 +391,37 @@ function Get-EditedEventParameterMask {
     return $mask
 }
 # Check that machining parameter data has the expected structure and valid values.
+
+<#
+.SYNOPSIS
+Validates annotation parameters for the v366 recording compatibility workflow.
+#>
 function Test-AnnotationParameters {
     param($Parameters)
     foreach ($row in @(@('SpindleSpeed','ProgrammedRpm','AdjustmentPercent','AdjustedRpm'),@('FeedRate','ProgrammedMmPerMin','AdjustmentPercent','AdjustedMmPerMin'))) {
         $group=$Parameters.($row[0])
-        if ($null -eq $group) { throw 'Parâmetros de maquinagem inválidos.' }
+        if ($null -eq $group) { throw (Get-LocalizedUiText 'Parâmetros de maquinagem inválidos.') }
+        # Adjusted fields are suspended in the canonical context; keep the legacy shape in memory.
+        if ($null -eq $group.PSObject.Properties[$row[3]]) {
+            $group | Add-Member -MemberType NoteProperty -Name $row[3] -Value $null
+        }
         foreach ($key in $row[1..3]) {
-            if ($null -eq $group.PSObject.Properties[$key]) { throw 'Parâmetros de maquinagem incompletos.' }
+            if ($null -eq $group.PSObject.Properties[$key]) { throw (Get-LocalizedUiText 'Parâmetros de maquinagem incompletos.') }
             $value=$group.$key
-            if ($null -ne $value -and ($value -isnot [ValueType] -or [double]::IsNaN([double]$value) -or [double]::IsInfinity([double]$value) -or [double]$value -lt 0)) { throw 'Parâmetros de maquinagem inválidos.' }
+            if ($null -ne $value -and ($value -isnot [ValueType] -or [double]::IsNaN([double]$value) -or [double]::IsInfinity([double]$value) -or [double]$value -lt 0)) { throw (Get-LocalizedUiText 'Parâmetros de maquinagem inválidos.') }
         }
     }
 }
 # Validate and persist event annotations; optionally return the saved records.
+
+<#
+.SYNOPSIS
+Persists quality annotations for the v366 recording compatibility workflow.
+#>
 function Save-QualityAnnotations {
     param([string]$Path, [AllowEmptyCollection()][object[]]$Annotations,[switch]$PassThru)
     foreach ($item in $Annotations) { Test-QualityAnnotation $item }
+    [void]@(Get-RecordingQualityCurve $Annotations ([double]::MaxValue))
     $fields=@(Resolve-EventFields @(Copy-EventParameterObject @($Annotations)) $Path)
     $Annotations=@(Resolve-EventParameters $fields (Get-EventParameterBaseline $Path) @(Read-RecordingContexts (Split-Path $Path -Parent)))
     Move-AutoParameterObservations $Annotations
@@ -352,9 +442,14 @@ function Save-QualityAnnotations {
     if($PassThru){return $Annotations}
 }
 # Compile the shared native-window and playback-clock helper once per PowerShell process.
+
+<#
+.SYNOPSIS
+Initializes quality clock for the v366 recording compatibility workflow.
+#>
 function Initialize-QualityClock {
     if ('MachiningMonitor.QualityClock' -as [type]) { return }
-    Add-Type -TypeDefinition @'
+    Import-PlaybackType -TypeName 'MachiningMonitor.QualityClock' -TypeDefinition @'
 using System;
 using System.IO;
 using System.Text;
@@ -363,13 +458,35 @@ using System.Globalization;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the quality clock used by the machining monitor workflow.</summary>
  public sealed class QualityClock {
+
+  /// <summary>Stores the gate used by this component.</summary>
   private readonly object gate = new object();
-  private double seconds; private bool ready; private long samples;
+
+  /// <summary>Stores the seconds used by this component.</summary>
+  private double seconds; 
+
+  /// <summary>Stores the ready used by this component.</summary>
+  private bool ready; 
+
+  /// <summary>Stores the samples used by this component.</summary>
+  private long samples;
+
+  /// <summary>Gets the seconds.</summary>
   public double Seconds { get { lock(gate) return seconds; } }
+
+  /// <summary>Gets the ready.</summary>
   public bool Ready { get { lock(gate) return ready; } }
+
+  /// <summary>Gets the samples.</summary>
   public long Samples { get { lock(gate) return samples; } }
+
+  /// <summary>Stores the reader used by this component.</summary>
   public Task Reader;
+
+  /// <summary>Parses the operation for this workflow.</summary>
   public void Parse(string line) {
    line = Regex.Replace(line, @"\x1B\[[0-?]*[ -/]*[@-~]", "");
    var m = Regex.Match(line, @"^\s*([0-9]+\.[0-9]+)\s+(?:M-A|A-V|M-V):");
@@ -377,6 +494,8 @@ namespace MachiningMonitor {
    if(m.Success && double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
     lock(gate) { seconds = value; ready = true; samples++; }
   }
+
+  /// <summary>Starts the operation for this workflow.</summary>
   public void Start(StreamReader input) {
    Reader = Task.Run(() => { var line = new StringBuilder(); int ch;
     try { while((ch = input.Read()) >= 0) {
@@ -385,25 +504,55 @@ namespace MachiningMonitor {
     } Parse(line.ToString()); } catch(ObjectDisposedException) {} catch(IOException) {}
    });
   }
+
+  /// <summary>Performs post message for this workflow.</summary>
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
+
+  /// <summary>Performs enable window for this workflow.</summary>
   [DllImport("user32.dll")] public static extern bool EnableWindow(IntPtr w, bool enable);
+
+  /// <summary>Performs invalidate rect for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool InvalidateRect(IntPtr w, IntPtr rect, bool erase);
+
+  /// <summary>Performs map virtual key for this workflow.</summary>
   [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint key, uint mode);
+
+  /// <summary>Represents the enum window proc used by the machining monitor workflow.</summary>
   private delegate bool EnumWindowProc(IntPtr w, IntPtr parameter);
+
+  /// <summary>Performs enum windows for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowProc callback, IntPtr parameter);
+
+  /// <summary>Gets window thread process id for this workflow.</summary>
   [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr w, out uint process);
+
+  /// <summary>Sets parent for this workflow.</summary>
   [DllImport("user32.dll")] private static extern IntPtr SetParent(IntPtr child, IntPtr parent);
+
+  /// <summary>Gets window long for this workflow.</summary>
   [DllImport("user32.dll", EntryPoint="GetWindowLongW")] private static extern int GetWindowLong(IntPtr w, int index);
+
+  /// <summary>Sets window long for this workflow.</summary>
   [DllImport("user32.dll", EntryPoint="SetWindowLongW")] private static extern int SetWindowLong(IntPtr w, int index, int value);
+
+  /// <summary>Performs move window for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr w, int x, int y, int width, int height, bool repaint);
+
+  /// <summary>Sets window pos for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr w, IntPtr after, int x, int y, int width, int height, uint flags);
+
+  /// <summary>Checks whether window visible for this workflow.</summary>
   [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr w);
+
+  /// <summary>Performs find window for this workflow.</summary>
   public static IntPtr FindWindow(int processId) {
    IntPtr found = IntPtr.Zero;
    EnumWindows((w, p) => { uint id; GetWindowThreadProcessId(w, out id);
     if(id == processId && IsWindowVisible(w)) { found = w; return false; } return true;
    }, IntPtr.Zero); return found;
   }
+
+  /// <summary>Performs embed for this workflow.</summary>
   public static void Embed(IntPtr child, IntPtr parent, int width, int height) {
    SetParent(child, parent);
    int style = GetWindowLong(child, -16);
@@ -411,9 +560,13 @@ namespace MachiningMonitor {
    SetWindowLong(child, -16, style);
    SetWindowPos(child, IntPtr.Zero, 0, 0, width, height, 0x0020 | 0x0004 | 0x0040);
   }
+
+  /// <summary>Performs resize for this workflow.</summary>
   public static void Resize(IntPtr child, int width, int height) {
    if(child != IntPtr.Zero) MoveWindow(child, 0, 0, width, height, true);
   }
+
+  /// <summary>Performs pause key data for this workflow.</summary>
   public static IntPtr PauseKeyData(bool release) {
    // SDL identifies letters by the physical scan code in bits 16..23.
    // A zero lParam produces SDL_SCANCODE_UNKNOWN, even with VK_P in wParam.
@@ -423,15 +576,21 @@ namespace MachiningMonitor {
    if(release) bits |= 0xC0000000U;
    return new IntPtr(unchecked((int)bits));
   }
+
+  /// <summary>Performs pause for this workflow.</summary>
   public static void Pause(IntPtr window) {
    if(window == IntPtr.Zero || !PostMessage(window, 0x100, (IntPtr)0x50, PauseKeyData(false)))
     throw new InvalidOperationException("Cannot control playback / Não é possível controlar a reprodução.");
    if(!PostMessage(window, 0x101, (IntPtr)0x50, PauseKeyData(true)))
     throw new InvalidOperationException("Cannot release pause key / Não é possível libertar a tecla de pausa.");
   }
+
+  /// <summary>Performs wait for playback state for this workflow.</summary>
   public bool WaitForPlaybackState(bool paused, int timeoutMs) {
    return WaitForPlaybackState(paused, timeoutMs, IntPtr.Zero);
   }
+
+  /// <summary>Performs wait for playback state for this workflow.</summary>
   public bool WaitForPlaybackState(bool paused, int timeoutMs, IntPtr window) {
    var watch = System.Diagnostics.Stopwatch.StartNew();
    double reference = Seconds; long lastSample = Samples; long startSample = lastSample;
@@ -461,6 +620,11 @@ namespace MachiningMonitor {
 '@
 }
 # Return the localized name associated with a quality level.
+
+<#
+.SYNOPSIS
+Returns quality name for the v366 recording compatibility workflow.
+#>
 function Get-QualityName {
     param([ValidateRange(0,5)][int]$Quality)
     $pt=@('Sem classificação','Não conforme','Deficiente','Conforme','Boa','Excelente')
@@ -468,11 +632,21 @@ function Get-QualityName {
     return Get-QualityText $en[$Quality] $pt[$Quality]
 }
 # Return the quality text used in the interface.
+
+<#
+.SYNOPSIS
+Returns quality display for the v366 recording compatibility workflow.
+#>
 function Get-QualityDisplay {
     param([ValidateRange(0,5)][int]$Quality)
     return '{0} - {1}' -f $Quality,(Get-QualityName $Quality)
 }
 # Explain the meaning of a quality level to the operator.
+
+<#
+.SYNOPSIS
+Returns quality meaning for the v366 recording compatibility workflow.
+#>
 function Get-QualityMeaning {
     param([ValidateRange(0,5)][int]$Quality)
     $pt=@('Ainda não foi avaliado.','Defeitos graves, fora de tolerância, acabamento inadequado, risco funcional.','Problemas relevantes, dentro da tolerância mas com defeitos visíveis, vibração, marcas, ruído, instabilidade.','Cumpre tolerâncias e requisitos funcionais. Acabamento normal. Sem defeitos críticos.','Acabamento superior, estabilidade, vibração controlada, classificação acima do mínimo requerido.','Acabamento ótimo, estabilidade perfeita, sem marcas, sem desvios, resultado ideal.')
@@ -480,35 +654,122 @@ function Get-QualityMeaning {
     return Get-QualityText $en[$Quality] $pt[$Quality]
 }
 # Map a quality level to its display color.
+
+<#
+.SYNOPSIS
+Returns quality color for the v366 recording compatibility workflow.
+#>
 function Get-QualityColor {
     param([ValidateRange(0,5)][int]$Quality)
     $colors=@('#BDBDBD','#D73027','#F49B43','#B5C86A','#55A84F','#16803C')
     return [Drawing.ColorTranslator]::FromHtml($colors[$Quality])
 }
-# Each explicit quality assessment rates the interval ending at its timestamp.
+
+<#
+.SYNOPSIS
+Blends the existing classification colors for a tenth-step visual quality value.
+#>
+function Get-InterpolatedQualityColor {
+    param([ValidateRange(0,5)][double]$Quality)
+    $lower=[int][Math]::Floor($Quality);$upper=[int][Math]::Ceiling($Quality)
+    $a=Get-QualityColor $lower
+    if($lower -eq $upper){return $a}
+    $b=Get-QualityColor $upper;$fraction=$Quality-$lower
+    $r=[int][Math]::Round($a.R+($b.R-$a.R)*$fraction,0,[MidpointRounding]::AwayFromZero)
+    $g=[int][Math]::Round($a.G+($b.G-$a.G)*$fraction,0,[MidpointRounding]::AwayFromZero)
+    $blue=[int][Math]::Round($a.B+($b.B-$a.B)*$fraction,0,[MidpointRounding]::AwayFromZero)
+    return [Drawing.Color]::FromArgb($r,$g,$blue)
+}
+
+<#
+.SYNOPSIS
+Builds cached visual quality intervals in tenths while retaining direct event-based jumps and constant first/final values.
+#>
+function Get-QualityColorSegments {
+    param($State)
+    if($State.Duration -le 0){return @()}
+    $initialQuality=(Get-PlaybackInitialValues $State.ContextEntries @()).Quality
+    foreach($cache in @($script:QualityColorSegmentCaches)){
+        if($cache -and [object]::ReferenceEquals($cache.Items,$State.Items) -and $cache.Duration -eq $State.Duration -and $cache.InitialQuality -eq $initialQuality){return $cache.Segments}
+    }
+    $points=@(Get-RecordingQualityCurve $State.Items $State.Duration $initialQuality)
+    $segments=@(
+        if(-not $points.Count){[pscustomobject]@{Start=0.0;End=[double]$State.Duration;Quality=0.0}}
+        else{
+            if($points[0].Time -gt 0){[pscustomobject]@{Start=0.0;End=$points[0].Time;Quality=[double]$points[0].Value}}
+            for($i=0;$i -lt $points.Count-1;$i++){
+                $a=$points[$i];$b=$points[$i+1]
+                $steps=[int][Math]::Round([Math]::Abs($b.Value-$a.Value)*10)
+                if($b.Step -or $a.Value -eq 0 -or $b.Value -eq 0 -or -not $steps){
+                    [pscustomobject]@{Start=$a.Time;End=$b.Time;Quality=[double]$a.Value};continue
+                }
+                $direction=[Math]::Sign($b.Value-$a.Value)
+                for($j=0;$j -lt $steps;$j++){
+                    [pscustomobject]@{Start=($a.Time+($b.Time-$a.Time)*$j/$steps);End=($a.Time+($b.Time-$a.Time)*($j+1)/$steps);Quality=([Math]::Round($a.Value+$direction*$j/10.0,1,[MidpointRounding]::AwayFromZero))}
+                }
+            }
+            $last=$points[-1]
+            if($last.Time -lt $State.Duration){[pscustomobject]@{Start=$last.Time;End=[double]$State.Duration;Quality=[double]$last.Value}}
+        }
+    )
+    $script:QualityColorSegmentCaches=@(@($script:QualityColorSegmentCaches|Select-Object -Last 3)+@{Items=$State.Items;Duration=$State.Duration;InitialQuality=$initialQuality;Segments=$segments})
+    return $segments
+}
+# Playback quality uses equal-duration gradual steps between explicit assessments (v177 / PowerShell v385).
+
+<#
+.SYNOPSIS
+Returns quality segments for the v366 recording compatibility workflow.
+#>
 function Get-QualitySegments {
     param($State)
     if ($State.Duration -le 0) { return @() }
-    $cursor=0.0
-    foreach ($item in @($State.Items | Where-Object {$_.occurrence -eq 'QualityClassificationChanged' -or (-not $_.occurrence -and $_.event_changes.quality)} | Sort-Object timestamp_seconds,created_at_utc,id)) {
-        $boundary=[Math]::Min([double]$State.Duration,[Math]::Max(0.0,[double]$item.timestamp_seconds))
-        $quality=if($item.occurrence -eq 'QualityClassificationChanged' -and $null -ne $item.value){[int]$item.value}else{[int]$item.quality}
-        if ($boundary -gt $cursor) { [pscustomobject]@{Start=$cursor; End=$boundary; Quality=$quality} }
-        $cursor=$boundary
+    $points=@(Get-RecordingQualityCurve $State.Items $State.Duration (Get-PlaybackInitialValues $State.ContextEntries @()).Quality)
+    if($points.Count -eq 0){[pscustomobject]@{Start=0.0;End=[double]$State.Duration;Quality=0};return}
+    if($points[0].Time -gt 0){[pscustomobject]@{Start=0.0;End=$points[0].Time;Quality=$points[0].Quality}}
+    for($i=0;$i -lt $points.Count-1;$i++){
+        $a=$points[$i];$b=$points[$i+1]
+        # Zero means unclassified, so never interpolate through it.
+        $steps=if($b.Step -or $a.Quality -eq 0 -or $b.Quality -eq 0){1}else{[Math]::Abs($b.Quality-$a.Quality)+1}
+        $distance=[Math]::Abs($b.Quality-$a.Quality)
+        $direction=[Math]::Sign($b.Quality-$a.Quality)
+        for($j=0;$j -lt $steps;$j++){
+            $start=if($j -eq 0){$a.Time}else{$a.Time+($b.Time-$a.Time)*($j-0.5)/$distance}
+            $end=if($j -eq $steps-1){$b.Time}else{$a.Time+($b.Time-$a.Time)*($j+0.5)/$distance}
+            [pscustomobject]@{Start=$start;End=$end;Quality=($a.Quality+$direction*$j)}
+        }
     }
-    # The portion after the final assessment has not yet been assessed.
-    if ($cursor -lt $State.Duration) { [pscustomobject]@{Start=$cursor; End=[double]$State.Duration; Quality=0} }
+    $last=$points[$points.Count-1]
+    if($last.Time -lt $State.Duration){[pscustomobject]@{Start=$last.Time;End=[double]$State.Duration;Quality=$last.Quality}}
+}
+
+function Get-QualityDurations {
+    param($State)
+    $totals=@(0.0,0.0,0.0,0.0,0.0,0.0)
+    foreach($segment in @(Get-QualitySegments $State)){$totals[[int]$segment.Quality]+=$segment.End-$segment.Start}
+    for($q=0;$q -le 5;$q++){[pscustomobject]@{Quality=$q;DurationSeconds=$totals[$q]}}
 }
 # Resolve the assessment covering a row's starting instant using the timeline's half-open intervals.
+
+<#
+.SYNOPSIS
+Returns interval quality for the v366 recording compatibility workflow.
+#>
 function Get-IntervalQuality {
     param([AllowEmptyCollection()][object[]]$Segments,[double]$Seconds)
     foreach($segment in $Segments){
         if($Seconds -ge $segment.Start -and $Seconds -lt $segment.End){return [int]$segment.Quality}
     }
+    if($Segments.Count -gt 0 -and $Seconds -eq $Segments[-1].End){return [int]$Segments[-1].Quality}
     return 0
 }
 
 # Read the recording start time used to convert relative positions to wall-clock times.
+
+<#
+.SYNOPSIS
+Returns annotation recording start for the v366 recording compatibility workflow.
+#>
 function Get-AnnotationRecordingStart {
     param([string]$Folder)
     $metadataPath=Join-Path $Folder 'metadata.json'
@@ -528,30 +789,42 @@ function Get-AnnotationRecordingStart {
     return $null
 }
 # Build the playback window title for the selected recording.
+
+<#
+.SYNOPSIS
+Returns quality playback title for the v366 recording compatibility workflow.
+#>
 function Get-QualityPlaybackTitle {
-    param([string]$Folder,[double]$Seconds=0,$Entries=$null)
+    param([string]$Folder,[double]$Seconds=0,$Entries=$null,$Items=@())
     $context=$null
     try {
         $metadata=Get-Content -LiteralPath (Join-Path $Folder 'metadata.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         $context=$metadata.Context
     } catch { }
     if($null -eq $Entries){$Entries=@(Read-RecordingContexts $Folder)}
-    $context=(Get-RecordingContextAt $Entries $Seconds).context
-    $fields=@($context.Machine,$context.Work,$context.Operation,$context.Tool.Type)
+    $context=(Get-ProjectedRecordingContextAt $Entries $Items $Seconds).context
+    $fields=@($context.Machine,(Get-RecordingProgramName $context),$context.Operation,$context.Tool.Type)
     $values=@(foreach ($field in $fields) {
         $text=([string]$field -replace '[\x00-\x1F\x7F]',' ').Trim()
         if ([string]::IsNullOrWhiteSpace($text)) { '-' } else { $text }
     })
     $prefix=Get-QualityText 'Machining Monitor - Recording' 'Machining Monitor - Gravação'
+    $broadcast=Get-ApplicationBroadcast
+    if($broadcast -and $broadcast.Session){$values+=('RTSP '+$broadcast.Config.Port)}
     return $prefix+': '+([IO.Path]::GetFileName($Folder.TrimEnd('\','/')))+'  |  '+($values -join '  |  ')
 }
 # Build the playback and event-management window and wire its controls to shared state.
+
+<#
+.SYNOPSIS
+Creates quality panel for the v366 recording compatibility workflow.
+#>
 function New-QualityPanel {
     param($Player, [string]$Folder, [double]$DurationSeconds=0, [switch]$DeferShow)
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     if (-not ('MachiningMonitor.BufferedTimeline' -as [type])) {
-        Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
+        Import-PlaybackType -TypeName 'MachiningMonitor.BufferedTimeline' -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'
 namespace MachiningMonitor {
  public static class TrackbarGeometry {
   [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -612,7 +885,7 @@ namespace MachiningMonitor {
     # Read before permitting writes. A corrupt file is never silently replaced.
     $state.ContextEntries=@(Read-RecordingContexts $Folder)
     Test-RecordingContexts $state.ContextEntries $DurationSeconds
-    $state.Items = @(Read-QualityAnnotations $state.Path)
+    $state.Items = @(Read-QualityAnnotations $state.Path $state.ContextEntries)
     $state.RecordingStart=Get-AnnotationRecordingStart $Folder
     if ($null -ne $Player) { $state.Clock.Start($Player.StandardError) }
     $form = New-Object MachiningMonitor.StablePlaybackForm
@@ -665,22 +938,31 @@ namespace MachiningMonitor {
         $s=$sender.Tag; if ($s.Duration -le 0) { return }
         $range=Get-TimelineRange $s
         Draw-TimelineScale $s $eventArgs.Graphics
-        foreach ($segment in @(Get-QualitySegments $s)) {
+        foreach ($segment in @(Get-QualityColorSegments $s)) {
             $left=[single][Math]::Max(0,($range.X+$segment.Start/$s.Duration*($range.Y-$range.X)))
             $right=[single][Math]::Min($sender.ClientSize.Width,($range.X+$segment.End/$s.Duration*($range.Y-$range.X)))
             if ($right -le $left) { continue }
-            $brush=New-Object Drawing.SolidBrush((Get-QualityColor $segment.Quality))
-            try { $eventArgs.Graphics.FillRectangle($brush,$left,[single]4,[single]($right-$left),[single]8) }
+            $brush=New-Object Drawing.SolidBrush((Get-InterpolatedQualityColor $segment.Quality))
+            try { $eventArgs.Graphics.FillRectangle($brush,$left,[single]14,[single]($right-$left),[single]8) }
             finally { $brush.Dispose() }
         }
         foreach($entry in $s.ContextEntries){
             $cx=[single]($range.X+$entry.timestamp_seconds/$s.Duration*($range.Y-$range.X))
-            if($cx -ge 0 -and $cx -le $sender.ClientSize.Width){$contextPen=New-Object Drawing.Pen([Drawing.Color]::Purple,[single]2);try{$eventArgs.Graphics.DrawLine($contextPen,$cx,0,$cx,22)}finally{$contextPen.Dispose()}}
+            if($cx -ge 0 -and $cx -le $sender.ClientSize.Width){$contextPen=New-Object Drawing.Pen([Drawing.Color]::Purple,[single]2);try{$eventArgs.Graphics.DrawLine($contextPen,$cx,12,$cx,24)}finally{$contextPen.Dispose()}}
         }
         foreach ($item in $s.Items) {
             $x=[single]($range.X+[Math]::Min(1.0,$item.timestamp_seconds/$s.Duration)*($range.Y-$range.X))
-            if ($x -ge 0 -and $x -le $sender.ClientSize.Width) { $eventArgs.Graphics.DrawLine([Drawing.Pens]::CornflowerBlue,$x,0,$x,22) }
+            if ($x -ge 0 -and $x -le $sender.ClientSize.Width) {
+                $eventColor=[Drawing.Color]::CornflowerBlue
+                if($item.occurrence -eq 'QualityClassificationChanged' -or (-not $item.occurrence -and $item.event_changes.quality)){
+                    $rating=if($item.occurrence -eq 'QualityClassificationChanged' -and $null -ne $item.value){Convert-RecordingQualityValue $item.value}else{Convert-RecordingQualityValue $item.quality}
+                    $eventColor=Get-QualityColor $rating
+                }
+                $eventPen=New-Object Drawing.Pen($eventColor,[single]3)
+                try{$eventArgs.Graphics.DrawLine($eventPen,$x,12,$x,24)}finally{$eventPen.Dispose()}
+            }
         }
+        Draw-TimelineOccurrenceLabels $s $eventArgs.Graphics
         Draw-TimelinePlayhead $s $eventArgs.Graphics
     })
     $timeline.Add_MouseDown({ param($sender,$eventArgs)
@@ -738,8 +1020,9 @@ namespace MachiningMonitor {
         $sender.Cursor=if($sender.Tag.Duration -gt 0 -and $eventArgs.Y -le 22 -and [Math]::Abs($eventArgs.X-(Get-TimelineIndicatorX $sender.Tag)) -le 8){[Windows.Forms.Cursors]::SizeWE}else{[Windows.Forms.Cursors]::Default}
         $s=$sender.Tag; $range=Get-TimelineRange $s
         $time=[Math]::Max(0.0,[Math]::Min($s.Duration,($s.Duration*($eventArgs.X-$range.X)/[Math]::Max(1.0,$range.Y-$range.X))))
-        $entry=Get-RecordingContextAt $s.ContextEntries $time
-        $text=(Format-AnnotationTime $time)+' | '+(Get-QualityText 'Context/program: ' 'Contexto/programa: ')+$entry.context.Work+' | '+$entry.context.Operation+' | '+$entry.context.Tool.Tool
+        $text=Get-PlaybackNumericTooltip $s.ContextEntries $s.Items $s.Duration $time
+        $occurrences=@(Get-TimelineOccurrenceTooltip $s $eventArgs.X)
+        if($occurrences.Count){$text+=[Environment]::NewLine+($occurrences -join [Environment]::NewLine)}
         if ($s.Tooltip.GetToolTip($sender) -ne $text) { $s.Tooltip.SetToolTip($sender,$text) }
     })
     $timeline.Add_MouseLeave({ param($sender,$eventArgs)
@@ -847,6 +1130,11 @@ namespace MachiningMonitor {
     if(-not $DeferShow){Initialize-PlaybackStartupLayout $form;$form.Show()}
     return $form
 }
+
+<#
+.SYNOPSIS
+Initializes playback startup layout for the v366 recording compatibility workflow.
+#>
 function Initialize-PlaybackStartupLayout {
     param($Form)
     $s=$Form.Tag
@@ -867,13 +1155,23 @@ function Initialize-PlaybackStartupLayout {
     }
 }
 # Ask the operator to confirm removal of the selected event records.
+
+<#
+.SYNOPSIS
+Confirms quality event removal for the v366 recording compatibility workflow.
+#>
 function Confirm-QualityEventRemoval {
     param($Owner,[int]$Count)
     $text=(Get-QualityText 'Delete selected events: ' 'Eliminar os eventos selecionados: ')+$Count+'?'
     if(-not (([Windows.Forms.MessageBox]::Show($Owner,$text,(Get-QualityText 'Delete events' 'Eliminar eventos'),'YesNo','Question','Button2') -eq 'Yes'))){return $false}
-    return Confirm-DeletionAuthorization $Owner 'Eliminar eventos'
+    return Confirm-DeletionAuthorization $Owner (Get-LocalizedUiText "Eliminar eventos")
 }
 # Remove selected annotations and refresh the saved timeline and list.
+
+<#
+.SYNOPSIS
+Removes selected quality events for the v366 recording compatibility workflow.
+#>
 function Remove-SelectedQualityEvents {
     param($State)
     $ids=@($State.List.SelectedItems | Where-Object {$_.Tag.RowKind -ne 'Context'} | ForEach-Object { $_.Tag.id })
@@ -883,17 +1181,30 @@ function Remove-SelectedQualityEvents {
     Update-QualityList $State; Update-QualityActionAvailability $State
 }
 # Display a localized error message in the graphical interface.
+
+<#
+.SYNOPSIS
+Displays quality error for the v366 recording compatibility workflow.
+#>
 function Show-QualityError {
     param([string]$Message)
+    $Message=Get-LocalizedUiMessage $Message
     [void][Windows.Forms.MessageBox]::Show($Message, (Get-QualityText 'Rating annotation error' 'Erro na anotação de classificação'), 'OK', 'Error')
 }
 # Toggle playback pause and synchronize the controls with the playback session.
+
+<#
+.SYNOPSIS
+Switches quality pause for the v366 recording compatibility workflow.
+#>
 function Switch-QualityPause {
     param($State,[switch]$ExtractionPreview)
     $broadcast=Get-ApplicationBroadcast
     if(-not $ExtractionPreview -and $broadcast){Write-QualityDiagnostic $State ('pause-toggle target='+(-not $State.Paused)+' analyzerUnavailable='+$broadcast.AnalysisUnavailable+' analyzerEnabled='+$broadcast.Config.AnalyzerEnabled)}
     if(-not $ExtractionPreview -and $broadcast -and ($broadcast.AnalysisHolding -or $broadcast.AnalysisArmed)){
-        Stop-AnalyzerPlayback;$broadcast.AnalysisArmed=$false;$broadcast.AnalysisHolding=$false;$State.Paused=$true;Update-QualityLabel $State;return
+        $broadcast.AnalysisArmed=$false;$broadcast.AnalysisHolding=$false;$broadcast.AnalysisResumeWithoutHold=$false
+        if(-not $State.Paused){Set-AnalysisPlayerPaused $State $true}
+        $State.Paused=$true;Update-QualityLabel $State;return
     }
     if(-not $ExtractionPreview -and $State.Split -and $State.Split.Preview){
         if(-not $State.Paused -or $State.Split.Preview.Starting){return}
@@ -907,11 +1218,6 @@ function Switch-QualityPause {
         return
     }
     $targetPaused = -not $State.Paused
-    if(-not $targetPaused -and $broadcast -and $broadcast.Config.AnalyzerEnabled -and -not $broadcast.AnalysisUnavailable){
-        $broadcast.AnalysisArmed=$true;$broadcast.AnalysisHolding=$true
-        Update-QualityLabel $State
-        return
-    }
     if ($State.NativeMpv) {
         if (-not $State.Clock.SetPaused($targetPaused,2500)) { throw (Get-QualityText 'Player pause command timed out.' 'O leitor não confirmou o comando de pausa.') }
         $State.Paused=$targetPaused; $State.PauseToConfirm=$null; Update-QualityLabel $State
@@ -926,6 +1232,11 @@ function Switch-QualityPause {
     Update-QualityLabel $State
 }
 # Persist event-column widths and ordering for later sessions.
+
+<#
+.SYNOPSIS
+Persists event column layout for the v366 recording compatibility workflow.
+#>
 function Save-EventColumnLayout {
     param($List)
     $layout=$List.EventColumnLayout
@@ -937,6 +1248,11 @@ function Save-EventColumnLayout {
     }catch{Write-Warning $_.Exception.Message}
 }
 # Restore the saved column layout or apply the defaults for this list type.
+
+<#
+.SYNOPSIS
+Initializes event column layout for the v366 recording compatibility workflow.
+#>
 function Initialize-EventColumnLayout {
     param($List,[ValidateSet('playback','recording')][string]$Kind)
     if($List.Columns.Count -notin @(7,8) -or $null -ne $List.EventColumnLayout){return}
@@ -993,6 +1309,11 @@ function Initialize-EventColumnLayout {
     Request-EventColumnFit $List
 }
 # Fit the observations column into the remaining list width.
+
+<#
+.SYNOPSIS
+Fits observations column for the v366 recording compatibility workflow.
+#>
 function Fit-ObservationsColumn {
     param($List,[switch]$RefreshScroll)
     if ($List.Columns.Count -notin @(6,7,8)) { return }
@@ -1011,12 +1332,22 @@ function Fit-ObservationsColumn {
     }finally{if($null -ne $layout){$layout.Fitting=$false}}
 }
 # Format changed numeric values for the event list.
+
+<#
+.SYNOPSIS
+Formats event change number for the v366 recording compatibility workflow.
+#>
 function Format-EventChangeNumber {
     param($Value)
     if($null -eq $Value){return '-'}
     return ([double]$Value).ToString('0.########',[Globalization.CultureInfo]::CurrentCulture)
 }
 # Describe the machining and context changes relative to the preceding event.
+
+<#
+.SYNOPSIS
+Returns event changes text for the v366 recording compatibility workflow.
+#>
 function Get-EventChangesText {
     param($Item,$PreviousParameters,$PreviousEvent,$MachineStates=$null)
     # Atomic events display their occurrence and assigned value without inherited snapshot changes.
@@ -1055,6 +1386,11 @@ function Get-EventChangesText {
     return $changes -join '; '
 }
 # Prepare multiline observations for compact display in a list row.
+
+<#
+.SYNOPSIS
+Returns event list cell tooltip for the v366 recording compatibility workflow.
+#>
 function Get-EventListCellTooltip {
     param($List,$Item,$SubItem)
     if(-not $Item){return ''}
@@ -1072,6 +1408,11 @@ function Get-EventListCellTooltip {
     $text+=[Environment]::NewLine+[Environment]::NewLine+$help
     return $text
 }
+
+<#
+.SYNOPSIS
+Formats annotation observations for list for the v366 recording compatibility workflow.
+#>
 function Format-AnnotationObservationsForList {
     param([string]$Text)
     $result=''; $previous=''
@@ -1088,6 +1429,11 @@ function Format-AnnotationObservationsForList {
     return $result
 }
 # Collapse is a presentation choice for this management window only.
+
+<#
+.SYNOPSIS
+Sets event list context expansion for the v366 recording compatibility workflow.
+#>
 function Set-EventListContextExpansion {
     param($State,[ValidateSet('Expand','Collapse','ExpandAll','CollapseAll')][string]$Action,[string]$ContextId)
     if($null -eq $State.CollapsedEventContexts){$State.CollapsedEventContexts=@{}}
@@ -1103,6 +1449,11 @@ function Set-EventListContextExpansion {
         if($row.Tag.RowKind -eq 'Context' -and $row.Tag.Entry.id -eq $ContextId){$row.Selected=$true;$row.Focused=$true;$row.EnsureVisible();break}
     }
 }
+
+<#
+.SYNOPSIS
+Initializes event list context menu for the v366 recording compatibility workflow.
+#>
 function Initialize-EventListContextMenu {
     param($State)
     $menu=New-Object Windows.Forms.ContextMenuStrip
@@ -1176,6 +1527,11 @@ function Initialize-EventListContextMenu {
     })
     $State.List.Add_Disposed({param($sender,$eventArgs) $sender.ContextRowsMenu.Dispose();$sender.EventRowsMenu.Dispose()})
 }
+
+<#
+.SYNOPSIS
+Returns event menu action tooltip for the v366 recording compatibility workflow.
+#>
 function Get-EventMenuActionTooltip {
     param([string]$Action)
     $buttonText=switch($Action){
@@ -1194,6 +1550,11 @@ function Get-EventMenuActionTooltip {
         'CollapseAll' {return (Get-QualityText 'Hide the events in all contexts/programs.' 'Oculta os eventos de todos os contextos/programas.')}
     }
 }
+
+<#
+.SYNOPSIS
+Removes event list context for the v366 recording compatibility workflow.
+#>
 function Remove-EventListContext {
     param($State,[string]$ContextId)
     if(-not $State.Clock.Ready -or $State.Seeking -or $State.Dragging -or $null -ne $State.PendingSeek){return}
@@ -1206,11 +1567,16 @@ function Remove-EventListContext {
     }
 }
 # Context separators are view rows, never event records or persisted annotations.
+
+<#
+.SYNOPSIS
+Adds event list context row for the v366 recording compatibility workflow.
+#>
 function Add-EventListContextRow {
     param($State,$Entry,[double]$End,[string[]]$SelectedIds)
     $hour='-'
     if($null -ne $State.RecordingStart){$hour=$State.RecordingStart.AddSeconds([double]$Entry.timestamp_seconds).ToString('HH:mm:ss.fff',[Globalization.CultureInfo]::InvariantCulture)}
-    $program=([string]$Entry.context.Work -replace '[\r\n\t]+',' ').Trim()
+    $program=([string](Get-RecordingProgramName $Entry.context) -replace '[\r\n\t]+',' ').Trim()
     $operation=([string]$Entry.context.Operation -replace '[\r\n\t]+',' ').Trim()
     $text=$program+' | '+$operation
     $row=New-Object Windows.Forms.ListViewItem($hour)
@@ -1224,6 +1590,11 @@ function Add-EventListContextRow {
     [void]$State.List.Items.Add($row)
     if($row.Tag.id -in $SelectedIds){$row.Selected=$true}
 }
+
+<#
+.SYNOPSIS
+Handles event list context for the v366 recording compatibility workflow.
+#>
 function Edit-EventListContext {
     param($State)
     if(-not $State.Clock.Ready -or $State.Seeking -or $State.Dragging -or $null -ne $State.PendingSeek){return}
@@ -1237,6 +1608,11 @@ function Edit-EventListContext {
     foreach($row in $State.List.Items){if($row.Tag.id -eq $tag.id){$row.Selected=$true;$row.Focused=$true;$row.EnsureVisible();break}}
 }
 # Reconstruct independent controller state and physical activity at each event instant.
+
+<#
+.SYNOPSIS
+Returns event status projection for the v366 recording compatibility workflow.
+#>
 function Get-EventStatusProjection {
     param([AllowEmptyCollection()][object[]]$Items)
     $result=@{};$state='unknown';$activity='unknown'
@@ -1266,9 +1642,17 @@ function Get-EventStatusProjection {
 }
 
 # Rebuild event rows, including effective values, colors and change descriptions.
+
+<#
+.SYNOPSIS
+Updates quality list for the v366 recording compatibility workflow.
+#>
 function Update-QualityList {
     param($State)
     $qualitySegments=@(Get-QualitySegments $State)
+    $durationText=@(Get-QualityDurations $State | ForEach-Object { (Get-QualityDisplay $_.Quality)+': '+[TimeSpan]::FromSeconds($_.DurationSeconds).ToString('hh\:mm\:ss\.fff') }) -join [Environment]::NewLine
+    $State.Tooltip.SetToolTip($State.TotalLabel,$durationText)
+    $State.TotalLabel.AccessibleDescription=$durationText
     $statusAtEvent=Get-EventStatusProjection @($State.Items)
     $activityChoices=@((Get-MachineActivities).activities)
     $selectedIds=@($State.List.SelectedItems | ForEach-Object {$_.Tag.id})
@@ -1344,6 +1728,11 @@ function Update-QualityList {
     if ($null -ne $State.Timeline) { $State.Timeline.Invalidate() }
 }
 # Read the current playback position from the active clock/session.
+
+<#
+.SYNOPSIS
+Returns quality position for the v366 recording compatibility workflow.
+#>
 function Get-QualityPosition {
     param($State)
     if ($State.Ended) { return [double]$State.Duration }
@@ -1351,6 +1740,11 @@ function Get-QualityPosition {
 }
 # Highlight the annotation corresponding to the current playback time.
 # Native item images keep the marker independent from timestamps and selection colors.
+
+<#
+.SYNOPSIS
+Initializes current event marker for the v366 recording compatibility workflow.
+#>
 function Initialize-CurrentEventMarker {
     param($State)
     if($State.EventMarkerImages){return}
@@ -1378,6 +1772,11 @@ function Initialize-CurrentEventMarker {
     if($State.List.Columns.Count -and $State.List.Columns[0].Width -lt $width){$State.List.Columns[0].Width=$width}
     $State.List.Add_Disposed({param($sender,$eventArgs) if($sender.SmallImageList){$sender.SmallImageList.Dispose()}})
 }
+
+<#
+.SYNOPSIS
+Updates current annotation highlight for the v366 recording compatibility workflow.
+#>
 function Update-CurrentAnnotationHighlight {
     param($State,[double]$Seconds)
     Initialize-CurrentEventMarker $State
@@ -1417,6 +1816,11 @@ function Update-CurrentAnnotationHighlight {
     }
 }
 # Determine the time range represented by the playback timeline.
+
+<#
+.SYNOPSIS
+Returns timeline range for the v366 recording compatibility workflow.
+#>
 function Get-TimelineRange {
     param($State)
     $key='{0}:{1}:{2}:{3}' -f $State.Slider.Handle,$State.Slider.Width,$State.Slider.Left,$State.Timeline.Left
@@ -1434,6 +1838,11 @@ function Get-TimelineRange {
     return New-Object Drawing.PointF([single]$left,[single]($left+$State.Duration*$scale))
 }
 # Choose readable tick spacing from the visible duration and the measured label width.
+
+<#
+.SYNOPSIS
+Returns timeline scale ticks for the v366 recording compatibility workflow.
+#>
 function Get-TimelineScaleTicks {
     param($State,[double]$LabelWidth)
     $window=Get-TimelineWindow $State
@@ -1458,6 +1867,11 @@ function Get-TimelineScaleTicks {
     }
 }
 # Draw the ruler inside the same control so zoom, pan and resize repaint it together.
+
+<#
+.SYNOPSIS
+Handles timeline scale for the v366 recording compatibility workflow.
+#>
 function Draw-TimelineScale {
     param($State,$Graphics)
     $font=$State.Timeline.Font
@@ -1465,11 +1879,11 @@ function Draw-TimelineScale {
     $labelWidth=$Graphics.MeasureString($sample,$font).Width
     $ticks=@(Get-TimelineScaleTicks $State $labelWidth)
     $limits=$State.TimelineRange
-    $Graphics.DrawLine([Drawing.Pens]::DimGray,[single]$limits.X,[single]14,[single]$limits.Y,[single]14)
+    $Graphics.DrawLine([Drawing.Pens]::DimGray,[single]$limits.X,[single]22,[single]$limits.Y,[single]22)
     $previousRight=-1000.0
     foreach ($tick in $ticks) {
         $x=[single]$tick.X
-        $Graphics.DrawLine([Drawing.Pens]::DimGray,$x,[single]12,$x,[single]17)
+        $Graphics.DrawLine([Drawing.Pens]::DimGray,$x,[single]20,$x,[single]25)
         $size=$Graphics.MeasureString($tick.Label,$font)
         $left=[Math]::Max(0.0,[Math]::Min(($State.Timeline.ClientSize.Width-$size.Width),($x-$size.Width/2)))
         # Keep endpoint labels inside the control and skip any that would overlap.
@@ -1479,6 +1893,11 @@ function Draw-TimelineScale {
     }
 }
 # Normalize the visible interval against the current recording duration.
+
+<#
+.SYNOPSIS
+Returns timeline window for the v366 recording compatibility workflow.
+#>
 function Get-TimelineWindow {
     param($State)
     $duration=[Math]::Max(0.0,[double]$State.Duration)
@@ -1490,17 +1909,27 @@ function Get-TimelineWindow {
 # Map the precise indicator time relative to the visible window, avoiding global-slider rounding
 # and cancellation of large single-precision virtual coordinates at one-second zoom.
 # Editor-style playhead: a downward red head and a slightly thicker vertical stem.
+
+<#
+.SYNOPSIS
+Handles timeline playhead for the v366 recording compatibility workflow.
+#>
 function Draw-TimelinePlayhead {
     param($State,$Graphics)
     $x=[single](Get-TimelineIndicatorX $State)
     if($x -lt 0 -or $x -gt $State.Timeline.ClientSize.Width){return}
     $pen=New-Object Drawing.Pen([Drawing.Color]::Red,[single]2)
     try{
-        $Graphics.DrawLine($pen,$x,[single]6,$x,[single]17)
-        $points=[Drawing.PointF[]]@((New-Object Drawing.PointF(($x-5),0)),(New-Object Drawing.PointF(($x+5),0)),(New-Object Drawing.PointF($x,7)))
+        $Graphics.DrawLine($pen,$x,[single]18,$x,[single]25)
+        $points=[Drawing.PointF[]]@((New-Object Drawing.PointF(($x-5),12)),(New-Object Drawing.PointF(($x+5),12)),(New-Object Drawing.PointF($x,19)))
         $Graphics.FillPolygon([Drawing.Brushes]::Red,$points)
     }finally{$pen.Dispose()}
 }
+
+<#
+.SYNOPSIS
+Returns timeline indicator x for the v366 recording compatibility workflow.
+#>
 function Get-TimelineIndicatorX {
     param($State)
     [void](Get-TimelineRange $State)
@@ -1514,6 +1943,11 @@ function Get-TimelineIndicatorX {
     if($State.TimelineCursorDrag){$position=$State.TimelineCursorDragPosition}
     return ($limits.X+([double]$position-$window.Start)/$window.Span*($limits.Y-$limits.X))
 }
+
+<#
+.SYNOPSIS
+Starts timeline cursor drag for the v366 recording compatibility workflow.
+#>
 function Start-TimelineCursorDrag {
     param($State,[double]$X,[double]$Y)
     if($State.Duration -le 0 -or -not $State.Context -or $State.Dragging -or $Y -lt 0 -or $Y -gt 22){return $false}
@@ -1527,6 +1961,11 @@ function Start-TimelineCursorDrag {
     if($State.Split){Update-SplitExtractionAvailability $State}
     return $true
 }
+
+<#
+.SYNOPSIS
+Moves timeline cursor drag for the v366 recording compatibility workflow.
+#>
 function Move-TimelineCursorDrag {
     param($State,[double]$X)
     $drag=$State.TimelineCursorDrag;if(-not $drag){return}
@@ -1535,6 +1974,11 @@ function Move-TimelineCursorDrag {
     $State.Slider.Value=[int]($State.TimelineCursorDragPosition/$State.Duration*$State.Slider.Maximum)
     $State.Timeline.Invalidate()
 }
+
+<#
+.SYNOPSIS
+Completes timeline cursor drag for the v366 recording compatibility workflow.
+#>
 function Complete-TimelineCursorDrag {
     param($State)
     if(-not $State.TimelineCursorDrag){return}
@@ -1546,6 +1990,11 @@ function Complete-TimelineCursorDrag {
     Request-QualitySeek $State $target -FromTimeline
 }
 # Follow active playback in the zoomed window; preserve manual navigation while paused.
+
+<#
+.SYNOPSIS
+Updates timeline playback follow for the v366 recording compatibility workflow.
+#>
 function Update-TimelinePlaybackFollow {
     param($State,[double]$Position)
     if ($State.Paused -or $State.Ended -or $State.Dragging -or $State.Seeking -or
@@ -1553,6 +2002,11 @@ function Update-TimelinePlaybackFollow {
     Center-TimelinePosition $State $Position
 }
 # Share centering between active playback and explicit timeline seeks, including while paused.
+
+<#
+.SYNOPSIS
+Handles timeline position for the v366 recording compatibility workflow.
+#>
 function Center-TimelinePosition {
     param($State,[double]$Position)
     if ($State.Duration -le 0 -or $null -eq $State.Timeline -or
@@ -1571,6 +2025,11 @@ function Center-TimelinePosition {
     }
 }
 # The wheel zooms at the pointer without requiring a keyboard modifier.
+
+<#
+.SYNOPSIS
+Moves timeline window for the v366 recording compatibility workflow.
+#>
 function Move-TimelineWindow {
     param($State,[double]$X,[int]$Delta,[bool]$Zoom)
     $duration=[double]$State.Duration
@@ -1596,6 +2055,11 @@ function Move-TimelineWindow {
     $State.Timeline.Invalidate()
 }
 # Find the quality in effect at the requested relative time.
+
+<#
+.SYNOPSIS
+Sets timeline scale preset for the v366 recording compatibility workflow.
+#>
 function Set-TimelineScalePreset {
     param($State,[double]$Step)
     if($State.Duration -le 0 -or $Step -le 0 -or $State.Dragging){return}
@@ -1611,18 +2075,33 @@ function Set-TimelineScalePreset {
     $State.Tooltip.Hide($State.Timeline);$State.Tooltip.SetToolTip($State.Timeline,$null)
     $State.Timeline.Invalidate()
 }
+
+<#
+.SYNOPSIS
+Returns current quality for the v366 recording compatibility workflow.
+#>
 function Get-CurrentQuality {
     param($State, [double]$Seconds)
     # The label, list and timeline share the same retrospective assessment intervals.
     return Get-IntervalQuality @(Get-QualitySegments $State) $Seconds
 }
 # Convert seconds to the time representation used by annotation controls.
+
+<#
+.SYNOPSIS
+Formats annotation time for the v366 recording compatibility workflow.
+#>
 function Format-AnnotationTime {
     param([double]$Seconds)
     $ms=[long][Math]::Round($Seconds*1000,0,[MidpointRounding]::AwayFromZero)
     return ('{0:00}:{1:00}:{2:00}.{3:000}' -f [long][Math]::Floor($ms/3600000.0),[int][Math]::Floor(($ms%3600000)/60000.0),[int][Math]::Floor(($ms%60000)/1000.0),($ms%1000))
 }
 # Parse a displayed time and validate it against the allowed recording range.
+
+<#
+.SYNOPSIS
+Converts annotation time for the v366 recording compatibility workflow.
+#>
 function Convert-AnnotationTime {
     param([string]$Text,[ValidateSet('Clock','Seconds')][string]$Format,[double]$Maximum=0)
     if ([string]::IsNullOrWhiteSpace($Text)) { throw (Get-QualityText 'Set the time.' 'Defina o tempo.') }
@@ -1643,6 +2122,11 @@ function Convert-AnnotationTime {
     return $rounded
 }
 # Refresh the absolute date/time derived from the event's relative position.
+
+<#
+.SYNOPSIS
+Updates annotation wall time for the v366 recording compatibility workflow.
+#>
 function Update-AnnotationWallTime {
     param($Context)
     $display='-'
@@ -1654,6 +2138,11 @@ function Update-AnnotationWallTime {
     $Context.WallTime.Text=$caption + $display
 }
 # Attach validation feedback to fields in the annotation dialog.
+
+<#
+.SYNOPSIS
+Adds annotation field warnings for the v366 recording compatibility workflow.
+#>
 function Add-AnnotationFieldWarnings {
     param($Dialog)
     $c=$Dialog.Tag
@@ -1666,11 +2155,18 @@ function Add-AnnotationFieldWarnings {
 }
 # Keep the editor's alternative time representations synchronized.
 # Compact the atomic editor and reserve validation space only while a time field is invalid.
+
+<#
+.SYNOPSIS
+Sets compact atomic event layout for the v366 recording compatibility workflow.
+#>
 function Set-CompactAtomicEventLayout {
     param($Dialog)
     $c=$Dialog.Tag
     if(-not $c.CompactFields){return}
+    $causeOffset=Update-RecordingQualityCauseEditor $Dialog
     $offset=if($c.TimeValid){0}else{34}
+    if($c.CauseCombo){$c.CauseLabel.SetBounds(12,(136+$offset),175,22);$c.CauseCombo.SetBounds(191,(133+$offset),289,25)}
     $c.CompactFields.TimeLabel.SetBounds(12,6,190,18)
     $c.CompactFields.SecondsLabel.SetBounds(218,6,125,18)
     $c.ClockInput.SetBounds(12,25,190,23);$c.SecondsInput.SetBounds(218,25,125,23)
@@ -1679,12 +2175,77 @@ function Set-CompactAtomicEventLayout {
     $c.OccurrenceLabel.SetBounds(12,(79+$offset),100,20);$c.Occurrence.SetBounds(116,(76+$offset),364,25)
     $c.ValueLabel.SetBounds(12,(109+$offset),100,20)
     $c.Value.SetBounds(116,(106+$offset),364,25);$c.ValueCombo.SetBounds(116,(106+$offset),364,25)
-    $c.CompactFields.NotesLabel.SetBounds(12,(136+$offset),468,18);$c.Notes.SetBounds(12,(155+$offset),468,60)
-    $c.Save.SetBounds(282,(223+$offset),95,28);$c.CompactFields.Cancel.SetBounds(385,(223+$offset),95,28)
-    if($c.CompactFields.StopCapture){$c.CompactFields.StopCapture.SetBounds(12,(223+$offset),180,28)}
-    $Dialog.ClientSize=New-Object Drawing.Size(492,(259+$offset))
+    $c.CompactFields.NotesLabel.SetBounds(12,(136+$offset+$causeOffset),468,18);$c.Notes.SetBounds(12,(155+$offset+$causeOffset),468,60)
+    $c.Save.SetBounds(282,(223+$offset+$causeOffset),95,28);$c.CompactFields.Cancel.SetBounds(385,(223+$offset+$causeOffset),95,28)
+    if($c.CompactFields.StopCapture){$c.CompactFields.StopCapture.SetBounds(12,(223+$offset+$causeOffset),180,28)}
+    $Dialog.ClientSize=New-Object Drawing.Size($(if($c.ContextTabs){1000}else{492}),(259+$offset+$causeOffset))
+    if($c.ContextTabs){$c.ContextTabs.SetBounds(504,6,484,(247+$offset+$causeOffset))}
 }
 
+
+<#
+.SYNOPSIS
+Adds event context field nodes for the v366 recording compatibility workflow.
+#>
+function Add-EventContextFieldNodes {
+    param($Nodes,$Value,[string]$Name='')
+    $labels=@{
+        Machine='Máquina';MachineName='Nome da máquina';MachineId='ID da máquina';ProgramName='Programa';ProgramPath='Caminho do programa'
+        Operator='Operador';Work='Trabalho';Part='Peça';PartMaterial='Material da peça';Operation='Operação';Strategy='Estratégia'
+        Tool='Ferramenta';Type='Tipo';Material='Material';HeightMm='Altura (mm)';DiameterMm='Diâmetro (mm)';CornerRadiusMm='Raio de canto (mm)'
+        Flutes='Arestas de corte';RemainingUsePercent='Utilização restante (%)';UsageTimeAtProgramStartMinutes='Tempo de uso no início (min)';UsageTimeMinutes='Tempo de uso (min)'
+        Parameters='Parâmetros';StkXY='Sobremetal XY';StkZ='Sobremetal Z';IncXY='Incremento XY';IncZ='Incremento Z'
+        SpindleSpeed='Rotação do fuso';FeedRate='Avanço';ProgrammedRpm='Programada (rpm)';AdjustedRpm='Ajustada (rpm)'
+        ProgrammedMmPerMin='Programado (mm/min)';AdjustedMmPerMin='Ajustado (mm/min)';AdjustmentPercent='Ajuste (%)'
+        MachineState='Estado da máquina';MachineActivity='Atividade da máquina';QualityClassification='Classificação';ActualSpindleRpm='Rotação real (rpm)'
+        ActualFeedMmPerMin='Avanço real (mm/min)';SPowerPercent='Potência S (%)';WPowerPercent='Potência W (%)';Notes='Notas'
+    }
+    $caption=if($labels.ContainsKey($Name) -and $script:UiLanguage -eq 'pt'){$labels[$Name]}else{$Name}
+    if($Value -is [pscustomobject]){
+        $node=New-Object Windows.Forms.TreeNode($caption)
+        foreach($property in $Value.PSObject.Properties){Add-EventContextFieldNodes $node.Nodes $property.Value $property.Name}
+        [void]$Nodes.Add($node)
+        return
+    }
+    $display=if($null -eq $Value -or [string]::IsNullOrWhiteSpace([string]$Value)){'—'}elseif($Value -is [bool]){[string]$Value}else{[string]$Value}
+    [void]$Nodes.Add((New-Object Windows.Forms.TreeNode(($caption+': '+$display))))
+}
+
+
+<#
+.SYNOPSIS
+Updates event context preview for the v366 recording compatibility workflow.
+#>
+function Update-EventContextPreview {
+    param($Dialog)
+    $c=$Dialog.Tag
+    if(-not $c.ContextTabs -or -not $c.TimeValid -or $null -eq $c.Occurrence.SelectedItem){return}
+    try{
+        $value=Get-EditedEventValue $c
+        $event=[pscustomobject]@{id=$(if($c.Old){$c.Old.id}else{'preview'});timestamp_seconds=[double]$c.Time;
+            created_at_utc=$(if($c.Old){$c.Old.created_at_utc}else{[datetime]::UtcNow.ToString('o')});
+            occurrence=[string]$c.Occurrence.SelectedItem.id;value=$value}
+        $entries=@($c.State.ContextEntries | Sort-Object timestamp_seconds)
+        $projected=Get-ProjectedRecordingContextAt $entries $c.State.Items ([double]$c.Time) $event
+        $c.ContextFields.BeginUpdate()
+        try{
+            $c.ContextFields.Nodes.Clear()
+            foreach($property in $projected.context.PSObject.Properties){Add-EventContextFieldNodes $c.ContextFields.Nodes $property.Value $property.Name}
+            $c.ContextFields.ExpandAll()
+        }finally{$c.ContextFields.EndUpdate()}
+        $c.ContextJson.Text=ConvertTo-Json -InputObject $projected.context -Depth 20
+    }catch{
+        $c.ContextFields.Nodes.Clear()
+        [void]$c.ContextFields.Nodes.Add((New-Object Windows.Forms.TreeNode($_.Exception.Message)))
+        $c.ContextJson.Text=(Get-LocalizedUiMessage $_.Exception.Message)
+    }
+}
+
+
+<#
+.SYNOPSIS
+Synchronizes annotation time for the v366 recording compatibility workflow.
+#>
 function Sync-AnnotationTime {
     param($Dialog,[ValidateSet('Clock','Seconds')][string]$Source)
     $c=$Dialog.Tag; if ($c.SyncingTime) { return }
@@ -1699,12 +2260,17 @@ function Sync-AnnotationTime {
         $c.ClockInput.BackColor=[Drawing.SystemColors]::Window; $c.SecondsInput.BackColor=[Drawing.SystemColors]::Window
         if ($c.FieldErrors) { foreach ($label in $c.FieldErrors.Values) { $label.Text='' } }
     } catch {
-        $c.TimeValid=$false; $c.TimeError.Text=$_.Exception.Message; $c.Save.Enabled=$false
+        $c.TimeValid=$false; $c.TimeError.Text=(Get-LocalizedUiMessage $_.Exception.Message); $c.Save.Enabled=$false
         $input.BackColor=[Drawing.Color]::MistyRose
-        if ($c.FieldErrors) { foreach ($label in $c.FieldErrors.Values) { $label.Text='' }; $c.FieldErrors[$Source].Text=$_.Exception.Message }
-    } finally { if ($c.CopyTime) { $c.CopyTime.Enabled=$c.TimeValid; $c.CopyTime.Text=Get-QualityText 'Copy time' 'Copiar tempo' }; $c.SyncingTime=$false; Update-AnnotationWallTime $c; if ($c.AnnotationParameters) { Update-AnnotationParameterValidation $Dialog }; Set-CompactAtomicEventLayout $Dialog }
+        if ($c.FieldErrors) { foreach ($label in $c.FieldErrors.Values) { $label.Text='' }; $c.FieldErrors[$Source].Text=(Get-LocalizedUiMessage $_.Exception.Message) }
+    } finally { if ($c.CopyTime) { $c.CopyTime.Enabled=$c.TimeValid; $c.CopyTime.Text=Get-QualityText 'Copy time' 'Copiar tempo' }; $c.SyncingTime=$false; Update-AnnotationWallTime $c; if ($c.AnnotationParameters) { Update-AnnotationParameterValidation $Dialog }; Set-CompactAtomicEventLayout $Dialog; if($c.ContextTabs){Update-EventContextPreview $Dialog} }
 }
 # Let the operator enter a playback position and request a seek.
+
+<#
+.SYNOPSIS
+Displays quality position dialog for the v366 recording compatibility workflow.
+#>
 function Show-QualityPositionDialog {
     param($State)
     if (-not $State.Clock.Ready) { return }
@@ -1771,6 +2337,11 @@ function Show-QualityPositionDialog {
     }
 }
 # Load available machine states from the state configuration.
+
+<#
+.SYNOPSIS
+Returns machine states for the v366 recording compatibility workflow.
+#>
 function Get-MachineStates {
     $path=Join-Path $PSScriptRoot 'machine_states.json'
     $config=Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
@@ -1778,25 +2349,31 @@ function Get-MachineStates {
     $localized=@()
     foreach ($state in $config.states) {
         $key=$state.label_key; if (-not $key) { $key=$state.label }
-        if ([string]::IsNullOrWhiteSpace($state.id) -or [string]::IsNullOrWhiteSpace($key) -or $ids.ContainsKey($state.id)) { throw 'machine_states.json: estados inválidos ou repetidos.' }
+        if ([string]::IsNullOrWhiteSpace($state.id) -or [string]::IsNullOrWhiteSpace($key) -or $ids.ContainsKey($state.id)) { throw (Get-LocalizedUiText 'machine_states.json: estados inválidos ou repetidos.') }
         $ids[$state.id]=$true
         $localized+=[pscustomobject]@{id=$state.id;label=(Get-UiText $key)}
     }
-    if (-not $ids.ContainsKey([string]$config.default)) { throw 'machine_states.json: estado predefinido inválido.' }
+    if (-not $ids.ContainsKey([string]$config.default)) { throw (Get-LocalizedUiText 'machine_states.json: estado predefinido inválido.') }
     return [pscustomobject]@{default=$config.default;states=$localized}
 }
 # Resolve the machining parameters in effect at the requested time.
+
+<#
+.SYNOPSIS
+Returns annotation parameters for the v366 recording compatibility workflow.
+#>
 function Get-AnnotationParameters {
     param($State,[double]$Seconds)
     $entries=$State.ContextEntries
     if($null -eq $entries){$entries=@(Read-RecordingContexts (Split-Path $State.Path -Parent))}
-    $active=Get-RecordingContextAt $entries $Seconds
-    $parameters=$active.context.Parameters
-    $previous=@($State.Items | Where-Object { $_.timestamp_seconds -ge $active.timestamp_seconds -and $_.timestamp_seconds -le $Seconds -and $null -ne $_.parameters } | Sort-Object timestamp_seconds,created_at_utc,id | Select-PlaybackReference)
-    if($previous.Count){$parameters=$previous[0].parameters}
-    return Copy-SplitObject $parameters
+    return Copy-SplitObject (Get-ProjectedRecordingContextAt $entries $State.Items $Seconds).context.Parameters
 }
 # Enable custom drawing so machine states can use their configured colors.
+
+<#
+.SYNOPSIS
+Enables event state color drawing for the v366 recording compatibility workflow.
+#>
 function Enable-EventStateColorDrawing {
     param($Combo)
     # Native DropDownList painting can ignore ForeColor for the selected value.
@@ -1814,6 +2391,11 @@ function Enable-EventStateColorDrawing {
     })
 }
 # Refresh editor field colors to reflect state and override information.
+
+<#
+.SYNOPSIS
+Updates annotation field colors for the v366 recording compatibility workflow.
+#>
 function Update-AnnotationFieldColors {
     param($Dialog)
     $c=$Dialog.Tag
@@ -1837,6 +2419,11 @@ function Update-AnnotationFieldColors {
     $c.ClockInput.ForeColor=$timeColor; $c.SecondsInput.ForeColor=$timeColor
 }
 # Validate related machining inputs and refresh warnings in the event editor.
+
+<#
+.SYNOPSIS
+Updates annotation parameter validation for the v366 recording compatibility workflow.
+#>
 function Update-AnnotationParameterValidation {
     param($Dialog)
     $c=$Dialog.Tag
@@ -1846,15 +2433,20 @@ function Update-AnnotationParameterValidation {
     foreach ($field in $c.Fields) {
         $label=$c.ParameterWarnings[$field.Input]; $label.Text=''
         try { $null=Read-SplitNumber $field.Input.Text; $field.Input.BackColor=[Drawing.SystemColors]::Window }
-        catch { $valid=$false; $field.Input.BackColor=[Drawing.Color]::MistyRose; $label.Text='Número inválido' }
+        catch { $valid=$false; $field.Input.BackColor=[Drawing.Color]::MistyRose; $label.Text=(Get-LocalizedUiText 'Número inválido') }
     }
     foreach ($rate in $c.Rates) {
-        if (-not $rate.Valid -and $rate.LastRole) { $box=$rate[$rate.LastRole]; $box.BackColor=[Drawing.Color]::MistyRose; $c.ParameterWarnings[$box].Text='Valor inválido' }
+        if (-not $rate.Valid -and $rate.LastRole) { $box=$rate[$rate.LastRole]; $box.BackColor=[Drawing.Color]::MistyRose; $c.ParameterWarnings[$box].Text=(Get-LocalizedUiText 'Valor inválido') }
     }
     $c.Save.Enabled=$valid
     Update-AnnotationFieldColors $Dialog
 }
 # Create or edit an event, including time, quality, machine state and machining parameters.
+
+<#
+.SYNOPSIS
+Displays quality editor for the v366 recording compatibility workflow.
+#>
 function Show-QualityEditor {
     param($State, [bool]$Edit)
     Write-QualityDiagnostic $State ('annotation-command edit='+$Edit)
@@ -2007,7 +2599,7 @@ function Show-QualityEditor {
         $dialog.Tag.MachineActivity=$machineActivity; $dialog.Tag.BaselineMachineActivity=$machineActivity.SelectedItem.id; $dialog.Tag.BaselineMachineActivityLabel=$machineActivity.SelectedItem.label
         $dialog.Tag.AnnotationParameters=$parameters; $dialog.Tag.Fields=$fields; $dialog.Tag.Rates=$rates; $dialog.Tag.ParameterWarnings=@{}
         if($null -eq $State.ContextEntries){$State.ContextEntries=@(Read-RecordingContexts (Split-Path $State.Path -Parent))}
-        $contextAtEvent=Get-RecordingContextAt $State.ContextEntries $time
+        $contextAtEvent=Get-ProjectedRecordingContextAt $State.ContextEntries $State.Items $time
         $inherited=$contextAtEvent.context.Parameters
         $priorEvent=$null
         foreach($prior in @($State.Items|Where-Object {$_.timestamp_seconds -le $time}|Sort-Object timestamp_seconds,created_at_utc,id)){
@@ -2063,12 +2655,15 @@ function Show-QualityEditor {
                 $item|Add-Member NoteProperty event_changes (Get-EditedEventFieldChanges $context)
                 if($item.occurrence -eq 'QualityClassificationChanged'){
                     # Keep the compatibility rating synchronized with the atomic assessment value.
-                    $item.quality=[int]$item.value;$item.event_changes.quality=$true
+                    $item.quality=Convert-RecordingQualityValue $item.value;$item.event_changes.quality=$true
+                    $association=if($context.CauseCombo -and $context.CauseCombo.SelectedItem.Id){[pscustomobject]@{mode=1;causeEventId=[string]$context.CauseCombo.SelectedItem.Id;effectivePositionSeconds=[double]$context.CauseCombo.SelectedItem.Effective}}else{[pscustomobject]@{mode=0}}
+                    $item|Add-Member NoteProperty qualityTransition $association -Force
                 }
                 if($null -ne $context.Old -and $null -ne $context.Old.PSObject.Properties['observations_before_changes_cleanup']){
                     $item|Add-Member NoteProperty observations_before_changes_cleanup $context.Old.observations_before_changes_cleanup
                 }
                 $next = @($context.State.Items | Where-Object { $_.id -ne $id }) + @($item)
+                [void]@(Get-RecordingQualityCurve $next $context.State.Duration)
                 $context.State.Items = @(Save-QualityAnnotations $context.State.Path $next -PassThru)
                 Update-QualityList $context.State; Select-EditedPlaybackEvent $context.State $id; $d.DialogResult = 'OK'; $d.Close()
             } catch { Show-QualityError $_.Exception.Message }
@@ -2079,9 +2674,29 @@ function Show-QualityEditor {
             $stopCapture.SetBounds(12,353,180,30); $dialog.Controls.Add($stopCapture)
             $stopCapture.Add_Click({ if(Request-FormRecordingStop $this.FindForm()){ $this.FindForm().Close() } })
         }
+        Add-RecordingQualityCauseEditor $dialog
         Add-EventOccurrencesEditor $dialog $old
+        $tabs=New-Object Windows.Forms.TabControl
+        $fieldsTab=New-Object Windows.Forms.TabPage
+        $fieldsTab.Text=Get-QualityText 'Fields and values' 'Campos e valores'
+        $jsonTab=New-Object Windows.Forms.TabPage
+        $jsonTab.Text='JSON'
+        [void]$tabs.TabPages.Add($fieldsTab);[void]$tabs.TabPages.Add($jsonTab)
+        $fieldTree=New-Object Windows.Forms.TreeView
+        $fieldTree.Dock='Fill';$fieldTree.HideSelection=$false;$fieldTree.ShowLines=$true
+        $fieldsTab.Controls.Add($fieldTree)
+        $jsonPreview=New-Object Windows.Forms.RichTextBox
+        $jsonPreview.Dock='Fill';$jsonPreview.ReadOnly=$true;$jsonPreview.WordWrap=$false;$jsonPreview.ScrollBars='Both'
+        $jsonPreview.Font=New-Object Drawing.Font('Consolas',9)
+        $jsonTab.Controls.Add($jsonPreview)
+        $dialog.Controls.Add($tabs)
+        $dialog.Tag.ContextTabs=$tabs;$dialog.Tag.ContextFields=$fieldTree;$dialog.Tag.ContextJson=$jsonPreview
+        $dialog.Tag.Occurrence.Add_SelectedIndexChanged({param($sender,$eventArgs) Update-EventContextPreview $sender.FindForm()})
+        $dialog.Tag.Value.Add_TextChanged({param($sender,$eventArgs) Update-EventContextPreview $sender.FindForm()})
+        $dialog.Tag.ValueCombo.Add_SelectedIndexChanged({param($sender,$eventArgs) Update-EventContextPreview $sender.FindForm()})
         $dialog.Tag.CompactFields=@{TimeLabel=$timeLabel;SecondsLabel=$secondsLabel;NotesLabel=$notesLabel;Cancel=$cancel;StopCapture=$stopCapture}
         Set-CompactAtomicEventLayout $dialog
+        Update-EventContextPreview $dialog
         [void]$dialog.ShowDialog($State.List.FindForm())
         if($dialog.DialogResult -eq 'OK' -and $State.EventListPinnedId){Select-EditedPlaybackEvent $State $State.EventListPinnedId}
     } catch { Show-QualityError $_.Exception.Message }
@@ -2093,6 +2708,11 @@ function Show-QualityEditor {
     }
 }
 # Enable actions only when the current playback and selection state allows them.
+
+<#
+.SYNOPSIS
+Updates quality action availability for the v366 recording compatibility workflow.
+#>
 function Update-QualityActionAvailability {
     param($s)
     $previewPlaying=$s.Split -and $s.Split.Preview -and (-not $s.Paused -or $s.Split.Preview.Starting)
@@ -2119,6 +2739,11 @@ function Update-QualityActionAvailability {
     if ($null -ne $s.FilterButton) { $s.FilterButton.Enabled=$ready -and -not $busy }
 }
 # Refresh playback controls, timeline, annotations and status during the UI loop.
+
+<#
+.SYNOPSIS
+Updates quality panel for the v366 recording compatibility workflow.
+#>
 function Update-QualityPanel {
     param($Panel,[switch]$NoPump)
     if (-not $NoPump) { [Windows.Forms.Application]::DoEvents() }
@@ -2166,6 +2791,11 @@ function Update-QualityPanel {
     Update-QualityLabel $s
 }
 # Update the displayed quality and its corresponding color.
+
+<#
+.SYNOPSIS
+Updates quality label for the v366 recording compatibility workflow.
+#>
 function Update-QualityLabel {
     param($s)
     Update-QualityActionAvailability $s
@@ -2199,15 +2829,10 @@ function Update-QualityLabel {
     }
     Update-PlaybackResizeNotice $s
     $broadcast=Get-ApplicationBroadcast
-    if($broadcast -and $broadcast.PlaybackState -eq $s -and -not $s.Paused){
-        if(-not $broadcast.Config.AnalyzerEnabled -or $broadcast.AnalysisUnavailable -eq 'disabled'){$status=Get-QualityText 'Playing (AI analysis disabled)' 'A reproduzir (análise por IA desativada)'}
-        elseif($broadcast.AnalysisUnavailable -eq 'disconnected'){$status=Get-QualityText 'Playing (no connection to AI analysis)' 'A reproduzir (sem ligação à análise por IA)'}
-        elseif($broadcast.AnalysisId -and $broadcast.AnalysisId -ne [guid]::Empty){$status=Get-QualityText 'Playing (AI analysis in progress)' 'A reproduzir (análise por IA em curso)'}
-    }
-    if($broadcast -and $broadcast.Config.AnalyzerEnabled -and $broadcast.PlaybackState -eq $s -and -not $broadcast.AnalysisUnavailable){
-        if($broadcast.AnalysisHolding -or $broadcast.AnalysisArmed){$status=Get-QualityText 'Preparing analysis and audio...' 'A preparar análise e áudio...'}
-        elseif($broadcast.AnalysisFault){$status=(Get-QualityText 'Analysis paused: ' 'Análise pausada: ')+$broadcast.AnalysisFault}
-    }
+    # Report the current session and any authorization failure in the player,
+    # instead of relying on the configuration dialog after playback has stopped.
+    $analysisStatus=Get-PlaybackAnalysisDisplayStatus $s
+    if($analysisStatus){$status+=' | '+$analysisStatus}
     $s.Label.Text = '{0} | {1} ({2} s)' -f $status, [TimeSpan]::FromSeconds($position).ToString('hh\:mm\:ss\.fff'), $position.ToString('0.000',[Globalization.CultureInfo]::CurrentCulture)
     $s.TotalLabel.Text=(Get-QualityText 'Total time: ' 'Tempo total: ') + [TimeSpan]::FromSeconds($s.Duration).ToString('hh\:mm\:ss\.fff')
     $s.CurrentQualityLabel.Text='{0}: {1}' -f (Get-QualityText 'Rating' 'Classificação'),(Get-QualityDisplay ([int]$value))
@@ -2244,6 +2869,11 @@ function Update-QualityLabel {
 }
 
 # Display recording wall-clock time for the current relative playback position.
+
+<#
+.SYNOPSIS
+Updates playback absolute time for the v366 recording compatibility workflow.
+#>
 function Update-PlaybackAbsoluteTime {
     param($State,[double]$Seconds)
     if($null -eq $State.AbsoluteTimeLabel){return}
@@ -2254,6 +2884,11 @@ function Update-PlaybackAbsoluteTime {
     $State.AbsoluteTimeLabel.Text=(Get-QualityText 'Date/time: ' 'Data/hora: ')+$display
 }
 # Format programmed and adjusted machining values for the information labels.
+
+<#
+.SYNOPSIS
+Returns current machining parameter text for the v366 recording compatibility workflow.
+#>
 function Get-CurrentMachiningParameterText {
     param($Rate,[string]$Programmed,[string]$Adjusted)
     if ($null -eq $Rate) { return '-' }
@@ -2268,14 +2903,31 @@ function Get-CurrentMachiningParameterText {
     return $number.ToString('0.##',[Globalization.CultureInfo]::CurrentCulture)
 }
 # Show the machining parameters inherited by the current playback position.
+
+<#
+.SYNOPSIS
+Updates current machining labels for the v366 recording compatibility workflow.
+#>
 function Update-CurrentMachiningLabels {
     param($State,[double]$Seconds)
     if ($null -eq $State.SpindleLabel) { return }
     $parameters=Get-AnnotationParameters $State $Seconds
-    $active=Get-RecordingContextAt $State.ContextEntries $Seconds
+    $projection=$State.MachiningLabelProjection
+    if ($null -eq $projection -or $projection.Seconds -ne $Seconds -or
+        -not [object]::ReferenceEquals($projection.Entries,$State.ContextEntries) -or
+        -not [object]::ReferenceEquals($projection.Items,$State.Items)) {
+        $projection=@{
+            Seconds=$Seconds
+            Entries=$State.ContextEntries
+            Items=$State.Items
+            Active=(Get-ProjectedRecordingContextAt $State.ContextEntries $State.Items $Seconds)
+        }
+        $State.MachiningLabelProjection=$projection
+    }
+    $active=$projection.Active
     if($active -and $State.DisplayContextId -ne $active.id){
         $State.DisplayContextId=$active.id
-        $State.VideoHost.FindForm().Text=Get-QualityPlaybackTitle (Split-Path $State.Path -Parent) $Seconds $State.ContextEntries
+        $State.VideoHost.FindForm().Text=Get-QualityPlaybackTitle (Split-Path $State.Path -Parent) $Seconds $State.ContextEntries $State.Items
     }
     $rpm=Get-CurrentMachiningParameterText $parameters.SpindleSpeed 'ProgrammedRpm' 'AdjustedRpm'
     $feed=Get-CurrentMachiningParameterText $parameters.FeedRate 'ProgrammedMmPerMin' 'AdjustedMmPerMin'
@@ -2283,6 +2935,11 @@ function Update-CurrentMachiningLabels {
     $State.FeedLabel.Text=(Get-QualityText 'Feed: ' 'Avanço: ')+$feed+' mm/min'
 }
 # Position playback status labels within the available window width.
+
+<#
+.SYNOPSIS
+Updates playback status layout for the v366 recording compatibility workflow.
+#>
 function Update-PlaybackStatusLayout {
     param($State)
     if ($null -eq $State.FeedLabel -or $null -eq $State.Label.Parent) { return }
@@ -2317,6 +2974,11 @@ function Update-PlaybackStatusLayout {
 }
 
 # Cover the playback surface while new graph dimensions are being applied.
+
+<#
+.SYNOPSIS
+Starts playback resize notice for the v366 recording compatibility workflow.
+#>
 function Start-PlaybackResizeNotice {
     param($State)
     if(-not $State.VideoHost){return}
@@ -2349,6 +3011,11 @@ function Start-PlaybackResizeNotice {
     $State.ResizeNoticeLabel.Refresh()
 }
 # Keep the resize notice visible until rendering and pending seeks have settled.
+
+<#
+.SYNOPSIS
+Updates playback resize notice for the v366 recording compatibility workflow.
+#>
 function Update-PlaybackResizeNotice {
     param($State)
     if(-not $State.ResizeNoticeActive -or -not $State.ResizeNoticeLabel){return}
@@ -2372,6 +3039,11 @@ function Update-PlaybackResizeNotice {
 # Version 123 keeps a 1170-pixel initial client width (subject to screen space). Text buttons
 # share surplus width, outer margins remain 12 pixels and gaps remain 4 pixels.
 # The play/pause button remains 52 x 30; enlarging the form must not inflate its minimum width.
+
+<#
+.SYNOPSIS
+Sets playback control font layout for the v366 recording compatibility workflow.
+#>
 function Set-PlaybackControlFontLayout {
     param($State)
     if(-not $State.Buttons -or -not $State.PositionButton){return}
@@ -2406,6 +3078,11 @@ function Set-PlaybackControlFontLayout {
     }
 }
 # Calculate window height from the monitor's available area and the content layout.
+
+<#
+.SYNOPSIS
+Sets monitor window height for the v366 recording compatibility workflow.
+#>
 function Set-MonitorWindowHeight {
     param($Form,$State)
     if(-not $Form -or $Form.IsDisposed -or $Form.WindowState -ne 'Normal'){return}
@@ -2433,6 +3110,11 @@ function Set-MonitorWindowHeight {
 }
 
 # Compile the native resize-overlay helper used to cover video during geometry changes.
+
+<#
+.SYNOPSIS
+Initializes plain resize notice for the v366 recording compatibility workflow.
+#>
 function Initialize-PlainResizeNotice {
     if('MachiningMonitor.PlainResizeNotice' -as [type]){return}
     Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition '

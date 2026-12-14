@@ -5,9 +5,17 @@ using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 namespace MachiningMonitor {
+
+ /// <summary>Represents the multiline recording list used by the machining monitor workflow.</summary>
  public sealed class MultilineRecordingList : ListView {
+
+  /// <summary>Stores the row images used by this component.</summary>
   private ImageList rowImages;
+
+  /// <summary>Initializes the multiline recording list instance.</summary>
   public MultilineRecordingList() { OwnerDraw=true; DoubleBuffered=true; }
+
+  /// <summary>Updates row heights for this workflow.</summary>
   public void UpdateRowHeights() {
    int lines=1;
    foreach(ListViewItem item in Items) foreach(ListViewItem.ListViewSubItem cell in item.SubItems)
@@ -20,10 +28,16 @@ namespace MachiningMonitor {
    if(previous!=null) previous.Dispose();
    Invalidate();
   }
+
+  /// <summary>Performs on draw column header for this workflow.</summary>
   protected override void OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs e) { e.DrawDefault=true; }
+
+  /// <summary>Performs on draw item for this workflow.</summary>
   protected override void OnDrawItem(DrawListViewItemEventArgs e) {
    if(View!=View.Details) e.DrawDefault=true;
   }
+
+  /// <summary>Performs on draw sub item for this workflow.</summary>
   protected override void OnDrawSubItem(DrawListViewSubItemEventArgs e) {
    bool selected=e.Item.Selected;
    Color background=selected ? (Focused ? SystemColors.Highlight : SystemColors.ControlLight) : BackColor;
@@ -37,7 +51,11 @@ namespace MachiningMonitor {
     y+=Font.Height;
    }
   }
+
+  /// <summary>Performs on font changed for this workflow.</summary>
   protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); if(IsHandleCreated) UpdateRowHeights(); }
+
+  /// <summary>Releases resources owned by this instance.</summary>
   protected override void Dispose(bool disposing) {
    if(disposing && rowImages!=null) { SmallImageList=null; rowImages.Dispose(); rowImages=null; }
    base.Dispose(disposing);

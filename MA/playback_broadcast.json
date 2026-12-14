@@ -6,17 +6,17 @@
                                         "MachineId":  "98e5b9ba-dec0-4726-b36e-c7dcfb9f1fb9"
                                     }
                                 ],
-    "ServiceApiKeyProtected":  "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAmkEqixybeUW0DDTJWlw/NwAAAAACAAAAAAAQZgAAAAEAACAAAAAHgiqgQGqPMQIG1mSsUqTBpOoi+XEtbYFhzFjiJ0ZKqwAAAAAOgAAAAAIAACAAAAB1uuGX2hajKpD79PcZTYZdrOD4AfYsFUsmwL5QkKX401AAAADAlF2mBjg8tKEGYRdhdx+WpD25sYOiZe6WgyQcdPlr2EcRjBTVo3bGuZXc7TMiwkXdu3eMIrPzyE+KxGFbeRUNI30rYvFriTZTP/h+4349lUAAAACK6JHKus6ANjuIurSRpA5tlQB3cBDb4saTfN9ztgOTtzs9+Aa4OWrmYy4GEeLUFcqkMi+mPNf0cdfDmLUE2PDe",
-    "ServiceCertificateSha256":  "BEBFBE3D7BCE5880BBEC45786D032AE86CA6D309B8B1C214C91EDE1C74FF511A",
+    "ServiceApiKeyProtected":  "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAy2DigOeN20Gi/f4pcTd5wQAAAAACAAAAAAAQZgAAAAEAACAAAADfIhEdOF/DDCLM+kp0htdkj2oqzEijVyJdw/UTjNG/ygAAAAAOgAAAAAIAACAAAACqcEe6iId9bbwjLzBf3VaESGsLqWMM5HCTPMW8D8aGElAAAAAIohsSyOPDVD7rDyWebhBpx9D+VOapX6lrrHHEmFpojsFJCXXFIPyPGhjJvot8670/8PVIqX9hAJpCIcO+GhaMtLfYGfO2WO0vLG2Qwr8rwUAAAAB/IQd0x+HnyATV9qqL4Gjx1wH0gr6g0jDrqQ8SMg4PX60v/gNtHSxuYdk6IdFVUjHsIoPHA2Xvs5KcsqnKatNi",
+    "ServiceCertificateSha256":  "D38A64D8C4F66B24A78AACA3C3F3AC520A46DC862381FD4300860731453E9F2E",
     "Enabled":  true,
-    "Address":  "172.16.11.15",
+    "Address":  "172.16.10.137",
     "Port":  8555,
     "Channels":  2,
     "Bitrate":  320,
     "AuthEnabled":  true,
     "Username":  "admin",
-    "PasswordHash":  "sha256:owypcDMRCu6xxrAMZnLS5Y1Udyqy9+14yKUWorO/IeA=",
+    "PasswordHash":  "sha256:CH6x2gg2qUtpMwBdUlR67zjPrM/kvr1GOaxD4vAoptU=",
     "AnalyzerEnabled":  true,
-    "AnalyzerHost":  "TECCS",
+    "AnalyzerHost":  "PCDEV17",
     "AnalyzerPort":  7243
 }

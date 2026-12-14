@@ -89,6 +89,7 @@ function Show-PlaybackCommonSettings($Owner){
     $lease=Enter-PlaybackSettingsLock $runtime.ConfigPath 'edit'
     try{
         $runtime.SettingsEditLease=$lease;$runtime.Config=Read-BroadcastConfiguration $runtime.ConfigPath
+        if($runtime.Config.ServiceApiKeyNeedsReentry){$runtime.LastError=Get-BroadcastText 'The saved service key belongs to another Windows account or is no longer available. Enter it again and save the settings.' 'A chave do serviço guardada pertence a outra conta do Windows ou já não está disponível. Volte a introduzi-la e guarde as definições.'}
         Show-ApplicationBroadcastDialog $Owner
     }finally{$runtime.SettingsEditLease=$null;$lease.Dispose()}
 }

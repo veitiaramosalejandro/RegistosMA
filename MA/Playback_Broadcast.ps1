@@ -27,7 +27,7 @@ function Get-BroadcastText([string]$English,[string]$Portuguese){
 Creates broadcast configuration for the v366 recording compatibility workflow.
 #>
 function New-BroadcastConfiguration {
-    return [pscustomobject][ordered]@{Version=6;RecordingMachineAliases=@();ServiceApiKey='';ServiceApiKeyProtected='';ServiceCertificateSha256='';Enabled=$false;Address='127.0.0.1';Port=8555;Channels=2;Bitrate=192;AuthEnabled=$true;Username='audio';PasswordHash='';Password='';AnalyzerEnabled=$false;AnalyzerHost='127.0.0.1';AnalyzerPort=5001}
+    return [pscustomobject][ordered]@{Version=6;RecordingMachineAliases=@();ServiceApiKey='';ServiceApiKeyProtected='';ServiceApiKeyNeedsReentry=$false;ServiceCertificateSha256='';Enabled=$false;Address='127.0.0.1';Port=8555;Channels=2;Bitrate=192;AuthEnabled=$true;Username='audio';PasswordHash='';Password='';AnalyzerEnabled=$false;AnalyzerHost='127.0.0.1';AnalyzerPort=5001}
 }
 
 <#
@@ -54,7 +54,17 @@ function Read-BroadcastConfiguration([string]$Path){
     }
     if($config.ServiceApiKeyProtected){
         Add-Type -AssemblyName System.Security
-        $config.ServiceApiKey=[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($config.ServiceApiKeyProtected),$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))
+        try{
+            $protectedBytes=[Convert]::FromBase64String($config.ServiceApiKeyProtected)
+            try{$plainBytes=[Security.Cryptography.ProtectedData]::Unprotect($protectedBytes,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser)}finally{[Array]::Clear($protectedBytes,0,$protectedBytes.Length)}
+            try{$config.ServiceApiKey=[Text.Encoding]::UTF8.GetString($plainBytes)}finally{[Array]::Clear($plainBytes,0,$plainBytes.Length)}
+        }catch{
+            # DPAPI secrets belong to the Windows profile that created them. Keep the
+            # file untouched, but let the settings dialog replace an unavailable key.
+            $config.ServiceApiKey=''
+            $config.ServiceApiKeyProtected=''
+            $config.ServiceApiKeyNeedsReentry=$true
+        }
     }
     # Reads are side-effect-free; migration and saves own the common write lock.
     $config.Password=''
@@ -299,7 +309,8 @@ function Save-ApplicationBroadcastCore($Config){
         Add-Type -AssemblyName System.Security
         $Config.ServiceApiKeyProtected=''
         if($Config.ServiceApiKey){$Config.ServiceApiKeyProtected=[Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($Config.ServiceApiKey),$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))}
-        $public=$Config|Select-Object * -ExcludeProperty Password,ServiceApiKey
+        $Config.ServiceApiKeyNeedsReentry=$false
+        $public=$Config|Select-Object * -ExcludeProperty Password,ServiceApiKey,ServiceApiKeyNeedsReentry
         [IO.File]::WriteAllText($temp,($public|ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($true)))
         if(Test-Path -LiteralPath $runtime.ConfigPath){[IO.File]::Replace($temp,$runtime.ConfigPath,[NullString]::Value)}else{[IO.File]::Move($temp,$runtime.ConfigPath)}
         $runtime.Config=$Config;$runtime.LastError=$null
